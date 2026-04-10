@@ -1,3 +1,11 @@
 <resources>
-    <string name="app_name">Nimons360</string>
+    <string name="nimons360">Nimons360</string>
+    <string name="label_families">Families</string>
+    <string name="hint_search_families">Search families...</string>
+    <string name="filter_all">All</string>
+    <string name="filter_my_families">My Families</string>
+    <string name="label_pinned">PINNED</string>
+    <string name="label_all_families">ALL FAMILIES</string>
+    <string name="desc_family_icon">Family icon</string>
+    <string name="desc_toggle_pin">Toggle pin</string>
 </resources>
