@@ -1,4 +1,4 @@
-package com.k03z2s.nimon360.utils
+package com.k03z2s.nimons360.utils
 
 import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences

@@ -3,7 +3,7 @@ package com.k03z2s.nimons360.data.remote
 import android.content.Context
 import android.content.Intent
 import com.k03z2s.nimons360.data.remote.api.ApiService
-import com.k03z2s.nimon360.utils.TokenManager
+import com.k03z2s.nimons360.utils.TokenManager
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
