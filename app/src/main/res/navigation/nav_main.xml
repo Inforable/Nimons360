@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/homeFragment">
+
+    <!-- Home — halaman utama setelah login -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.k03z2s.nimons360.ui.home.HomeFragment"
+        android:label="Home">
+
+        <!-- Navigasi ke Family Detail -->
+        <action
+            android:id="@+id/action_homeFragment_to_familyDetailFragment"
+            app:destination="@id/familyDetailFragment" />
+    </fragment>
+
+    <!-- Profile -->
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.k03z2s.nimons360.ui.profile.ProfileFragment"
+        android:label="Profile" />
+
+    <!-- Map -->
+    <fragment
+        android:id="@+id/mapFragment"
+        android:name="com.k03z2s.nimons360.ui.map.MapFragment"
+        android:label="Map" />
+
+    <!-- Families List -->
+    <fragment
+        android:id="@+id/familiesFragment"
+        android:name="com.k03z2s.nimons360.ui.families.FamiliesFragment"
+        android:label="Families">
+
+        <!-- Navigasi ke Family Detail -->
+        <action
+            android:id="@+id/action_familiesFragment_to_familyDetailFragment"
+            app:destination="@id/familyDetailFragment" />
+    </fragment>
+
+    <!-- Family Detail -->
+    <fragment
+        android:id="@+id/familyDetailFragment"
+        android:name="com.k03z2s.nimons360.ui.families.FamilyDetailFragment"
+        android:label="Family Detail" />
+
+    <!-- Create Family -->
+    <fragment
+        android:id="@+id/createFamilyFragment"
+        android:name="com.k03z2s.nimons360.ui.families.CreateFamilyFragment"
+        android:label="Create Family">
+
+        <!-- Setelah create, langsung ke detail family yang baru dibuat -->
+        <action
+            android:id="@+id/action_createFamilyFragment_to_familyDetailFragment"
+            app:destination="@id/familyDetailFragment" />
+    </fragment>
+
+</navigation>
