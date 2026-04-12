@@ -7,7 +7,6 @@ import androidx.security.crypto.MasterKey
 /**
  * Mengelola penyimpanan token JWT
  */
-
 class TokenManager(context: Context) {
 
     // Kunci enkripsi utama (di-save di Android Keystore)
@@ -15,6 +14,7 @@ class TokenManager(context: Context) {
         .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
 
+    // Inisialisasi EncryptedSharedPreferences
     private val prefs = EncryptedSharedPreferences.create(
         context,
         "nimons_secure_prefs",
@@ -46,7 +46,7 @@ class TokenManager(context: Context) {
             .apply()
     }
 
-    fun getUserId(): Int       = prefs.getInt(KEY_USER_ID, -1)
+    fun getUserId(): Int = prefs.getInt(KEY_USER_ID, -1)
 
     fun getUserName(): String? = prefs.getString(KEY_NAME, null)
     

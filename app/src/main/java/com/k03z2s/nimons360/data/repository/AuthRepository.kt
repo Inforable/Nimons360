@@ -20,10 +20,8 @@ class AuthRepository(
             if (response.isSuccessful) {
                 val body = response.body()!!
 
-                // Save token ke EncryptedSharedPreferences
+                // Save token dan info user
                 tokenManager.saveToken(body.data.token)
-
-                // Save info user
                 tokenManager.saveUserInfo(
                     userId = body.data.user.id,
                     fullName = body.data.user.fullName,

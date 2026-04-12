@@ -1,0 +1,114 @@
+package com.k03z2s.nimons360.ui.auth
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.data.repository.AuthRepository
+import com.k03z2s.nimons360.databinding.FragmentLoginBinding
+import com.k03z2s.nimons360.utils.TokenManager
+
+class LoginFragment : Fragment() {
+
+    // ViewBinding
+    private var _binding: FragmentLoginBinding? = null
+    private val binding get() = _binding!!
+
+    // Depedency Injection
+    private val viewModel: AuthViewModel by viewModels {
+        val tokenManager = TokenManager(requireContext())
+        val apiService = RetrofitClient.create(requireContext())
+        val repository = AuthRepository(apiService, tokenManager)
+        AuthViewModelFactory(repository)
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        // Inflate layout XML dan setup binding
+        _binding = FragmentLoginBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupClickListeners()
+        observeLoginState()
+    }
+
+    private fun setupClickListeners() {
+        binding.btnSignIn.setOnClickListener {
+            // Ambil input user
+            val email = binding.etEmail.text.toString().trim()
+            val password = binding.etPassword.text.toString().trim()
+
+            binding.tilEmail.error = null
+            binding.tilPassword.error = null
+
+            viewModel.login(email, password)
+        }
+    }
+
+    // Observation
+    private fun observeLoginState() {
+        viewModel.loginState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is LoginState.Loading -> {
+                    binding.progressBar.isVisible = true
+                    binding.btnSignIn.isEnabled = false
+                }
+
+                is LoginState.Success -> {
+                    binding.progressBar.isVisible = false
+                    binding.btnSignIn.isEnabled = true
+
+                    findNavController().navigate(
+                        R.id.action_loginFragment_to_homeFragment,
+                        null,
+                        androidx.navigation.NavOptions.Builder()
+                            .setPopUpTo(R.id.loginFragment, inclusive = true)
+                            .build()
+                    )
+
+                    viewModel.resetState()
+                }
+
+                is LoginState.Error -> {
+                    binding.progressBar.isVisible = false
+                    binding.btnSignIn.isEnabled = true
+
+                    when {
+                        state.message.contains("Email") -> {
+                            binding.tilEmail.error = state.message
+                        }
+                        state.message.contains("Password") -> {
+                            binding.tilPassword.error = state.message
+                        }
+                        else -> {
+                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+
+                    viewModel.resetState()
+                }
+
+                null -> Unit
+            }
+        }
+    }
+
+    // Cleanup
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

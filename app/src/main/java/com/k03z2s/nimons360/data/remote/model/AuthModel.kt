@@ -6,7 +6,9 @@ data class LoginRequest(
     val password: String
 )
 
-data class LoginResponse(val data: LoginData)
+data class LoginResponse(
+    val data: LoginData
+)
 
 data class LoginData(
     val token: String,
@@ -24,6 +26,10 @@ data class UserData(
     val updatedAt: String? = null
 )
 
-data class UserResponse(val data: UserData)
+data class UserResponse(
+    val data: UserData
+)
 
-data class UpdateProfileRequest(val fullName: String)
+data class UpdateProfileRequest(
+    val fullName: String
+)
