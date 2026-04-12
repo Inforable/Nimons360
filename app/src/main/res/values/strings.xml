@@ -1,5 +1,5 @@
 <resources>
-    <string name="nimons360">Nimons360</string>
+    <string name="app_name">Nimons360</string>
     <string name="label_families">Families</string>
     <string name="hint_search_families">Search families...</string>
     <string name="filter_all">All</string>
