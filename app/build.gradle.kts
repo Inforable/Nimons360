@@ -57,11 +57,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.livedata.ktx)
 
     // Fragment KTX
-    implementation(libs.android.fragment.ktx)
+    implementation(libs.androidx.fragment.ktx)
 
     // Navigation
     implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.android.navigation.ui.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
 
     // Retrofit
     implementation(libs.retrofit)
