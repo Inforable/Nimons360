@@ -1,6 +1,6 @@
 package com.k03z2s.nimon360.utils
 
-import androidx.Content.Context
+import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
@@ -12,7 +12,7 @@ class TokenManager(context: Context) {
 
     // Kunci enkripsi utama (di-save di Android Keystore)
     private val masterKey = MasterKey.Builder(context)
-        .setKeySchema(MasterKey.KeySchema.AES256_GCM)
+        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
         .build()
 
     private val prefs = EncryptedSharedPreferences.create(
@@ -32,6 +32,7 @@ class TokenManager(context: Context) {
 
     // Token
     fun saveToken(token: String) = prefs.edit().putString(KEY_TOKEN, token).apply()
+
     fun getToken(): String? = prefs.getString(KEY_TOKEN, null)
 
     fun isLoggedIn(): Boolean = getToken() != null
@@ -46,7 +47,9 @@ class TokenManager(context: Context) {
     }
 
     fun getUserId(): Int       = prefs.getInt(KEY_USER_ID, -1)
+
     fun getUserName(): String? = prefs.getString(KEY_NAME, null)
+    
     fun getUserEmail(): String? = prefs.getString(KEY_EMAIL, null)
 
     // Logout

@@ -1,9 +1,8 @@
 package com.k03z2s.nimons360.data.remote.api
 
 import retrofit2.Response
-import retrofit2.http.GET
-import com.k03z2s.nimons360.data.remote.model.FamilyListResponse
-import com.k03z2s.nimons360.data.remote.model.MyFamilyListResponse
+import retrofit2.http.*
+import com.k03z2s.nimons360.data.remote.model.*
 
 interface ApiService {
     // Login dengan email dan password
