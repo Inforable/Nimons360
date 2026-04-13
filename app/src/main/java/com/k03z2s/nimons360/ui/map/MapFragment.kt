@@ -1,0 +1,252 @@
+package com.k03z2s.nimons360.ui.map
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.net.Uri
+import android.os.Bundle
+import android.os.Looper
+import android.provider.Settings
+import androidx.preference.PreferenceManager
+import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.material.snackbar.Snackbar
+import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
+import com.k03z2s.nimons360.databinding.FragmentMapBinding
+import com.k03z2s.nimons360.domain.model.LocationState
+import com.k03z2s.nimons360.domain.model.MemberPresence
+import org.osmdroid.config.Configuration
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.overlay.Marker
+
+class MapFragment : Fragment(R.layout.fragment_map) {
+
+    private var _binding: FragmentMapBinding? = null
+    private val binding get() = _binding!!
+    private val viewModel: MapViewModel by viewModels()
+
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private lateinit var locationCallback: LocationCallback
+    private var selfMarker: Marker? = null
+    private var isFirstLocation = true
+
+    // ID family yang sedang aktif di filter tab (null = All Families)
+    private var activeFilterFamilyId: Int? = null
+
+    // Permission launcher
+    private val locationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        if (granted) startLocationUpdates()
+        else showPermissionDeniedMessage()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentMapBinding.bind(view)
+
+        setupOsmdroid()
+        setupMap()
+        setupLocationCallback()
+        checkAndRequestPermission()
+        observeLocation()
+        observeFamilies()
+        setupAllFamiliesTabClick()
+
+        binding.fabMyLocation.setOnClickListener {
+            viewModel.myLocation.value?.let { loc ->
+                binding.mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
+            }
+        }
+    }
+
+    private fun setupOsmdroid() {
+        val ctx = Configuration.getInstance()
+        ctx.load(requireContext(), PreferenceManager.getDefaultSharedPreferences(requireContext()))
+        ctx.userAgentValue = requireContext().packageName
+    }
+
+    private fun setupMap() {
+        binding.mapView.apply {
+            setTileSource(TileSourceFactory.MAPNIK)
+            setMultiTouchControls(true)
+            controller.setZoom(15.0)
+            controller.setCenter(GeoPoint(-6.8915, 107.6107))
+        }
+    }
+
+    private fun setupLocationCallback() {
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                result.lastLocation?.let { location ->
+                    viewModel.updateMyLocation(location.latitude, location.longitude)
+                }
+            }
+        }
+    }
+
+    private fun checkAndRequestPermission() {
+        when {
+            hasLocationPermission() -> startLocationUpdates()
+            else -> locationPermissionLauncher.launch(arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ))
+        }
+    }
+
+    private fun hasLocationPermission() =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    private fun startLocationUpdates() {
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
+            .setMinUpdateIntervalMillis(500L)
+            .build()
+        fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
+    }
+
+    private fun observeLocation() {
+        viewModel.myLocation.observe(viewLifecycleOwner) { loc ->
+            loc ?: return@observe
+            updateSelfMarker(loc)
+            if (isFirstLocation) {
+                binding.mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
+                isFirstLocation = false
+            }
+        }
+    }
+
+    private fun updateSelfMarker(loc: LocationState) {
+        if (selfMarker == null) {
+            selfMarker = Marker(binding.mapView).apply {
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                title = "Saya"
+                binding.mapView.overlays.add(this)
+            }
+        }
+        selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
+        binding.mapView.invalidate()
+    }
+
+    private fun showPermissionDeniedMessage() {
+        Snackbar.make(binding.root, "Izin lokasi diperlukan untuk menampilkan peta", Snackbar.LENGTH_LONG)
+            .setAction("Buka Pengaturan") {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", requireContext().packageName, null)
+                })
+            }.show()
+    }
+
+    /**
+     * Membuat tab filter family secara dinamis.
+     * Dipanggil setelah data family di-load dari ViewModel/API.
+     */
+    private fun populateFamilyTabs(families: List<MyFamilyItem>) {
+        val container = binding.llTabContainer
+
+        // Hapus tab lama (kecuali btn "All Families" yang index 0)
+        if (container.childCount > 1) {
+            container.removeViews(1, container.childCount - 1)
+        }
+
+        families.forEach { family ->
+            val tab = Button(requireContext()).apply {
+                text = family.name
+                tag = family.id
+                textSize = 13f
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    resources.getDimensionPixelSize(R.dimen.tab_height)
+                ).also { it.marginEnd = resources.getDimensionPixelSize(R.dimen.tab_margin) }
+                backgroundTintList = ColorStateList.valueOf(
+                    ContextCompat.getColor(requireContext(), R.color.tab_inactive_bg)
+                )
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
+                setOnClickListener { onTabSelected(family.id) }
+            }
+            container.addView(tab)
+        }
+    }
+
+    private fun onTabSelected(familyId: Int?) {
+        activeFilterFamilyId = familyId
+        val container = binding.llTabContainer
+        for (i in 0 until container.childCount) {
+            val btn = container.getChildAt(i) as? Button ?: continue
+            if (btn.tag == familyId) { 
+                setActiveTab(btn)
+                break
+            }
+        }
+    }
+
+    private fun setActiveTab(activeButton: Button) {
+        for (i in 0 until binding.llTabContainer.childCount) {
+            val btn = binding.llTabContainer.getChildAt(i) as? Button ?: continue
+            btn.backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(requireContext(), R.color.tab_inactive_bg)
+            )
+            btn.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
+        }
+        activeButton.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(requireContext(), R.color.primary_blue)
+        )
+        activeButton.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
+    }
+
+    private fun showUserInfoBottomSheet(member: MemberPresence) {
+        val bottomSheet = UserInfoBottomSheetFragment.newInstance(member)
+        bottomSheet.show(parentFragmentManager, "user_info")
+    }
+
+    private fun observeFamilies() {
+        viewModel.myFamilies.observe(viewLifecycleOwner) { families ->
+            populateFamilyTabs(families)
+        }
+        val apiService = RetrofitClient.create(requireContext())
+        viewModel.loadMyFamilies(apiService)
+    }
+
+    private fun setupAllFamiliesTabClick() {
+        binding.btnTabAllFamilies.tag = null
+        binding.btnTabAllFamilies.setOnClickListener { onTabSelected(null) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        binding.mapView.onResume()
+        if (hasLocationPermission()) startLocationUpdates()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        binding.mapView.onPause()
+        fusedLocationClient.removeLocationUpdates(locationCallback)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

@@ -1,0 +1,159 @@
+package com.k03z2s.nimons360.ui.families
+
+import android.content.Context
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.Toast
+import androidx.core.view.isVisible
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.databinding.FragmentFamiliesBinding
+import com.k03z2s.nimons360.domain.model.FamilyUiItem
+import com.k03z2s.nimons360.utils.TokenManager
+
+class FamiliesFragment : Fragment(R.layout.fragment_families) {
+
+    private var _binding: FragmentFamiliesBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: FamiliesViewModel by viewModels {
+        val apiService = RetrofitClient.create(requireContext())
+        val db = com.k03z2s.nimons360.data.local.database.AppDatabase.getInstance(requireContext())
+        val userId = TokenManager(requireContext()).getUserId()
+        FamiliesViewModelFactory(apiService, db.pinnedFamilyDao(), userId)
+    }
+
+    private lateinit var pinnedAdapter: FamiliesAdapter
+    private lateinit var allFamiliesAdapter: FamiliesAdapter
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentFamiliesBinding.bind(view)
+
+        setupRecyclerViews()
+        setupTabFilter()
+        setupSearchBar()
+        observeViewModel()
+
+        viewModel.loadFamilies()
+    }
+
+    private fun setupRecyclerViews() {
+        pinnedAdapter = FamiliesAdapter(
+            onItemClick = { family -> navigateToDetail(family.id) },
+            onPinClick  = { family -> viewModel.togglePin(family) }
+        )
+
+        allFamiliesAdapter = FamiliesAdapter(
+            onItemClick = { family -> navigateToDetail(family.id) },
+            onPinClick  = { family -> viewModel.togglePin(family) }
+        )
+
+        binding.rvPinned.apply {
+            adapter = pinnedAdapter
+            layoutManager = LinearLayoutManager(requireContext())
+            isNestedScrollingEnabled = false
+            // Divider tipis antar item, sesuai Figma
+            addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
+        }
+
+        binding.rvAllFamilies.apply {
+            adapter = allFamiliesAdapter
+            layoutManager = LinearLayoutManager(requireContext())
+            isNestedScrollingEnabled = false
+            addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
+        }
+    }
+
+    private fun setupTabFilter() {
+        binding.btnFilterAll.setOnClickListener {
+            viewModel.setFilter(FamilyFilter.ALL)
+        }
+        binding.btnFilterMyFamilies.setOnClickListener {
+            viewModel.setFilter(FamilyFilter.MY_FAMILIES)
+        }
+    }
+
+    private fun updateTabAppearance(activeFilter: FamilyFilter) {
+        val isAll = activeFilter == FamilyFilter.ALL
+        binding.btnFilterAll.isSelected = isAll
+        binding.btnFilterMyFamilies.isSelected = !isAll
+
+        val blueColor   = requireContext().getColor(R.color.primary_blue)
+        val inactiveColor = requireContext().getColor(R.color.tab_inactive_bg)
+        val whiteColor  = requireContext().getColor(R.color.white)
+        val textPrimary = requireContext().getColor(R.color.text_primary)
+
+        binding.btnFilterAll.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(if (isAll) blueColor else inactiveColor)
+        binding.btnFilterAll.setTextColor(if (isAll) whiteColor else textPrimary)
+
+        binding.btnFilterMyFamilies.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(if (!isAll) blueColor else inactiveColor)
+        binding.btnFilterMyFamilies.setTextColor(if (!isAll) whiteColor else textPrimary)
+    }
+
+
+    private fun setupSearchBar() {
+        binding.etSearchFamilies.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.setSearchQuery(s?.toString() ?: "")
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+    }
+
+    private fun observeViewModel() {
+        viewModel.uiState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is FamiliesUiState.Loading -> {
+                    binding.progressBar.isVisible = true
+                    binding.layoutContent.isVisible = false
+                }
+                is FamiliesUiState.Success -> {
+                    binding.progressBar.isVisible = false
+                    binding.layoutContent.isVisible = true
+                    renderFamilies(state.pinned, state.all)
+                }
+                is FamiliesUiState.Error -> {
+                    binding.progressBar.isVisible = false
+                    binding.layoutContent.isVisible = true
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+        viewModel.activeFilter.observe(viewLifecycleOwner) { filter ->
+            updateTabAppearance(filter)
+        }
+    }
+
+    private fun renderFamilies(pinned: List<FamilyUiItem>, all: List<FamilyUiItem>) {
+        val hasPinned = pinned.isNotEmpty()
+        binding.tvLabelPinned.isVisible = hasPinned
+        binding.cardPinned.isVisible    = hasPinned
+        pinnedAdapter.submitList(pinned)
+        val hasAll = all.isNotEmpty()
+        binding.tvLabelAllFamilies.isVisible = hasAll
+        binding.cardAll.isVisible            = hasAll
+        allFamiliesAdapter.submitList(all)
+        binding.tvEmptyState.isVisible = !hasPinned && !hasAll
+    }
+
+    private fun navigateToDetail(familyId: Int) {
+        val action = FamiliesFragmentDirections.actionFamiliesFragmentToFamilyDetailFragment(familyId)
+        findNavController().navigate(action)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

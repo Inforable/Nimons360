@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.google.devtools.ksp)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.androidx.navigation.safeargs.kotlin)
 }
 
 android {
@@ -74,10 +76,15 @@ dependencies {
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.play.services.maps)
+    implementation(libs.firebase.firestore.ktx)
     ksp(libs.androidx.room.compiler)
 
     // EncryptedSharedPreferences
     implementation(libs.androidx.security.crypto)
+
+    // Preferences
+    implementation(libs.androidx.preference)
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
@@ -89,4 +96,10 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // Osmdroid
+    implementation(libs.osmdroid.android)
+
+    // FusedLocationProvider
+    implementation(libs.play.services.location)
 }

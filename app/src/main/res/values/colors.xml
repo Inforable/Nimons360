@@ -7,4 +7,15 @@
     <color name="text_primary">#000000</color>
     <color name="text_secondary">#8E8E93</color>
     <color name="divider_color">#E5E5EA</color>
+
+    <color name="tab_inactive_bg">#E5E5EA</color>
+    <color name="color_battery_green">#34C759</color>
+    <color name="color_location_red">#FF3B30</color>
+    <color name="color_network_blue">#007AFF</color>
+
+    <color name="avatar_blue">#007AFF</color>
+    <color name="avatar_red">#FF3B30</color>
+    <color name="avatar_green">#34C759</color>
+    <color name="avatar_orange">#FF9500</color>
+    <color name="avatar_purple">#AF52DE</color>
 </resources>
