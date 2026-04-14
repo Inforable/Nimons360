@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ID harus sama persis dengan id fragment di nav_main.xml -->
+
+    <item
+        android:id="@+id/homeFragment"
+        android:title="Home"
+        android:icon="@drawable/ic_search" />
+
+    <item
+        android:id="@+id/mapFragment"
+        android:title="Map"
+        android:icon="@drawable/ic_search" />
+
+    <item
+        android:id="@+id/familiesFragment"
+        android:title="Families"
+        android:icon="@drawable/ic_search" />
+
+</menu>
