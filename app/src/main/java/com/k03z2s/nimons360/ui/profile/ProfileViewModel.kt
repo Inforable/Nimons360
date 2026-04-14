@@ -1,0 +1,85 @@
+package com.k03z2s.nimons360.ui.profile
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.k03z2s.nimons360.data.remote.model.UserData
+import com.k03z2s.nimons360.data.repository.AuthRepository
+import kotlinx.coroutines.launch
+
+class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
+
+    // State profil
+    private val _profileState = MutableLiveData<ProfileState>()
+    val profileState: LiveData<ProfileState> = _profileState
+
+    // State Update Nama
+    private val _updateNameState = MutableLiveData<UpdateNameState>()
+    val updateNameState: LiveData<UpdateNameState> = _updateNameState
+
+    // Fetch Profile
+    fun getProfile() {
+        _profileState.value = ProfileState.Loading
+
+        viewModelScope.launch {
+            repository.getMyProfile().fold(
+                onSuccess = { user ->
+                    _profileState.value = ProfileState.Success(user)
+                },
+                onFailure = { exception ->
+                    _profileState.value = ProfileState.Error(
+                        exception.message ?: "Gagal memuat profil"
+                    )
+                }
+            )
+        }
+    }
+
+    // Update Nama
+    fun updateName(fullName: String) {
+        if (fullName.isBlank()) {
+            _updateNameState.value = UpdateNameState.Error("Nama tidak boleh kosong")
+            return
+        }
+
+        _updateNameState.value = UpdateNameState.Loading
+
+        viewModelScope.launch {
+            repository.updateProfile(fullName).fold(
+                onSuccess = { user ->
+                    _updateNameState.value = UpdateNameState.Success
+
+                    getProfile()
+                },
+                onFailure = { exception ->
+                    _updateNameState.value = UpdateNameState.Error(
+                        exception.message ?: "Gagal update nama"
+                    )
+                }
+            )
+        }
+    }
+
+    // Logout
+    fun logout() {
+        repository.logout()
+    }
+
+    // Reset State
+    fun resetUpdateNameState() {
+        _updateNameState.value = null
+    }
+}
+
+sealed class ProfileState {
+    object Loading : ProfileState()
+    data class Success(val user: UserData) : ProfileState()
+    data class Error(val message: String) : ProfileState()
+}
+
+sealed class UpdateNameState {
+    object Loading : UpdateNameState()
+    object Success : UpdateNameState()
+    data class Error(val message: String) : UpdateNameState()
+}
