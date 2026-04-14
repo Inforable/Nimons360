@@ -23,4 +23,7 @@ interface PinnedFamilyDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM pinned_families WHERE familyId = :familyId AND userId = :userId)")
     suspend fun isPinned(familyId: Int, userId: Int): Boolean
+
+    @Query("DELETE FROM pinned_families WHERE userId = :userId")
+    suspend fun clearAllPinsForUser(userId: Int)
 }

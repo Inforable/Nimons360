@@ -1,8 +1,10 @@
 package com.k03z2s.nimons360.ui.families
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.k03z2s.nimons360.data.local.dao.PinnedFamilyDao
 import com.k03z2s.nimons360.data.local.entity.PinnedFamilyEntity
@@ -12,13 +14,16 @@ import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import kotlinx.coroutines.launch
 
+enum class FamilyFilter { ALL, MY_FAMILIES }
+
 sealed class FamiliesUiState {
     object Loading : FamiliesUiState()
-    data class Success(val families: List<FamilyUiItem>) : FamiliesUiState()
+    data class Success(
+        val pinned: List<FamilyUiItem>,
+        val all: List<FamilyUiItem>
+    ) : FamiliesUiState()
     data class Error(val message: String) : FamiliesUiState()
 }
-
-enum class FamilyFilter { ALL, MY_FAMILIES }
 
 class FamiliesViewModel(
     private val apiService: ApiService,
@@ -32,77 +37,132 @@ class FamiliesViewModel(
     private val _activeFilter = MutableLiveData(FamilyFilter.ALL)
     val activeFilter: LiveData<FamilyFilter> = _activeFilter
 
-    private var allFamiliesCache: List<FamilyItem> = emptyList()
-    private var myFamiliesCache: List<MyFamilyItem> = emptyList()
-    private var pinnedIdsCache: Set<Int> = emptySet()
+    private var allFamiliesCache:  List<FamilyItem>   = emptyList()
+    private var myFamiliesCache:   List<MyFamilyItem> = emptyList()
+    private var pinnedIdsCache:    Set<Int>           = emptySet()
+
+    private var searchQuery: String = ""
 
     fun loadFamilies() {
         viewModelScope.launch {
             _uiState.value = FamiliesUiState.Loading
             try {
                 pinnedIdsCache = pinnedDao.getPinnedIds(userId).toSet()
-                val response = apiService.getAllFamilies()
-                if (response.isSuccessful) {
-                    allFamiliesCache = response.body()?.data ?: emptyList()
-                    applyFilter()
+
+                val allResponse = apiService.getAllFamilies()
+                if (allResponse.isSuccessful) {
+                    allFamiliesCache = allResponse.body()?.data ?: emptyList()
                 } else {
                     _uiState.value = FamiliesUiState.Error("Gagal memuat daftar family")
+                    return@launch
                 }
+
+                val myResponse = apiService.getMyFamilies()
+                if (myResponse.isSuccessful) {
+                    myFamiliesCache = myResponse.body()?.data ?: emptyList()
+                }
+
+                applyFilterAndSearch()
+
             } catch (e: Exception) {
-                _uiState.value = FamiliesUiState.Error(e.message ?: "Terjadi kesalahan")
+                Log.e("FamiliesViewModel", "loadFamilies error", e)
+                _uiState.value = FamiliesUiState.Error("Terjadi kesalahan: ${e.message}")
             }
         }
     }
 
     fun setFilter(filter: FamilyFilter) {
         _activeFilter.value = filter
-        if (filter == FamilyFilter.MY_FAMILIES && myFamiliesCache.isEmpty()) {
-            loadMyFamilies()
-        } else {
-            applyFilter()
-        }
+        applyFilterAndSearch()
+    }
+
+    fun setSearchQuery(query: String) {
+        searchQuery = query.trim()
+        applyFilterAndSearch()
     }
 
     fun togglePin(family: FamilyUiItem) {
         viewModelScope.launch {
-            if (family.isPinned) {
-                pinnedDao.unpin(family.id, userId)
-                pinnedIdsCache = pinnedIdsCache - family.id
-            } else {
-                pinnedDao.pin(PinnedFamilyEntity(family.id, userId, family.name, family.iconUrl))
-                pinnedIdsCache = pinnedIdsCache + family.id
-            }
-            applyFilter()
-        }
-    }
-
-    private fun applyFilter() {
-        val sourceList = when (_activeFilter.value) {
-            FamilyFilter.MY_FAMILIES -> myFamiliesCache.map {
-                FamilyUiItem(it.id, it.name, it.iconUrl, it.id in pinnedIdsCache, true, it.members.size)
-            }
-            else -> allFamiliesCache.map {
-                FamilyUiItem(it.id, it.name, it.iconUrl, it.id in pinnedIdsCache)
-            }
-        }
-
-        val sorted = sourceList.sortedByDescending { it.isPinned }
-        _uiState.value = FamiliesUiState.Success(sorted)
-    }
-    
-    private fun loadMyFamilies() {
-        viewModelScope.launch {
             try {
-                val response = apiService.getMyFamilies()
-                if (response.isSuccessful) {
-                    myFamiliesCache = response.body()?.data ?: emptyList()
-                    applyFilter()
+                if (family.isPinned) {
+                    // Sudah di-pin → unpin
+                    pinnedDao.unpin(family.id, userId)
+                    pinnedIdsCache = pinnedIdsCache - family.id
                 } else {
-                    _uiState.value = FamiliesUiState.Error("Gagal memuat family")
+                    // Belum di-pin → pin
+                    pinnedDao.pin(
+                        PinnedFamilyEntity(
+                            familyId   = family.id,
+                            userId     = userId,
+                            familyName = family.name,
+                            iconUrl    = family.iconUrl
+                        )
+                    )
+                    pinnedIdsCache = pinnedIdsCache + family.id
                 }
+                applyFilterAndSearch()
             } catch (e: Exception) {
-                _uiState.value = FamiliesUiState.Error(e.message ?: "Terjadi kesalahan")
+                Log.e("FamiliesViewModel", "togglePin error", e)
+                _uiState.value = FamiliesUiState.Error("Gagal mengubah pin")
             }
         }
+    }
+
+    private fun applyFilterAndSearch() {
+        val currentState = _uiState.value
+        if (currentState is FamiliesUiState.Loading) return
+
+        val sourceList: List<FamilyUiItem> = when (_activeFilter.value) {
+            FamilyFilter.MY_FAMILIES -> {
+                myFamiliesCache.map { item ->
+                    FamilyUiItem(
+                        id          = item.id,
+                        name        = item.name,
+                        iconUrl     = item.iconUrl,
+                        isPinned    = item.id in pinnedIdsCache,
+                        isMyFamily  = true,
+                        memberCount = item.members.size
+                    )
+                }
+            }
+            else -> {
+                allFamiliesCache.map { item ->
+                    FamilyUiItem(
+                        id         = item.id,
+                        name       = item.name,
+                        iconUrl    = item.iconUrl,
+                        isPinned   = item.id in pinnedIdsCache,
+                        isMyFamily = item.id in myFamiliesCache.map { it.id }.toSet()
+                    )
+                }
+            }
+        }
+
+        val filtered = if (searchQuery.isEmpty()) {
+            sourceList
+        } else {
+            sourceList.filter { it.name.contains(searchQuery, ignoreCase = true) }
+        }
+
+        val pinned = filtered.filter { it.isPinned }
+        val nonPinned = filtered.filter { !it.isPinned }
+
+        _uiState.value = FamiliesUiState.Success(
+            pinned = pinned,
+            all    = nonPinned
+        )
+    }
+}
+class FamiliesViewModelFactory(
+    private val apiService: ApiService,
+    private val pinnedDao: PinnedFamilyDao,
+    private val userId: Int
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(FamiliesViewModel::class.java)) {
+            return FamiliesViewModel(apiService, pinnedDao, userId) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
     }
 }

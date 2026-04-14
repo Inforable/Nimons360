@@ -8,4 +8,16 @@
     <string name="label_all_families">ALL FAMILIES</string>
     <string name="desc_family_icon">Family icon</string>
     <string name="desc_toggle_pin">Toggle pin</string>
+    <string name="hint_search_map">Search location or member...</string>
+    <string name="filter_all_families">All Families</string>
+    <string name="desc_my_location">Kembali ke lokasi saya</string>
+    <string name="desc_battery">Battery level</string>
+    <string name="desc_location">Lokasi koordinat</string>
+    <string name="desc_network">Status jaringan</string>
+    <string name="label_battery">Battery</string>
+    <string name="label_location">Location</string>
+    <string name="label_network">Network</string>
+    <string name="action_close">Close</string>
+    <string name="desc_pin_family">Sematkan keluarga</string>
+    <string name="desc_unpin_family">Lepaskan sematan keluarga</string>
 </resources>
