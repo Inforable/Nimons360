@@ -5,9 +5,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
 import com.k03z2s.nimons360.databinding.ActivityMainBinding
 import com.k03z2s.nimons360.utils.TokenManager
 
@@ -16,6 +18,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var tokenManager: TokenManager
+
+    private val hideNavPages = setOf(R.id.loginFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -33,22 +37,40 @@ class MainActivity : AppCompatActivity() {
         tokenManager = TokenManager(this)
 
         setupNavigation()
+        setupHeaderAvatar()
         registerTokenExpiredReceiver()
     }
 
     private fun setupNavigation() {
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-
         navController = navHostFragment.navController
+
+        binding.bottomNav.setupWithNavController(navController)
 
         val navGraph = if (tokenManager.isLoggedIn()) {
             navController.navInflater.inflate(R.navigation.nav_main)
         } else {
             navController.navInflater.inflate(R.navigation.nav_auth)
         }
-
         navController.graph = navGraph
+
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val isHidden = destination.id in hideNavPages
+            binding.header.visibility = if (isHidden) View.GONE else View.VISIBLE
+            binding.bottomNav.visibility = if (isHidden) View.GONE else View.VISIBLE
+        }
+    }
+
+    private fun setupHeaderAvatar() {
+        // Tampilkan huruf pertama nama user di avatar header
+        val name = tokenManager.getUserName() ?: "?"
+        binding.tvHeaderAvatar.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+
+        // Klik avatar -> navigate ke Profile
+        binding.tvHeaderAvatar.setOnClickListener {
+            navController.navigate(R.id.profileFragment)
+        }
     }
 
     fun redirectToAuth() {
