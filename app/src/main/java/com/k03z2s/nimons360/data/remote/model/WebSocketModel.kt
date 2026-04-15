@@ -10,7 +10,7 @@ data class WsClientMessage(
 
 data class PresencePayload(
     val name: String,
-    val langitude: Double,
+    val latitude: Double,
     val longitude: Double,
     val rotation: Float,
     val batteryLevel: Int,
@@ -33,7 +33,7 @@ data class MemberPresencePayload(
     val userId: Int,
     val email: String,
     val fullName: String,
-    val langitude: Double,
+    val latitude: Double,
     val longitude: Double,
     val rotation: Float,
     val batteryLevel: Int,
