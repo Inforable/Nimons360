@@ -196,6 +196,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 title = "Saya"
                 setFlat(true)
                 binding.mapView.overlays.add(this)
+                setInfoWindow(null)
             }
         }
         selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
@@ -270,9 +271,11 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     rotation = -member.rotation
 
                     setOnMarkerClickListener{_,_ ->
-                        showUserInfoBottomSheet(member)
+                        val latestMember = viewModel.memberPresences.value?.get(userId)
+                        if (latestMember != null) showUserInfoBottomSheet(latestMember)
                         true
                     }
+                    setInfoWindow(null)
                 }
                 binding.mapView.overlays.add(marker)
                 memberMarkers[userId] = marker
