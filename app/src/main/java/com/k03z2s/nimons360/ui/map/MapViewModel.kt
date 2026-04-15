@@ -13,6 +13,9 @@ import com.k03z2s.nimons360.data.remote.model.PresencePayload
 import com.k03z2s.nimons360.domain.model.LocationState
 import com.k03z2s.nimons360.domain.model.MemberPresence
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 
 class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
@@ -27,12 +30,56 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
     private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
     val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
 
+    private val memberLastSeen = mutableMapOf<Int, Long>()
     private var currentRotation: Float = 0f
     private var currentBatteryLevel: Int = 0
     private var currentIsCharging: Boolean = false
     private var currentInternetStatus: String = "wifi"
     private var currentUserName: String = ""
 
+    private var cleanupJob: Job? = null
+
+    private companion object {
+        const val OFFLINE_TIMEOUT_MS = 5_000L
+        const val CLEANUP_INTERVAL_MS = 2_000L
+    }
+
+    fun startOfflineCleanup(){
+        cleanupJob?.cancel()
+        cleanupJob = viewModelScope.launch{
+            while (isActive){
+                delay(CLEANUP_INTERVAL_MS)
+                removeOfflineMembers()
+            }
+        }
+    }
+
+    fun stopOfflineCleanup(){
+        cleanupJob?.cancel()
+        cleanupJob = null
+    }
+
+    private fun removeOfflineMembers() {
+        val now = System.currentTimeMillis()
+        val current = _memberPresences.value?.toMutableMap() ?: return
+        var changed = false
+
+        val iterator = current.iterator()
+        while (iterator.hasNext()){
+            val entry = iterator.next()
+            val lastSeen = memberLastSeen[entry.key] ?: 0L
+
+            if (now - lastSeen > OFFLINE_TIMEOUT_MS){
+                iterator.remove()
+                memberLastSeen.remove(entry.key)
+                changed = true
+                Log.d("MapViewModel", "Member ${entry.key} (${entry.value.fullName}) offline -removed")
+            }
+        }
+        if (changed){
+            _memberPresences.postValue(current)
+        }
+    }
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
         currentRotation = rotation
         currentBatteryLevel = batteryLevel
@@ -47,6 +94,11 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
         if (webSocketManager == null) {
             webSocketManager = WebSocketManager(this)
         }
+        
+        // Clear stale data saat reconnect
+        memberLastSeen.clear()
+        _memberPresences.postValue(emptyMap())
+        
         webSocketManager?.connect(token)
     }
 
@@ -58,6 +110,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
 
     override fun onConnected(){
         Log.d("MapViewModel", "WS Connected")
+        startOfflineCleanup()
     }
 
     override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
@@ -75,14 +128,18 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
             internetStatus = payload.internetStatus
         )
         _memberPresences.postValue(current)
+
+        memberLastSeen[payload.userId] = System.currentTimeMillis()
     }
 
     override fun onDisconnected(reason: String) {
         Log.d("MapViewModel", "WS Disconnected: $reason")
+        stopOfflineCleanup()
     }
 
     override fun onError(error: String) {
         Log.e("MapViewModel", "WS Error: $error")
+        stopOfflineCleanup()
     }
 
     override fun getCurrentPresencePayload(): PresencePayload? {
@@ -101,6 +158,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
 
     override fun onCleared() {
         super.onCleared()
+        stopOfflineCleanup()
         disconnectWebSocket()
     }
 
