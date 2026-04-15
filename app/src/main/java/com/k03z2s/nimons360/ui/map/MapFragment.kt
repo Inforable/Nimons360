@@ -72,6 +72,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             internetStatus = internet,
             userName = userName
         )
+
+        viewModel.connectWebSocket(token)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -85,6 +87,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         observeLocation()
         observeFamilies()
         setupAllFamiliesTabClick()
+        connectWebSocket()
 
         binding.fabMyLocation.setOnClickListener {
             viewModel.myLocation.value?.let { loc ->
@@ -114,6 +117,16 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { location ->
                     viewModel.updateMyLocation(location.latitude, location.longitude)
+                    
+                    val battery = BatteryUtils.getBatteryInfo(requireContext())
+                    val internet = NetworkMonitor.getCurrentInternetStatus()
+                    viewModel.updateDeviceInfo(
+                        rotation = location.bearing,
+                        batteryLevel = battery.level,
+                        isCharging = battery.isCharging,
+                        internetStatus = internet,
+                        userName = TokenManager(requireContext()).getUserName() ?: ""
+                    )
                 }
             }
         }

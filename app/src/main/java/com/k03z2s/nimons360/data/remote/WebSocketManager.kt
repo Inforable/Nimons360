@@ -101,11 +101,16 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
 
         val message = WsClientMessage(
             type = WsMessageType.UPDATE_PRESENCE,
-            payload = emptyMap<String, Any>(),
+            payload = payload,
             timestamp = Instant.now().toString()
         )
         val json = gson.toJson(message)
         val success = webSocket?.send(json) ?: false
+        if (success) {
+            Log.v(TAG, "Sent update_presence")
+        } else {
+            Log.w(TAG, "Failed to send update_presence")
+        }
     }
 
     fun sendPing() {
@@ -134,12 +139,18 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
                     )
                     listener.onMemberPresenceUpdated(payload)
                 }
+                "error" -> {
+                    val errorMessage = json.get("message")?.asString ?: "Unknown error"
+                    val errorCode = json.get("code")?.asString ?: ""
+                    Log.e(TAG, "Server error [$errorCode]: $errorMessage")
+                    listener.onError(errorMessage)
+                }
                 else -> {
                     Log.d(TAG, "Unknown message type: $type")
                 }
             }
         } catch(e: Exception){
-            Log.e(TAG, "Failder to parse message: $text", e)
+            Log.e(TAG, "Failed to parse message: $text", e)
         }
     }
     fun isConnected(): Boolean = isConnected
