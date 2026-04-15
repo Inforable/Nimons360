@@ -3,7 +3,7 @@ package com.k03z2s.nimons360.data.local.entity
 import androidx.room.Entity
 
 @Entity(
-    tableName = "pinned_families"
+    tableName = "pinned_families",
     primaryKeys = ["familyId", "userId"]
 )
 data class PinnedFamilyEntity(
