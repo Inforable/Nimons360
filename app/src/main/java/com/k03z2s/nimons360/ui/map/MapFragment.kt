@@ -46,10 +46,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var selfMarker: Marker? = null
     private var isFirstLocation = true
 
-    // ID family yang sedang aktif di filter tab (null = All Families)
     private var activeFilterFamilyId: Int? = null
 
-    // Permission launcher
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -158,14 +156,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             }.show()
     }
 
-    /**
-     * Membuat tab filter family secara dinamis.
-     * Dipanggil setelah data family di-load dari ViewModel/API.
-     */
     private fun populateFamilyTabs(families: List<MyFamilyItem>) {
         val container = binding.llTabContainer
 
-        // Hapus tab lama (kecuali btn "All Families" yang index 0)
         if (container.childCount > 1) {
             container.removeViews(1, container.childCount - 1)
         }
@@ -241,7 +234,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     override fun onPause() {
         super.onPause()
-        binding.mapView.onPause()
+        binding.mapView.onPause() 
         fusedLocationClient.removeLocationUpdates(locationCallback)
     }
 
