@@ -25,7 +25,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
     private var webSocketManager: WebSocketManager? = null
 
     private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
-    val memberPresence: LiveData<Map<Int, MemberPresence>> = _memberPresences
+    val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
 
     private var currentRotation: Float = 0f
     private var currentBatteryLevel: Int = 0

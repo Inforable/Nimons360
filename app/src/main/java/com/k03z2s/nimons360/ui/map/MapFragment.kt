@@ -51,6 +51,8 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     private var activeFilterFamilyId: Int? = null
 
+    private val memberMarkers = mutableMapOf<Int, Marker>()
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -85,6 +87,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         setupLocationCallback()
         checkAndRequestPermission()
         observeLocation()
+        observeMemberPresences()
         observeFamilies()
         setupAllFamiliesTabClick()
         connectWebSocket()
@@ -225,6 +228,49 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
     }
 
+    private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
+        val selfUserId = TokenManager(requireContext()).getUserId()
+
+        members.forEach{ (userId, member) ->
+            if (userId == selfUserId) return@forEach
+
+            val existingMarker = memberMarkers[userId]
+
+            if (existingMarker != null){
+                existingMarker.position = GeoPoint(member.latitude, member.longitude)
+            } else {
+                val marker = Marker(binding.mapView).apply {
+                    position = GeoPoint(member.latitude, member.longitude)
+                    icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_member)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    title = member.fullName
+                    snippet = member.email
+                    rotation = -member.rotation
+
+                    setOnMarkerClickListener{_,_ ->
+                        showUserInfoBottomSheet(member)
+                        true
+                    }
+                }
+                binding.mapView.overlays.add(marker)
+                memberMarkers[userId] = marker
+            }
+        }
+
+        // Hapus marker yang tidak ada di peta
+
+        val activeUserIds = members.keys
+        val removeIds = memberMarkers.keys - activeUserIds
+
+        removeIds.forEach{userId ->
+            memberMarkers[userId]?.let {marker ->
+                binding.mapView.overlays.remove(marker)
+            }
+            memberMarkers.remove(userId)
+        }
+        binding.mapView.invalidate()
+    }
+
     private fun setActiveTab(activeButton: Button) {
         for (i in 0 until binding.llTabContainer.childCount) {
             val btn = binding.llTabContainer.getChildAt(i) as? Button ?: continue
@@ -252,6 +298,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         viewModel.loadMyFamilies(apiService)
     }
 
+    private fun observeMemberPresences(){
+        viewModel.memberPresences.observe(viewLifecycleOwner) { members ->
+            updateMemberMarkers(members)
+        }
+    }
+
     private fun setupAllFamiliesTabClick() {
         binding.btnTabAllFamilies.tag = null
         binding.btnTabAllFamilies.setOnClickListener { onTabSelected(null) }
@@ -271,6 +323,10 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        memberMarkers.values.forEach { marker ->
+            binding.mapView.overlays.remove(marker)
+        }
+        memberMarkers.clear()
         _binding = null
     }
 }
