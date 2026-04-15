@@ -29,7 +29,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
 
     private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
     val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
-
+    private val _userFamilyMap = mutableMapOf<Int, MutableSet<Int>>()
     private val memberLastSeen = mutableMapOf<Int, Long>()
     private var currentRotation: Float = 0f
     private var currentBatteryLevel: Int = 0
@@ -79,6 +79,18 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
         if (changed){
             _memberPresences.postValue(current)
         }
+    }
+
+    private fun buildUserFamilyMap(families: List<MyFamilyItem>){
+        _userFamilyMap.clear()
+        families.forEach{ family ->
+            family.members.forEach{ member ->
+                member.id?.let {userId ->
+                    _userFamilyMap.getOrPut(userId) { mutableSetOf () }.add(family.id)
+                }
+            }
+        }
+        Log.d("MapViewModel", "Built userFamilyMap: ${_userFamilyMap.size} users mapped")
     }
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
         currentRotation = rotation
@@ -162,7 +174,6 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
         disconnectWebSocket()
     }
 
-
     fun updateMyLocation(lat: Double, lon: Double, bearing: Float = 0f) {
         _myLocation.value = LocationState(lat, lon, bearing)
     }
@@ -172,11 +183,17 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
             try {
                 val response = apiService.getMyFamilies()
                 if (response.isSuccessful) {
-                    _myFamilies.value = response.body()?.data ?: emptyList()
+                    val families = response.body()?.data ?: emptyList()
+                    _myFamilies.value = families
+                    buildUserFamilyMap(families)
                 }
             } catch (e: Exception) {
                 Log.e("MapViewModel", "Failed to load families", e)
             }
         }
+    }
+    fun isMemberInFamily(userId: Int, familyId: Int?): Boolean {
+        if (familyId == null) return true // All Families
+        return _userFamilyMap[userId]?.contains(familyId) == true
     }
 }

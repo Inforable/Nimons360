@@ -242,13 +242,19 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private fun onTabSelected(familyId: Int?) {
         activeFilterFamilyId = familyId
         val container = binding.llTabContainer
-        for (i in 0 until container.childCount) {
-            val btn = container.getChildAt(i) as? Button ?: continue
-            if (btn.tag == familyId) { 
-                setActiveTab(btn)
-                break
+        if (familyId == null){
+            setActiveTab(binding.btnTabAllFamilies)
+        }
+        else {
+            for (i in 0 until container.childCount) {
+                val btn = container.getChildAt(i) as? Button ?: continue
+                if (btn.tag == familyId) {
+                    setActiveTab(btn)
+                    break
+                }
             }
         }
+        applyFamilyFilter()
     }
 
     private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
@@ -259,8 +265,20 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
             val existingMarker = memberMarkers[userId]
 
+            val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
+
             if (existingMarker != null){
                 existingMarker.position = GeoPoint(member.latitude, member.longitude)
+                existingMarker.rotation = -member.rotation
+                existingMarker.title = member.fullName
+                existingMarker.snippet = member.email
+
+                if (shouldShow && existingMarker !in binding.mapView.overlays){
+                    binding.mapView.overlays.add(existingMarker)
+                } else if (!shouldShow && existingMarker in binding.mapView.overlays){
+                    binding.mapView.overlays.remove(existingMarker)
+                }
+
             } else {
                 val marker = Marker(binding.mapView).apply {
                     position = GeoPoint(member.latitude, member.longitude)
@@ -277,8 +295,10 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     }
                     setInfoWindow(null)
                 }
-                binding.mapView.overlays.add(marker)
                 memberMarkers[userId] = marker
+                if (shouldShow){
+                    binding.mapView.overlays.add(marker)
+                }
             }
         }
 
@@ -293,6 +313,24 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             }
             memberMarkers.remove(userId)
         }
+        binding.mapView.invalidate()
+    }
+
+    private fun applyFamilyFilter() {
+        val selfUserId = TokenManager(requireContext()).getUserId()
+
+        memberMarkers.forEach { (userId, marker) ->
+            if (userId == selfUserId) return@forEach
+
+            val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
+
+            if (shouldShow && marker !in binding.mapView.overlays) {
+                binding.mapView.overlays.add(marker)
+            } else if (!shouldShow && marker in binding.mapView.overlays) {
+                binding.mapView.overlays.remove(marker)
+            }
+        }
+
         binding.mapView.invalidate()
     }
 
@@ -347,6 +385,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 SensorManager.SENSOR_DELAY_UI
             )
         }
+
+        val apiService = RetrofitClient.create(requireContext())
+        viewModel.loadMyFamilies(apiService)
     }
 
     override fun onPause() {
