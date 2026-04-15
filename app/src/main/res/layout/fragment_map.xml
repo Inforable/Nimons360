@@ -83,8 +83,8 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="0dp"
-                    android:minWidth="0dp" />
-            </LinearLayout> -->
+                    android:minWidth="0dp" /> -->
+            </LinearLayout>
         </HorizontalScrollView>
     </LinearLayout>
 
