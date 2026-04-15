@@ -2,6 +2,7 @@ package com.k03z2s.nimons360.ui.map
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -13,6 +14,11 @@ import androidx.preference.PreferenceManager
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -38,7 +44,7 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
 
-class MapFragment : Fragment(R.layout.fragment_map) {
+class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
@@ -50,6 +56,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var isFirstLocation = true
 
     private var activeFilterFamilyId: Int? = null
+
+    private lateinit var sensorManager: SensorManager
+    private var rotationVectorSensor: Sensor? = null
+    private var rotationMatrix = FloatArray(9)
+    private val orientationAngles = FloatArray(3)
+    private var currentAzimuth: Float = 0f
 
     private val memberMarkers = mutableMapOf<Int, Marker>()
 
@@ -84,6 +96,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         setupOsmdroid()
         setupMap()
+        setupSensors()
         setupLocationCallback()
         checkAndRequestPermission()
         observeLocation()
@@ -124,7 +137,7 @@ class MapFragment : Fragment(R.layout.fragment_map) {
                     val battery = BatteryUtils.getBatteryInfo(requireContext())
                     val internet = NetworkMonitor.getCurrentInternetStatus()
                     viewModel.updateDeviceInfo(
-                        rotation = location.bearing,
+                        rotation = currentAzimuth,
                         batteryLevel = battery.level,
                         isCharging = battery.isCharging,
                         internetStatus = internet,
@@ -145,10 +158,17 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
     }
 
-    private fun hasLocationPermission() =
-        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED
+    private fun hasLocationPermission() = ContextCompat.checkSelfPermission(requireContext(),
+        Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    private fun setupSensors(){
+        sensorManager = requireContext().getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        rotationVectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+
+        if (rotationVectorSensor == null){
+            Log.w("MapFragment", "TYPE_ROTATION_VECTOR not available, orientation disabled")
+        }
+    }
     @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
@@ -171,13 +191,15 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private fun updateSelfMarker(loc: LocationState) {
         if (selfMarker == null) {
             selfMarker = Marker(binding.mapView).apply {
-                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self)
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self_arrow)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 title = "Saya"
+                setFlat(true)
                 binding.mapView.overlays.add(this)
             }
         }
         selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
+        selfMarker!!.rotation = -loc.bearing
         binding.mapView.invalidate()
     }
 
@@ -313,12 +335,22 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         super.onResume()
         binding.mapView.onResume()
         if (hasLocationPermission()) startLocationUpdates()
+
+        // register sensor listener
+        rotationVectorSensor?.let { sensor ->
+            sensorManager.registerListener(
+                this,
+                sensor,
+                SensorManager.SENSOR_DELAY_UI
+            )
+        }
     }
 
     override fun onPause() {
         super.onPause()
         binding.mapView.onPause() 
         fusedLocationClient.removeLocationUpdates(locationCallback)
+        sensorManager.unregisterListener(this)
     }
 
     override fun onDestroyView() {
@@ -329,4 +361,26 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         memberMarkers.clear()
         _binding = null
     }
+
+    override fun onSensorChanged(event: SensorEvent){
+        if (event?.sensor?. type != Sensor.TYPE_ROTATION_VECTOR) return
+        SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+        SensorManager.getOrientation(rotationMatrix, orientationAngles)
+        var azimuthDegrees = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
+
+        if (azimuthDegrees < 0) azimuthDegrees += 360f
+
+        currentAzimuth = azimuthDegrees
+
+        viewModel.myLocation.value?.let{ loc ->
+            viewModel.updateMyLocation(loc.latitude, loc.longitude, currentAzimuth)
+        }
+
+        selfMarker?.let { marker ->
+            marker.rotation = -currentAzimuth
+            binding.mapView.invalidate()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){}
 }
