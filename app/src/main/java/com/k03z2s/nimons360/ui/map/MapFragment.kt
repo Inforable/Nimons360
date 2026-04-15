@@ -30,6 +30,9 @@ import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
 import com.k03z2s.nimons360.databinding.FragmentMapBinding
 import com.k03z2s.nimons360.domain.model.LocationState
 import com.k03z2s.nimons360.domain.model.MemberPresence
+import com.k03z2s.nimons360.utils.BatteryUtils
+import com.k03z2s.nimons360.utils.NetworkMonitor
+import com.k03z2s.nimons360.utils.TokenManager
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -54,6 +57,21 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true
         if (granted) startLocationUpdates()
         else showPermissionDeniedMessage()
+    }
+
+    private fun connectWebSocket(){
+        val token = TokenManager(requireContext()).getToken() ?: return
+        val userName = TokenManager(requireContext()).getUserName() ?: "Unknown"
+
+        val battery = BatteryUtils.getBatteryInfo(requireContext())
+        val internet = NetworkMonitor.getCurrentInternetStatus()
+        viewModel.updateDeviceInfo(
+            rotation = 0f,
+            batteryLevel = battery.level,
+            isCharging = battery.isCharging,
+            internetStatus = internet,
+            userName = userName
+        )
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
