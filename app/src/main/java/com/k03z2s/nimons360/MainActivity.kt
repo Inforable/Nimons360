@@ -11,7 +11,9 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.k03z2s.nimons360.databinding.ActivityMainBinding
+import com.k03z2s.nimons360.ui.common.NoInternetDialog
 import com.k03z2s.nimons360.utils.TokenManager
+import com.k03z2s.nimons360.utils.NetworkMonitor
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,6 +41,8 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         setupHeaderAvatar()
         registerTokenExpiredReceiver()
+        NetworkMonitor.start(this)
+        observeNetworkStatus()
     }
 
     private fun setupNavigation() {
@@ -73,6 +77,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun observeNetworkStatus() {
+        NetworkMonitor.isConnected.observe(this) { isConnected ->
+            if (!isConnected) {
+                val existing = supportFragmentManager
+                    .findFragmentByTag(NoInternetDialog.TAG)
+                if (existing == null) {
+                    NoInternetDialog.newInstance()
+                        .show(supportFragmentManager, NoInternetDialog.TAG)
+                }
+            } else {
+                val dialog = supportFragmentManager
+                    .findFragmentByTag(NoInternetDialog.TAG) as? NoInternetDialog
+                dialog?.dismiss()
+            }
+        }
+    }
+
     fun redirectToAuth() {
         val navGraph = navController.navInflater.inflate(R.navigation.nav_auth)
         navController.graph = navGraph
@@ -86,5 +107,6 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         unregisterReceiver(tokenExpiredReceiver)
+        NetworkMonitor.stop()
     }
 }
