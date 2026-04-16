@@ -15,6 +15,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -34,11 +35,15 @@ class FamilyDetailFragment : Fragment() {
     private lateinit var tvFamilyName: TextView
     private lateinit var tvMemberCount: TextView
     private lateinit var tvMembershipStatus: TextView
-    private lateinit var layoutFamilyCode: LinearLayout
+    private lateinit var toolbar: Toolbar
+    private lateinit var cardFamilyCode: View
     private lateinit var tvFamilyCode: TextView
     private lateinit var btnCopyCode: ImageButton
+    private lateinit var layoutJoinInfo: View
     private lateinit var rvMembers: RecyclerView
-    private lateinit var btnAction: Button
+    private lateinit var btnJoinAction: Button
+    private lateinit var tvJoinHint: TextView
+    private lateinit var btnLeaveAction: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var tvError: TextView
 
@@ -53,13 +58,17 @@ class FamilyDetailFragment : Fragment() {
 
         ivFamilyIcon = view.findViewById(R.id.ivFamilyIcon)
         tvFamilyName = view.findViewById(R.id.tvFamilyName)
+        toolbar = view.findViewById(R.id.toolbar)
         tvMemberCount = view.findViewById(R.id.tvMemberCount)
         tvMembershipStatus = view.findViewById(R.id.tvMembershipStatus)
-        layoutFamilyCode = view.findViewById(R.id.layoutFamilyCode)
+        cardFamilyCode = view.findViewById(R.id.cardFamilyCode)
         tvFamilyCode = view.findViewById(R.id.tvFamilyCode)
         btnCopyCode = view.findViewById(R.id.btnCopyCode)
+        layoutJoinInfo = view.findViewById(R.id.layoutJoinInfo)
         rvMembers = view.findViewById(R.id.rvMembers)
-        btnAction = view.findViewById(R.id.btnAction)
+        btnJoinAction = view.findViewById(R.id.btnJoinAction)
+        tvJoinHint = view.findViewById(R.id.tvJoinHint)
+        btnLeaveAction = view.findViewById(R.id.btnLeaveAction)
         progressBar = view.findViewById(R.id.progressBar)
         tvError = view.findViewById(R.id.tvError)
 
@@ -71,6 +80,10 @@ class FamilyDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        toolbar.setNavigationOnClickListener {
+            findNavController().navigateUp()
+        }
 
         currentFamilyId = arguments?.getInt("familyId") ?: -1
         if (currentFamilyId != -1) {
@@ -102,7 +115,8 @@ class FamilyDetailFragment : Fragment() {
 
                     // Update UI Details
                     tvFamilyName.text = detail.name
-                    tvMemberCount.text = "${detail.members.size} Members"
+                    toolbar.title = detail.name
+                    tvMemberCount.text = "${detail.members.size} members • Created ${formatDate(detail.createdAt)}"
 
                     Glide.with(this)
                         .load(detail.iconUrl)
@@ -111,9 +125,9 @@ class FamilyDetailFragment : Fragment() {
                         .into(ivFamilyIcon)
 
                     if (detail.isMember) {
-                        tvMembershipStatus.text = "You are a member"
+                        tvMembershipStatus.visibility = View.GONE
                         
-                        layoutFamilyCode.visibility = View.VISIBLE
+                        cardFamilyCode.visibility = View.VISIBLE
                         tvFamilyCode.text = detail.familyCode ?: "N/A"
 
                         btnCopyCode.setOnClickListener {
@@ -126,20 +140,27 @@ class FamilyDetailFragment : Fragment() {
                             }
                         }
 
-                        btnAction.text = "Leave Family"
-                        btnAction.visibility = View.VISIBLE
-                        btnAction.setOnClickListener {
+                        layoutJoinInfo.visibility = View.GONE
+                        btnJoinAction.visibility = View.GONE
+                        tvJoinHint.visibility = View.GONE
+                        
+                        btnLeaveAction.visibility = View.VISIBLE
+                        btnLeaveAction.setOnClickListener {
                             showLeaveConfirmationDialog()
                         }
                     } else {
-                        tvMembershipStatus.text = "Not a member"
-                        layoutFamilyCode.visibility = View.GONE
+                        tvMembershipStatus.visibility = View.VISIBLE
+                        cardFamilyCode.visibility = View.GONE
                         
-                        btnAction.text = "Join Family"
-                        btnAction.visibility = View.VISIBLE
-                        btnAction.setOnClickListener {
+                        layoutJoinInfo.visibility = View.VISIBLE
+                        btnJoinAction.visibility = View.VISIBLE
+                        tvJoinHint.visibility = View.VISIBLE
+                        
+                        btnJoinAction.setOnClickListener {
                             showJoinFamilyDialog()
                         }
+                        
+                        btnLeaveAction.visibility = View.GONE
                     }
 
                     // Update list member
@@ -197,5 +218,21 @@ class FamilyDetailFragment : Fragment() {
                 dialog.dismiss()
             }
             .show()
+    }
+
+    private fun formatDate(dateStr: String): String {
+        // Mock formatter: if API returns ISO date like "2024-03-12T10:00:00Z"
+        // This is a naive substring approach for the sake of example without depending on java.time
+        return try {
+            val parts = dateStr.split("-")
+            if (parts.size >= 2) {
+                val months = arrayOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+                val monthIndex = parts[1].toIntOrNull()?.minus(1) ?: 0
+                val year = parts[0]
+                if (monthIndex in 0..11) "${months[monthIndex]} $year" else dateStr
+            } else dateStr
+        } catch (e: Exception) {
+            dateStr
+        }
     }
 }
