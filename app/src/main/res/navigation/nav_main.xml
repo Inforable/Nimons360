@@ -38,6 +38,11 @@
         <action
             android:id="@+id/action_familiesFragment_to_familyDetailFragment"
             app:destination="@id/familyDetailFragment" />
+
+        <!-- Navigasi ke Create Family -->
+        <action
+            android:id="@+id/action_familiesFragment_to_createFamilyFragment"
+            app:destination="@id/createFamilyFragment" />
     </fragment>
 
     <!-- Family Detail -->

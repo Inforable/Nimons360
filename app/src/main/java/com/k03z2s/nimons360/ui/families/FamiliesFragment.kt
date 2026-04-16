@@ -42,6 +42,10 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         setupSearchBar()
         observeViewModel()
 
+        binding.fabCreateFamily.setOnClickListener {
+            findNavController().navigate(R.id.action_familiesFragment_to_createFamilyFragment)
+        }
+
         viewModel.loadFamilies()
     }
 

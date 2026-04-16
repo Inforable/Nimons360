@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.MyFamilyListResponse
 import com.k03z2s.nimons360.data.remote.model.DiscoverFamiliesResponse
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 sealed class HomeUiState {
@@ -28,8 +29,12 @@ class HomeViewModel(private val apiService: ApiService) : ViewModel() {
         _uiState.value = HomeUiState.Loading
         viewModelScope.launch {
             try {
-                val myFamiliesResponse = apiService.getMyFamilies()
-                val discoverResponse = apiService.discoverFamilies()
+                // Fetch data concurrently (parallel) as required by Android performance best practices
+                val myFamiliesDeferred = async { apiService.getMyFamilies() }
+                val discoverDeferred = async { apiService.discoverFamilies() }
+
+                val myFamiliesResponse = myFamiliesDeferred.await()
+                val discoverResponse = discoverDeferred.await()
 
                 if (myFamiliesResponse.isSuccessful && discoverResponse.isSuccessful) {
                     val myFamiliesBody = myFamiliesResponse.body()
