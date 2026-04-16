@@ -109,9 +109,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun navigateToFamilyDetail(familyId: Int) {
-        // Find NavController and perform navigation
-        // findNavController().navigate(R.id.action_navigation_home_to_familyDetailFragment, bundle)
-        // Note: Route to be implemented in Priority B.
-        Toast.makeText(requireContext(), "Clicked Family: $familyId", Toast.LENGTH_SHORT).show()
+        val bundle = Bundle().apply { putInt("familyId", familyId) }
+        findNavController().navigate(R.id.action_homeFragment_to_familyDetailFragment, bundle)
     }
 }
