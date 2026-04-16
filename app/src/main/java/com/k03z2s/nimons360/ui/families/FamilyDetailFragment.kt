@@ -14,11 +14,13 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.RetrofitClient
 
@@ -41,6 +43,7 @@ class FamilyDetailFragment : Fragment() {
     private lateinit var tvError: TextView
 
     private lateinit var memberAdapter: FamilyMemberAdapter
+    private var currentFamilyId: Int = -1
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -69,9 +72,9 @@ class FamilyDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val familyId = arguments?.getInt("familyId") ?: -1
-        if (familyId != -1) {
-            viewModel.loadFamilyDetail(familyId)
+        currentFamilyId = arguments?.getInt("familyId") ?: -1
+        if (currentFamilyId != -1) {
+            viewModel.loadFamilyDetail(currentFamilyId)
         } else {
             tvError.visibility = View.VISIBLE
             tvError.text = "Invalid Family ID"
@@ -126,8 +129,7 @@ class FamilyDetailFragment : Fragment() {
                         btnAction.text = "Leave Family"
                         btnAction.visibility = View.VISIBLE
                         btnAction.setOnClickListener {
-                            // Route to Leave Flow (Priority C)
-                            Toast.makeText(requireContext(), "Leave Family clicked", Toast.LENGTH_SHORT).show()
+                            showLeaveConfirmationDialog()
                         }
                     } else {
                         tvMembershipStatus.text = "Not a member"
@@ -136,8 +138,7 @@ class FamilyDetailFragment : Fragment() {
                         btnAction.text = "Join Family"
                         btnAction.visibility = View.VISIBLE
                         btnAction.setOnClickListener {
-                            // Route to Join Flow (Priority C)
-                            Toast.makeText(requireContext(), "Join Family clicked", Toast.LENGTH_SHORT).show()
+                            showJoinFamilyDialog()
                         }
                     }
 
@@ -152,5 +153,49 @@ class FamilyDetailFragment : Fragment() {
                 }
             }
         }
+
+        viewModel.actionState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is ActionState.Idle -> { }
+                is ActionState.Loading -> {
+                    // Could show a mini loader or disable button, using a toast for now to avoid complexity
+                }
+                is ActionState.JoinSuccess -> {
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    viewModel.resetActionState()
+                    viewModel.loadFamilyDetail(currentFamilyId) // Refresh to show we are now a member
+                }
+                is ActionState.LeaveSuccess -> {
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    viewModel.resetActionState()
+                    findNavController().navigateUp() // Spec required navigating up on leave
+                }
+                is ActionState.Error -> {
+                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    viewModel.resetActionState()
+                }
+            }
+        }
+    }
+
+    private fun showJoinFamilyDialog() {
+        val bottomSheet = JoinFamilyBottomSheet { enteredCode ->
+            viewModel.joinFamily(currentFamilyId, enteredCode)
+        }
+        bottomSheet.show(childFragmentManager, "JoinFamilyBottomSheet")
+    }
+
+    private fun showLeaveConfirmationDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Leave Family")
+            .setMessage("Are you sure you want to leave this family?")
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setPositiveButton("Leave") { dialog, _ ->
+                viewModel.leaveFamily(currentFamilyId)
+                dialog.dismiss()
+            }
+            .show()
     }
 }
