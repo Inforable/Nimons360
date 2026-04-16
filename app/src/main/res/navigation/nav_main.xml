@@ -60,7 +60,8 @@
         <!-- Setelah create, langsung ke detail family yang baru dibuat -->
         <action
             android:id="@+id/action_createFamilyFragment_to_familyDetailFragment"
-            app:destination="@id/familyDetailFragment" />
+            app:destination="@id/familyDetailFragment"
+            app:popUpTo="@id/homeFragment" />
     </fragment>
 
 </navigation>
