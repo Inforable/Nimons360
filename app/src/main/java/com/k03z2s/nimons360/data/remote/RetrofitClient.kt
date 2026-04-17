@@ -18,7 +18,33 @@ object RetrofitClient {
 
     private const val BASE_URL = "https://mad.labpro.hmif.dev/"
 
-    fun create(context: Context): ApiService {
+    private var apiService: ApiService? = null
+    private var appContext: Context? = null
+
+    /**
+     * Initialize RetrofitClient dengan context aplikasi
+     * Harus dipanggil satu kali saat app startup
+     */
+    fun initialize(context: Context) {
+        if (apiService == null) {
+            appContext = context.applicationContext
+            apiService = create(context)
+        }
+    }
+
+    /**
+     * Ambil instance ApiService
+     * Jika belum diinisialisasi, throw exception
+     */
+    val instance: ApiService
+        get() {
+            return apiService ?: throw IllegalStateException(
+                "RetrofitClient belum diinisialisasi. " +
+                "Panggil RetrofitClient.initialize(context) terlebih dahulu di Application atau MainActivity"
+            )
+        }
+
+    private fun create(context: Context): ApiService {
 
         val tokenManager = TokenManager(context)
 
