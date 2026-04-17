@@ -2,6 +2,7 @@ package com.k03z2s.nimons360.data.remote
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.utils.TokenManager
 import okhttp3.OkHttpClient
@@ -17,14 +18,12 @@ import java.util.concurrent.TimeUnit
 object RetrofitClient {
 
     private const val BASE_URL = "https://mad.labpro.hmif.dev/"
+    private const val TAG = "RetrofitClient"
 
     private var apiService: ApiService? = null
     private var appContext: Context? = null
 
-    /**
-     * Initialize RetrofitClient dengan context aplikasi
-     * Harus dipanggil satu kali saat app startup
-     */
+    // Inisialisasi RetrofitClient dengan Context (untuk akses TokenManager dan broadcast)
     fun initialize(context: Context) {
         if (apiService == null) {
             appContext = context.applicationContext
@@ -32,10 +31,7 @@ object RetrofitClient {
         }
     }
 
-    /**
-     * Ambil instance ApiService
-     * Jika belum diinisialisasi, throw exception
-     */
+    // Mendapatkan instance ApiService
     val instance: ApiService
         get() {
             return apiService ?: throw IllegalStateException(
@@ -56,25 +52,33 @@ object RetrofitClient {
         // Auth Interceptor
         val authInterceptor = okhttp3.Interceptor { chain ->
 
-            // Ambil token
+            // Ambil token dari secure storage
             val token = tokenManager.getToken()
 
-            // Buat request baru dengan tambahn header authorization
+            // Buat request baru dengan tambahan header authorization
             val request = chain.request().newBuilder()
                 .apply {
-                    token?.let { addHeader("Authorization", "Bearer $it")}
+                    token?.let { addHeader("Authorization", "Bearer $it") }
                 }
                 .build()
 
-            // Next request to server
+            // Proceed dengan request
             val response = chain.proceed(request)
 
-            if (response.code == 409) {
+            // Handle token expiration (401 atau 409)
+            if (response.code == 401 || response.code == 409) {
+                Log.w(TAG, "Token expired (${response.code}). Clearing and redirecting to login.")
                 tokenManager.clearAll()
 
-                // Broadcasr intent ke app kalo token sudah expired
+                // Broadcast intent untuk redirect ke login
                 val intent = Intent("com.k03z2s.nimons360.TOKEN_EXPIRED")
                 context.sendBroadcast(intent)
+            }
+
+            // Log errors
+            if (!response.isSuccessful) {
+                val errorBody = response.errorBody()?.string() ?: "Unknown error"
+                Log.e(TAG, "API Error ${response.code()}: $errorBody")
             }
 
             response
