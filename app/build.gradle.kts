@@ -8,12 +8,12 @@ plugins {
 
 android {
     namespace = "com.k03z2s.nimons360"
-    compileSdk = 36
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.k03z2s.nimons360"
         minSdk = 30
-        targetSdk = 36
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
 
@@ -76,8 +76,6 @@ dependencies {
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    implementation(libs.play.services.maps)
-    implementation(libs.firebase.firestore.ktx)
     ksp(libs.androidx.room.compiler)
 
     // EncryptedSharedPreferences
