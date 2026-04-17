@@ -14,6 +14,7 @@ import com.k03z2s.nimons360.databinding.ActivityMainBinding
 import com.k03z2s.nimons360.ui.common.NoInternetDialog
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.utils.NetworkMonitor
+import com.k03z2s.nimons360.data.remote.RetrofitClient
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,6 +36,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Initialize RetrofitClient
+        RetrofitClient.initialize(this)
 
         tokenManager = TokenManager(this)
 
