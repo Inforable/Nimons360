@@ -18,4 +18,16 @@
     <color name="avatar_green">#34C759</color>
     <color name="avatar_orange">#FF9500</color>
     <color name="avatar_purple">#AF52DE</color>
+
+    <!-- Material 3 Design System Colors -->
+    <color name="primaryColor">#2196F3</color>
+    <color name="primaryColor_70">#B32196F3</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="outlineColor">#CACACF</color>
+    <color name="surfaceColorLightBlue">#F0F7FF</color>
+    <color name="textPrimary">#000000</color>
+    <color name="textSecondary">#8E8E93</color>
+    <color name="textTertiary">#C7C7CC</color>
+    <color name="warningColor">#FF9500</color>
+    <color name="errorColor">#FF3B30</color>
 </resources>
