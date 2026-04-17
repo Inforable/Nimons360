@@ -24,7 +24,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     private val binding get() = _binding!!
 
     private val viewModel: FamiliesViewModel by viewModels {
-        val apiService = RetrofitClient.create(requireContext())
+        val apiService = RetrofitClient.instance
         val db = com.k03z2s.nimons360.data.local.database.AppDatabase.getInstance(requireContext())
         val userId = TokenManager(requireContext()).getUserId()
         FamiliesViewModelFactory(apiService, db.pinnedFamilyDao(), userId)

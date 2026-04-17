@@ -23,7 +23,7 @@ class ProfileFragment : Fragment() {
 
     private val viewModel: ProfileViewModel by viewModels {
         val tokenManager = TokenManager(requireContext())
-        val apiService = RetrofitClient.create(requireContext())
+        val apiService = RetrofitClient.instance
         val repository = AuthRepository(apiService, tokenManager)
         ProfileViewModelFactory(repository)
     }

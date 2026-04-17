@@ -357,7 +357,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         viewModel.myFamilies.observe(viewLifecycleOwner) { families ->
             populateFamilyTabs(families)
         }
-        val apiService = RetrofitClient.create(requireContext())
+        val apiService = RetrofitClient.instance
         viewModel.loadMyFamilies(apiService)
     }
 
@@ -386,7 +386,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             )
         }
 
-        val apiService = RetrofitClient.create(requireContext())
+        val apiService = RetrofitClient.instance
         viewModel.loadMyFamilies(apiService)
     }
 

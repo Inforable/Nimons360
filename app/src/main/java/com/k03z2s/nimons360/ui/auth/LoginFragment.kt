@@ -24,7 +24,7 @@ class LoginFragment : Fragment() {
     // Depedency Injection
     private val viewModel: AuthViewModel by viewModels {
         val tokenManager = TokenManager(requireContext())
-        val apiService = RetrofitClient.create(requireContext())
+        val apiService = RetrofitClient.instance
         val repository = AuthRepository(apiService, tokenManager)
         AuthViewModelFactory(repository)
     }
