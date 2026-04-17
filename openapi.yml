@@ -1,0 +1,757 @@
+openapi: 3.0.0
+info:
+  title: Nimons360 API
+  description: REST API untuk aplikasi mobile Nimons360 - Family Location Tracking
+  version: 1.0.0
+  contact:
+    name: IF3210 MAD
+    url: https://mad.labpro.hmif.dev
+
+servers:
+  - url: https://mad.labpro.hmif.dev
+    description: Production server
+  - url: http://localhost:3000
+    description: Local development server
+
+paths:
+  /api/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login dengan email dan password
+      description: |
+        Melakukan autentikasi pengguna menggunakan email dan password, 
+        kemudian mengembalikan token JWT yang digunakan untuk mengakses endpoint lain.
+        
+        Email format: {NIM}@std.stei.itb.ac.id
+        Password format: {NIM}
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "13522084@std.stei.itb.ac.id"
+              password: "13522084"
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Email atau password invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Kredensial tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/me:
+    get:
+      tags:
+        - Profile
+      summary: Ambil profil user yang sedang login
+      operationId: getProfile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profil user berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    patch:
+      tags:
+        - Profile
+      summary: Update nama user yang sedang login
+      operationId: updateProfile
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+            example:
+              fullName: "Dhafin Fawwaz Ikramullah Updated"
+      responses:
+        '200':
+          description: Profil user berhasil diupdate
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Request body invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/families:
+    get:
+      tags:
+        - Families
+      summary: Ambil daftar seluruh family yang tersedia
+      description: |
+        Mengambil daftar seluruh family yang tersedia dengan informasi dasar 
+        seperti id, nama, dan icon. Dukungan pagination opsional.
+      operationId: getAllFamilies
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          description: Nomor halaman (opsional)
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          description: Jumlah item per halaman (opsional)
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Daftar family berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyListResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Families
+      summary: Buat family baru
+      description: |
+        Membuat family baru dengan nama dan icon yang dipilih pengguna. 
+        iconUrl yang valid terbatas sesuai spesifikasi. 
+        Pengguna akan otomatis bergabung ke family yang dibuat.
+        Family code (6 karakter) akan di-generate otomatis oleh server.
+      operationId: createFamily
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFamilyRequest'
+            example:
+              name: "IF3210 Squad"
+              iconUrl: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+      responses:
+        '201':
+          description: Family berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+        '400':
+          description: Request body invalid atau icon URL tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/me/families:
+    get:
+      tags:
+        - Families
+      summary: Ambil daftar family yang diikuti user
+      description: |
+        Mengambil daftar family yang diikuti oleh pengguna beserta detail 
+        anggota dan family code.
+      operationId: getMyFamilies
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Daftar my families berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyFamilyListResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/families/discover:
+    get:
+      tags:
+        - Families
+      summary: Ambil 5 random family untuk discover
+      description: |
+        Mengambil 5 family secara acak yang belum diikuti oleh pengguna 
+        dengan informasi anggota yang telah disensor.
+      operationId: discoverFamilies
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Daftar discover families berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverFamiliesResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/families/{familyId}:
+    get:
+      tags:
+        - Families
+      summary: Ambil detail family berdasarkan ID
+      description: |
+        Mengambil detail suatu family beserta daftar anggotanya. 
+        Informasi yang ditampilkan bergantung pada apakah pengguna 
+        merupakan anggota family tersebut.
+      operationId: getFamilyDetail
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: familyId
+          in: path
+          description: ID dari family
+          required: true
+          schema:
+            type: integer
+          example: 41
+      responses:
+        '200':
+          description: Detail family berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FamilyDetailResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/families/join:
+    post:
+      tags:
+        - Families
+      summary: Bergabung ke family dengan kode
+      description: |
+        Bergabung ke dalam suatu family dengan menggunakan family ID 
+        dan family code yang valid.
+      operationId: joinFamily
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinFamilyRequest'
+            example:
+              familyId: 41
+              familyCode: "ABC123"
+      responses:
+        '200':
+          description: Berhasil bergabung ke family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JoinResponse'
+        '400':
+          description: Family code tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired atau user sudah termasuk dalam family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/families/leave:
+    post:
+      tags:
+        - Families
+      summary: Keluar dari family
+      description: |
+        Mengeluarkan pengguna dari family yang sedang diikutinya.
+      operationId: leaveFamily
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveFamilyRequest'
+            example:
+              familyId: 41
+      responses:
+        '200':
+          description: Berhasil keluar dari family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired atau user bukan termasuk dalam family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token diperoleh dari endpoint login
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Email pengguna (format NIM@std.stei.itb.ac.id)
+          example: "13522084@std.stei.itb.ac.id"
+        password:
+          type: string
+          description: Password pengguna (format NIM)
+          example: "13522084"
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12
+        nim:
+          type: string
+          example: "13522084"
+        email:
+          type: string
+          format: email
+          example: "13522084@std.stei.itb.ac.id"
+        fullName:
+          type: string
+          example: "Dhafin Fawwaz Ikramullah"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              description: JWT token untuk autentikasi
+              example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            expiresAt:
+              type: string
+              format: date-time
+              description: Waktu expire token
+              example: "2026-03-15T10:00:00Z"
+            user:
+              $ref: '#/components/schemas/User'
+
+    UserResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/User'
+
+    UpdateProfileRequest:
+      type: object
+      required:
+        - fullName
+      properties:
+        fullName:
+          type: string
+          description: Nama lengkap pengguna yang baru
+          example: "Dhafin Fawwaz Ikramullah Updated"
+
+    FamilyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+
+    FamilyListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyItem'
+
+    FamilyMember:
+      type: object
+      properties:
+        fullName:
+          type: string
+          example: "Dewantoro Triatmojo"
+        email:
+          type: string
+          format: email
+          example: "13522011@std.stei.itb.ac.id"
+        joinedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+
+    MyFamilyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+        familyCode:
+          type: string
+          description: 6-character family code
+          example: "ABCDEF"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyMember'
+
+    MyFamilyListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyFamilyItem'
+
+    DiscoverFamilyMember:
+      type: object
+      description: Member info dengan censoring untuk discover families
+      properties:
+        fullName:
+          type: string
+          description: Nama dengan sebagian disensor
+          example: "D********* T*********"
+        email:
+          type: string
+          description: Email dengan sebagian disensor
+          example: "********@std.stei.itb.ac.id"
+
+    DiscoverFamilyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscoverFamilyMember'
+
+    DiscoverFamiliesResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/DiscoverFamilyItem'
+
+    FamilyDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 41
+        name:
+          type: string
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+        isMember:
+          type: boolean
+          description: Apakah user adalah member family ini
+          example: true
+        familyCode:
+          type: string
+          description: Family code (hanya jika user adalah member)
+          example: "ABC123"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2026-03-15T10:00:00Z"
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/FamilyMember'
+
+    FamilyDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/FamilyDetail'
+
+    CreateFamilyRequest:
+      type: object
+      required:
+        - name
+        - iconUrl
+      properties:
+        name:
+          type: string
+          description: Nama family baru
+          example: "IF3210 Squad"
+        iconUrl:
+          type: string
+          format: uri
+          description: URL icon family (harus dari list yang valid)
+          enum:
+            - "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_2.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_3.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_4.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_5.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_6.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_7.png"
+            - "https://mad.labpro.hmif.dev/assets/family_icon_8.png"
+          example: "https://mad.labpro.hmif.dev/assets/family_icon_1.png"
+
+    JoinFamilyRequest:
+      type: object
+      required:
+        - familyId
+        - familyCode
+      properties:
+        familyId:
+          type: integer
+          description: ID family yang ingin diikuti
+          example: 41
+        familyCode:
+          type: string
+          pattern: '^[A-Za-z0-9]{6}$'
+          description: 6-character family code
+          example: "ABC123"
+
+    JoinResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            joined:
+              type: boolean
+              example: true
+
+    LeaveFamilyRequest:
+      type: object
+      required:
+        - familyId
+      properties:
+        familyId:
+          type: integer
+          description: ID family yang ingin ditinggalkan
+          example: 41
+
+    LeaveResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            left:
+              type: boolean
+              example: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Pesan error
+          example: "Unauthorized"
+        message:
+          type: string
+          description: Detail pesan error
+          example: "Token is invalid or expired"
+        statusCode:
+          type: integer
+          example: 401
+
+tags:
+  - name: Authentication
+    description: Endpoints untuk autentikasi pengguna
+  - name: Profile
+    description: Endpoints untuk profil pengguna
+  - name: Families
+    description: Endpoints untuk manajemen family
