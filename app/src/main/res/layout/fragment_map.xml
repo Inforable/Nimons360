@@ -37,7 +37,7 @@
             android:imeOptions="actionSearch"
             android:focusable="true" />
 
-<HorizontalScrollView
+        <HorizontalScrollView
             android:id="@+id/scrollTabFamilies"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -70,7 +70,7 @@
                     android:minHeight="0dp"
                     android:minWidth="0dp" />
 
-                <com.google.android.material.button.MaterialButton
+                <!-- <com.google.android.material.button.MaterialButton
                     android:id="@+id/button2"
                     style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="wrap_content"
@@ -83,7 +83,7 @@
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="0dp"
-                    android:minWidth="0dp" />
+                    android:minWidth="0dp" /> -->
             </LinearLayout>
         </HorizontalScrollView>
     </LinearLayout>

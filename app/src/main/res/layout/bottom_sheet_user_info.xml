@@ -104,6 +104,15 @@
                 android:textSize="12sp"
                 android:textColor="@color/text_secondary"
                 android:text="@string/label_battery" />
+
+            <TextView
+                android:id="@+id/tvChargingStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="11sp"
+                android:textColor="@color/color_battery_green"
+                android:visibility="gone"
+                android:text="Charging" />
         </LinearLayout>
 
         <!-- Divider vertical -->

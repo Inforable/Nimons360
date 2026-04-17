@@ -2,6 +2,7 @@ package com.k03z2s.nimons360.ui.map
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -13,6 +14,11 @@ import androidx.preference.PreferenceManager
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -30,12 +36,15 @@ import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
 import com.k03z2s.nimons360.databinding.FragmentMapBinding
 import com.k03z2s.nimons360.domain.model.LocationState
 import com.k03z2s.nimons360.domain.model.MemberPresence
+import com.k03z2s.nimons360.utils.BatteryUtils
+import com.k03z2s.nimons360.utils.NetworkMonitor
+import com.k03z2s.nimons360.utils.TokenManager
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
 
-class MapFragment : Fragment(R.layout.fragment_map) {
+class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
@@ -46,10 +55,16 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private var selfMarker: Marker? = null
     private var isFirstLocation = true
 
-    // ID family yang sedang aktif di filter tab (null = All Families)
     private var activeFilterFamilyId: Int? = null
 
-    // Permission launcher
+    private lateinit var sensorManager: SensorManager
+    private var rotationVectorSensor: Sensor? = null
+    private var rotationMatrix = FloatArray(9)
+    private val orientationAngles = FloatArray(3)
+    private var currentAzimuth: Float = 0f
+
+    private val memberMarkers = mutableMapOf<Int, Marker>()
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -58,17 +73,37 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         else showPermissionDeniedMessage()
     }
 
+    private fun connectWebSocket(){
+        val token = TokenManager(requireContext()).getToken() ?: return
+        val userName = TokenManager(requireContext()).getUserName() ?: "Unknown"
+
+        val battery = BatteryUtils.getBatteryInfo(requireContext())
+        val internet = NetworkMonitor.getCurrentInternetStatus()
+        viewModel.updateDeviceInfo(
+            rotation = 0f,
+            batteryLevel = battery.level,
+            isCharging = battery.isCharging,
+            internetStatus = internet,
+            userName = userName
+        )
+
+        viewModel.connectWebSocket(token)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
 
         setupOsmdroid()
         setupMap()
+        setupSensors()
         setupLocationCallback()
         checkAndRequestPermission()
         observeLocation()
+        observeMemberPresences()
         observeFamilies()
         setupAllFamiliesTabClick()
+        connectWebSocket()
 
         binding.fabMyLocation.setOnClickListener {
             viewModel.myLocation.value?.let { loc ->
@@ -98,6 +133,16 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { location ->
                     viewModel.updateMyLocation(location.latitude, location.longitude)
+                    
+                    val battery = BatteryUtils.getBatteryInfo(requireContext())
+                    val internet = NetworkMonitor.getCurrentInternetStatus()
+                    viewModel.updateDeviceInfo(
+                        rotation = currentAzimuth,
+                        batteryLevel = battery.level,
+                        isCharging = battery.isCharging,
+                        internetStatus = internet,
+                        userName = TokenManager(requireContext()).getUserName() ?: ""
+                    )
                 }
             }
         }
@@ -113,10 +158,17 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         }
     }
 
-    private fun hasLocationPermission() =
-        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED
+    private fun hasLocationPermission() = ContextCompat.checkSelfPermission(requireContext(),
+        Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    private fun setupSensors(){
+        sensorManager = requireContext().getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        rotationVectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+
+        if (rotationVectorSensor == null){
+            Log.w("MapFragment", "TYPE_ROTATION_VECTOR not available, orientation disabled")
+        }
+    }
     @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L)
@@ -139,13 +191,16 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private fun updateSelfMarker(loc: LocationState) {
         if (selfMarker == null) {
             selfMarker = Marker(binding.mapView).apply {
-                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self)
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self_arrow)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 title = "Saya"
+                setFlat(true)
                 binding.mapView.overlays.add(this)
+                setInfoWindow(null)
             }
         }
         selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
+        selfMarker!!.rotation = -loc.bearing
         binding.mapView.invalidate()
     }
 
@@ -158,14 +213,9 @@ class MapFragment : Fragment(R.layout.fragment_map) {
             }.show()
     }
 
-    /**
-     * Membuat tab filter family secara dinamis.
-     * Dipanggil setelah data family di-load dari ViewModel/API.
-     */
     private fun populateFamilyTabs(families: List<MyFamilyItem>) {
         val container = binding.llTabContainer
 
-        // Hapus tab lama (kecuali btn "All Families" yang index 0)
         if (container.childCount > 1) {
             container.removeViews(1, container.childCount - 1)
         }
@@ -192,13 +242,96 @@ class MapFragment : Fragment(R.layout.fragment_map) {
     private fun onTabSelected(familyId: Int?) {
         activeFilterFamilyId = familyId
         val container = binding.llTabContainer
-        for (i in 0 until container.childCount) {
-            val btn = container.getChildAt(i) as? Button ?: continue
-            if (btn.tag == familyId) { 
-                setActiveTab(btn)
-                break
+        if (familyId == null){
+            setActiveTab(binding.btnTabAllFamilies)
+        }
+        else {
+            for (i in 0 until container.childCount) {
+                val btn = container.getChildAt(i) as? Button ?: continue
+                if (btn.tag == familyId) {
+                    setActiveTab(btn)
+                    break
+                }
             }
         }
+        applyFamilyFilter()
+    }
+
+    private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
+        val selfUserId = TokenManager(requireContext()).getUserId()
+
+        members.forEach{ (userId, member) ->
+            if (userId == selfUserId) return@forEach
+
+            val existingMarker = memberMarkers[userId]
+
+            val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
+
+            if (existingMarker != null){
+                existingMarker.position = GeoPoint(member.latitude, member.longitude)
+                existingMarker.rotation = -member.rotation
+                existingMarker.title = member.fullName
+                existingMarker.snippet = member.email
+
+                if (shouldShow && existingMarker !in binding.mapView.overlays){
+                    binding.mapView.overlays.add(existingMarker)
+                } else if (!shouldShow && existingMarker in binding.mapView.overlays){
+                    binding.mapView.overlays.remove(existingMarker)
+                }
+
+            } else {
+                val marker = Marker(binding.mapView).apply {
+                    position = GeoPoint(member.latitude, member.longitude)
+                    icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_member)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    title = member.fullName
+                    snippet = member.email
+                    rotation = -member.rotation
+
+                    setOnMarkerClickListener{_,_ ->
+                        val latestMember = viewModel.memberPresences.value?.get(userId)
+                        if (latestMember != null) showUserInfoBottomSheet(latestMember)
+                        true
+                    }
+                    setInfoWindow(null)
+                }
+                memberMarkers[userId] = marker
+                if (shouldShow){
+                    binding.mapView.overlays.add(marker)
+                }
+            }
+        }
+
+        // Hapus marker yang tidak ada di peta
+
+        val activeUserIds = members.keys
+        val removeIds = memberMarkers.keys - activeUserIds
+
+        removeIds.forEach{userId ->
+            memberMarkers[userId]?.let {marker ->
+                binding.mapView.overlays.remove(marker)
+            }
+            memberMarkers.remove(userId)
+        }
+        binding.mapView.invalidate()
+    }
+
+    private fun applyFamilyFilter() {
+        val selfUserId = TokenManager(requireContext()).getUserId()
+
+        memberMarkers.forEach { (userId, marker) ->
+            if (userId == selfUserId) return@forEach
+
+            val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
+
+            if (shouldShow && marker !in binding.mapView.overlays) {
+                binding.mapView.overlays.add(marker)
+            } else if (!shouldShow && marker in binding.mapView.overlays) {
+                binding.mapView.overlays.remove(marker)
+            }
+        }
+
+        binding.mapView.invalidate()
     }
 
     private fun setActiveTab(activeButton: Button) {
@@ -228,6 +361,12 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         viewModel.loadMyFamilies(apiService)
     }
 
+    private fun observeMemberPresences(){
+        viewModel.memberPresences.observe(viewLifecycleOwner) { members ->
+            updateMemberMarkers(members)
+        }
+    }
+
     private fun setupAllFamiliesTabClick() {
         binding.btnTabAllFamilies.tag = null
         binding.btnTabAllFamilies.setOnClickListener { onTabSelected(null) }
@@ -237,16 +376,55 @@ class MapFragment : Fragment(R.layout.fragment_map) {
         super.onResume()
         binding.mapView.onResume()
         if (hasLocationPermission()) startLocationUpdates()
+
+        // register sensor listener
+        rotationVectorSensor?.let { sensor ->
+            sensorManager.registerListener(
+                this,
+                sensor,
+                SensorManager.SENSOR_DELAY_UI
+            )
+        }
+
+        val apiService = RetrofitClient.create(requireContext())
+        viewModel.loadMyFamilies(apiService)
     }
 
     override fun onPause() {
         super.onPause()
-        binding.mapView.onPause()
+        binding.mapView.onPause() 
         fusedLocationClient.removeLocationUpdates(locationCallback)
+        sensorManager.unregisterListener(this)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
+        memberMarkers.values.forEach { marker ->
+            binding.mapView.overlays.remove(marker)
+        }
+        memberMarkers.clear()
         _binding = null
     }
+
+    override fun onSensorChanged(event: SensorEvent){
+        if (event?.sensor?. type != Sensor.TYPE_ROTATION_VECTOR) return
+        SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
+        SensorManager.getOrientation(rotationMatrix, orientationAngles)
+        var azimuthDegrees = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
+
+        if (azimuthDegrees < 0) azimuthDegrees += 360f
+
+        currentAzimuth = azimuthDegrees
+
+        viewModel.myLocation.value?.let{ loc ->
+            viewModel.updateMyLocation(loc.latitude, loc.longitude, currentAzimuth)
+        }
+
+        selfMarker?.let { marker ->
+            marker.rotation = -currentAzimuth
+            binding.mapView.invalidate()
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){}
 }

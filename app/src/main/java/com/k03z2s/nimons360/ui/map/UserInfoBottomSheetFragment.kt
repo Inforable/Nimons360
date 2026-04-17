@@ -41,6 +41,13 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
             if (member.internetStatus == "wifi") "Wi-Fi" else "4G LTE"
 
         view.findViewById<Button>(R.id.btnClose).setOnClickListener { dismiss() }
+        val tvCharging = view.findViewById<TextView>(R.id.tvChargingStatus)
+        if (member.isCharging){
+            tvCharging.visibility = View.VISIBLE
+            tvCharging.text = "Charging"
+        } else {
+            tvCharging.visibility = View.GONE
+        }
     }
 
     companion object {

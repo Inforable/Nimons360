@@ -5,18 +5,174 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.k03z2s.nimons360.data.remote.WebSocketManager
 import com.k03z2s.nimons360.data.remote.api.ApiService
+import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
+import com.k03z2s.nimons360.data.remote.model.PresencePayload
 import com.k03z2s.nimons360.domain.model.LocationState
+import com.k03z2s.nimons360.domain.model.MemberPresence
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 
-class MapViewModel : ViewModel() {
+class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
     private val _myLocation = MutableLiveData<LocationState?>()
     val myLocation: LiveData<LocationState?> = _myLocation
 
     private val _myFamilies = MutableLiveData<List<MyFamilyItem>>()
     val myFamilies: LiveData<List<MyFamilyItem>> = _myFamilies
+
+    private var webSocketManager: WebSocketManager? = null
+
+    private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
+    val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
+    private val _userFamilyMap = mutableMapOf<Int, MutableSet<Int>>()
+    private val memberLastSeen = mutableMapOf<Int, Long>()
+    private var currentRotation: Float = 0f
+    private var currentBatteryLevel: Int = 0
+    private var currentIsCharging: Boolean = false
+    private var currentInternetStatus: String = "wifi"
+    private var currentUserName: String = ""
+
+    private var cleanupJob: Job? = null
+
+    private companion object {
+        const val OFFLINE_TIMEOUT_MS = 5_000L
+        const val CLEANUP_INTERVAL_MS = 2_000L
+    }
+
+    fun startOfflineCleanup(){
+        cleanupJob?.cancel()
+        cleanupJob = viewModelScope.launch{
+            while (isActive){
+                delay(CLEANUP_INTERVAL_MS)
+                removeOfflineMembers()
+            }
+        }
+    }
+
+    fun stopOfflineCleanup(){
+        cleanupJob?.cancel()
+        cleanupJob = null
+    }
+
+    private fun removeOfflineMembers() {
+        val now = System.currentTimeMillis()
+        val current = _memberPresences.value?.toMutableMap() ?: return
+        var changed = false
+
+        val iterator = current.iterator()
+        while (iterator.hasNext()){
+            val entry = iterator.next()
+            val lastSeen = memberLastSeen[entry.key] ?: 0L
+
+            if (now - lastSeen > OFFLINE_TIMEOUT_MS){
+                iterator.remove()
+                memberLastSeen.remove(entry.key)
+                changed = true
+                Log.d("MapViewModel", "Member ${entry.key} (${entry.value.fullName}) offline -removed")
+            }
+        }
+        if (changed){
+            _memberPresences.postValue(current)
+        }
+    }
+
+    private fun buildUserFamilyMap(families: List<MyFamilyItem>){
+        _userFamilyMap.clear()
+        families.forEach{ family ->
+            family.members.forEach{ member ->
+                member.id?.let {userId ->
+                    _userFamilyMap.getOrPut(userId) { mutableSetOf () }.add(family.id)
+                }
+            }
+        }
+        Log.d("MapViewModel", "Built userFamilyMap: ${_userFamilyMap.size} users mapped")
+    }
+    fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
+        currentRotation = rotation
+        currentBatteryLevel = batteryLevel
+        currentIsCharging = isCharging
+        currentInternetStatus = internetStatus
+        currentUserName = userName
+    }
+
+    // WebSocket lifecycle
+
+    fun connectWebSocket(token: String) {
+        if (webSocketManager == null) {
+            webSocketManager = WebSocketManager(this)
+        }
+        
+        // Clear stale data saat reconnect
+        memberLastSeen.clear()
+        _memberPresences.postValue(emptyMap())
+        
+        webSocketManager?.connect(token)
+    }
+
+    fun disconnectWebSocket() {
+        webSocketManager?.disconnect()
+    }
+
+    // WebSocket Event Listener
+
+    override fun onConnected(){
+        Log.d("MapViewModel", "WS Connected")
+        startOfflineCleanup()
+    }
+
+    override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
+        // dipanggil dari background thread dan pake postValue
+        val current = _memberPresences.value?.toMutableMap() ?: mutableMapOf()
+        current[payload.userId] = MemberPresence(
+            userId = payload.userId,
+            fullName = payload.fullName,
+            email = payload.email,
+            latitude = payload.latitude,
+            longitude = payload.longitude,
+            rotation = payload.rotation,
+            batteryLevel = payload.batteryLevel,
+            isCharging = payload.isCharging,
+            internetStatus = payload.internetStatus
+        )
+        _memberPresences.postValue(current)
+
+        memberLastSeen[payload.userId] = System.currentTimeMillis()
+    }
+
+    override fun onDisconnected(reason: String) {
+        Log.d("MapViewModel", "WS Disconnected: $reason")
+        stopOfflineCleanup()
+    }
+
+    override fun onError(error: String) {
+        Log.e("MapViewModel", "WS Error: $error")
+        stopOfflineCleanup()
+    }
+
+    override fun getCurrentPresencePayload(): PresencePayload? {
+        val loc = _myLocation.value ?: return null
+        return PresencePayload(
+            name = currentUserName,
+            latitude = loc.latitude,
+            longitude = loc.longitude,
+            rotation = currentRotation,
+            batteryLevel = currentBatteryLevel,
+            isCharging = currentIsCharging,
+            internetStatus = currentInternetStatus,
+            metadata = emptyMap()
+        )
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        stopOfflineCleanup()
+        disconnectWebSocket()
+    }
 
     fun updateMyLocation(lat: Double, lon: Double, bearing: Float = 0f) {
         _myLocation.value = LocationState(lat, lon, bearing)
@@ -27,11 +183,17 @@ class MapViewModel : ViewModel() {
             try {
                 val response = apiService.getMyFamilies()
                 if (response.isSuccessful) {
-                    _myFamilies.value = response.body()?.data ?: emptyList()
+                    val families = response.body()?.data ?: emptyList()
+                    _myFamilies.value = families
+                    buildUserFamilyMap(families)
                 }
             } catch (e: Exception) {
                 Log.e("MapViewModel", "Failed to load families", e)
             }
         }
+    }
+    fun isMemberInFamily(userId: Int, familyId: Int?): Boolean {
+        if (familyId == null) return true // All Families
+        return _userFamilyMap[userId]?.contains(familyId) == true
     }
 }
