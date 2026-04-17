@@ -1,6 +1,8 @@
 package com.k03z2s.nimons360.ui.map
 
 import android.Manifest
+import android.R.attr.insetBottom
+import android.R.attr.insetTop
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -29,6 +31,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.RetrofitClient
@@ -219,16 +222,26 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         if (container.childCount > 1) {
             container.removeViews(1, container.childCount - 1)
         }
+        val density = requireContext().resources.displayMetrics.density
+        val heightPx = (36 * density).toInt()
+        val paddingAndMarginPx = (8 * density).toInt()
 
         families.forEach { family ->
-            val tab = Button(requireContext()).apply {
+            val tab = MaterialButton(requireContext()).apply {
                 text = family.name
                 tag = family.id
                 textSize = 13f
+                insetTop = 0
+                insetBottom = 0
+                minimumHeight = 0
+                minimumWidth = 0
+                elevation = 0f
+                cornerRadius = 10
+                setPadding(paddingAndMarginPx, 0, paddingAndMarginPx, 0)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    resources.getDimensionPixelSize(R.dimen.tab_height)
-                ).also { it.marginEnd = resources.getDimensionPixelSize(R.dimen.tab_margin) }
+                    heightPx
+                ).also { it.marginEnd = paddingAndMarginPx }
                 backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(requireContext(), R.color.tab_inactive_bg)
                 )
