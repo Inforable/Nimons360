@@ -2,7 +2,7 @@ package com.k03z2s.nimons360.data.remote
 
 import android.util.Log
 import com.google.gson.Gson
-import com.google.gson.JsonParser
+import com.google.gson.JsonObject
 import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
 import com.k03z2s.nimons360.data.remote.model.PresencePayload
 import com.k03z2s.nimons360.data.remote.model.WsClientMessage
@@ -125,7 +125,7 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
     // Parse message dari server dan dispatch ke listener
     private fun handleMessage(text: String){
         try{
-            val json = JsonParser.parseString(text).asJsonObject
+            val json = gson.fromJson(text, JsonObject::class.java)
             val type = json.get("type")?.asString ?: return
 
             when (type){
