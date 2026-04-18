@@ -71,6 +71,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private var currentAzimuth: Float = 0f
 
     private val memberMarkers = mutableMapOf<Int, Marker>()
+    private val favoriteMarkers = mutableMapOf<Int, Marker>()
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -109,13 +110,21 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         observeLocation()
         observeMemberPresences()
         observeFamilies()
+        observeFavoriteLocations()
         setupAllFamiliesTabClick()
         connectWebSocket()
+
+        // Set current user for favorite locations
+        viewModel.setCurrentUserId(TokenManager(requireContext()).getUserId())
 
         binding.fabMyLocation.setOnClickListener {
             viewModel.myLocation.value?.let { loc ->
                 binding.mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
             }
+        }
+
+        binding.fabSaveFavorite.setOnClickListener {
+            showSaveFavoriteDialog()
         }
     }
 
@@ -388,6 +397,61 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         binding.btnTabAllFamilies.setOnClickListener { onTabSelected(null) }
     }
 
+    private fun observeFavoriteLocations() {
+        viewModel.favoriteLocations.observe(viewLifecycleOwner) { favorites ->
+            updateFavoriteMarkers(favorites)
+        }
+    }
+
+    private fun updateFavoriteMarkers(favorites: List<com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity>) {
+        // Remove markers for deleted favorites
+        val favoriteIds = favorites.map { it.id }.toSet()
+        val removeIds = favoriteMarkers.keys - favoriteIds
+        
+        removeIds.forEach { id ->
+            favoriteMarkers[id]?.let { marker ->
+                binding.mapView.overlays.remove(marker)
+            }
+            favoriteMarkers.remove(id)
+        }
+
+        // Add/update markers for favorites
+        favorites.forEach { favorite ->
+            val existingMarker = favoriteMarkers[favorite.id]
+
+            if (existingMarker != null) {
+                // Update existing marker
+                existingMarker.position = GeoPoint(favorite.latitude, favorite.longitude)
+                existingMarker.title = favorite.name
+            } else {
+                // Create new marker
+                val marker = Marker(binding.mapView).apply {
+                    position = GeoPoint(favorite.latitude, favorite.longitude)
+                    icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_favorite)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    title = favorite.name
+                    snippet = "${favorite.latitude}, ${favorite.longitude}"
+                    
+                    setOnMarkerClickListener { _, _ ->
+                        Snackbar.make(
+                            binding.root,
+                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
+                            Snackbar.LENGTH_SHORT
+                        ).setAction("Hapus") {
+                            viewModel.deleteFavoriteLocation(favorite.id, TokenManager(requireContext()).getUserId())
+                        }.show()
+                        true
+                    }
+                    setInfoWindow(null)
+                }
+                favoriteMarkers[favorite.id] = marker
+                binding.mapView.overlays.add(marker)
+            }
+        }
+
+        binding.mapView.invalidate()
+    }
+
     override fun onResume() {
         super.onResume()
         binding.mapView.onResume()
@@ -418,6 +482,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             binding.mapView.overlays.remove(marker)
         }
         memberMarkers.clear()
+        
+        favoriteMarkers.values.forEach { marker ->
+            binding.mapView.overlays.remove(marker)
+        }
+        favoriteMarkers.clear()
+        
         _binding = null
     }
 
@@ -442,4 +512,54 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){}
-}
+
+    private fun showSaveFavoriteDialog() {
+        val currentLoc = viewModel.myLocation.value
+        if (currentLoc == null) {
+            Snackbar.make(binding.root, "Tunggu sampai lokasi didapatkan", Snackbar.LENGTH_SHORT)
+                .show()
+            return
+        }
+
+        val dialogView = android.widget.EditText(requireContext()).apply {
+            hint = "Nama lokasi favorit"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val container = android.widget.FrameLayout(requireContext()).apply {
+            addView(
+                dialogView, android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.CENTER
+                ).apply { marginStart = 16; marginEnd = 16 })
+        }
+
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Simpan Lokasi Favorit")
+            .setView(container)
+            .setPositiveButton("Simpan") { _, _ ->
+                val name = dialogView.text.toString().trim()
+                if (name.isNotEmpty()) {
+                    val userId = TokenManager(requireContext()).getUserId()
+                    viewModel.addFavoriteLocation(
+                        userId,
+                        name,
+                        currentLoc.latitude,
+                        currentLoc.longitude
+                    )
+                    Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT)
+                        .show()
+                } else {
+                    Snackbar.make(binding.root, "Masukkan nama lokasi", Snackbar.LENGTH_SHORT)
+                        .show()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+        }
+    }

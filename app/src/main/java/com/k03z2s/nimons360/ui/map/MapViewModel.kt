@@ -5,6 +5,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.switchMap
+import com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity
 import com.k03z2s.nimons360.data.remote.WebSocketManager
 import com.k03z2s.nimons360.data.repository.FamilyRepository
 import com.k03z2s.nimons360.data.repository.LocationRepository
@@ -34,6 +36,11 @@ class MapViewModel(
 
     private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
     val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
+
+    private val _currentUserId = MutableLiveData<Int>()
+    val favoriteLocations: LiveData<List<FavoriteLocationEntity>> = _currentUserId.switchMap { userId ->
+        locationRepository.getFavoriteLocations(userId)
+    }
     
     private val _userFamilyMap = mutableMapOf<Int, MutableSet<Int>>()
     private val memberLastSeen = mutableMapOf<Int, Long>()
@@ -201,6 +208,10 @@ class MapViewModel(
     }
 
     // Favorite Locations Operations
+
+    fun setCurrentUserId(userId: Int) {
+        _currentUserId.value = userId
+    }
 
     fun addFavoriteLocation(userId: Int, name: String, latitude: Double, longitude: Double) {
         viewModelScope.launch {
