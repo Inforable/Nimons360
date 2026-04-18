@@ -6,16 +6,16 @@
     <item
         android:id="@+id/homeFragment"
         android:title="Home"
-        android:icon="@drawable/ic_search" />
+        android:icon="@drawable/ic_my_location" />
 
     <item
         android:id="@+id/mapFragment"
         android:title="Map"
-        android:icon="@drawable/ic_search" />
+        android:icon="@drawable/ic_location_pin" />
 
     <item
         android:id="@+id/familiesFragment"
         android:title="Families"
-        android:icon="@drawable/ic_search" />
+        android:icon="@drawable/ic_family_placeholder" />
 
 </menu>

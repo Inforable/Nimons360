@@ -53,13 +53,17 @@
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusBottomEnd="12dp">
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeColor="@color/textinput_box_stroke_color"
+            app:hintTextColor="@color/textinput_label_color">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Email address"
+                android:textColor="@color/text_secondary"
+                android:textColorHint="@color/text_secondary"
                 android:inputType="textEmailAddress"
                 android:imeOptions="actionNext" />
 
@@ -78,13 +82,17 @@
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
-            app:boxCornerRadiusBottomEnd="12dp">
+            app:boxCornerRadiusBottomEnd="12dp"
+            app:boxStrokeColor="@color/textinput_box_stroke_color"
+            app:hintTextColor="@color/textinput_label_color">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Password"
+                android:textColor="@color/text_secondary"
+                android:textColorHint="@color/text_secondary"
                 android:inputType="textPassword"
                 android:imeOptions="actionDone" />
 
@@ -98,6 +106,7 @@
             android:layout_marginTop="32dp"
             android:text="Sign In"
             android:textSize="16sp"
+            android:textColor="@color/white"
             android:backgroundTint="@color/primary_blue"
             app:cornerRadius="28dp" />
 

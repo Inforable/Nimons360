@@ -41,6 +41,8 @@
                 android:drawablePadding="8dp"
                 android:hint="@string/hint_search_families"
                 android:textSize="15sp"
+                android:textColor="@color/textPrimary"
+                android:textColorHint="@color/textSecondary"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:inputType="text"
@@ -62,7 +64,7 @@
                     android:layout_marginEnd="8dp"
                     android:text="@string/filter_all"
                     android:textSize="13sp"
-                    android:backgroundTint="@color/primary_blue"
+                    android:backgroundTint="@color/primaryColor"
                     android:textColor="@color/white" />
 
                 <Button

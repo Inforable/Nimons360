@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Biru saat aktif -->
-    <item android:color="@color/primary_blue" android:state_checked="true" />
+    <item android:color="@color/primaryColor" android:state_checked="true" />
     <!-- Abu-abu saat tidak aktif -->
-    <item android:color="#AAAAAA" />
+    <item android:color="@color/nav_inactive" />
 </selector>
