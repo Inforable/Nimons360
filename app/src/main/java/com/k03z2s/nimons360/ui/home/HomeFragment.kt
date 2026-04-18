@@ -4,32 +4,26 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.k03z2s.nimons360.R
-import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.databinding.FragmentHomeBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.ui.families.FamiliesAdapter
 import com.k03z2s.nimons360.di.ServiceLocator
 
 class HomeFragment : Fragment() {
 
+    private var _binding: FragmentHomeBinding? = null
+    private val binding get() = _binding!!
+
     private val viewModel: HomeViewModel by viewModels {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
         HomeViewModelFactory(familyRepository)
     }
-
-    private lateinit var rvMyFamilies: RecyclerView
-    private lateinit var rvDiscoverFamilies: RecyclerView
-    private lateinit var tvEmptyMyFamilies: TextView
-    private lateinit var tvEmptyDiscoverFamilies: TextView
-    private lateinit var progressBar: ProgressBar
-    private lateinit var tvError: TextView
 
     private lateinit var myFamiliesAdapter: FamiliesAdapter
     private lateinit var discoverFamiliesAdapter: FamiliesAdapter
@@ -37,24 +31,15 @@ class HomeFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_home, container, false)
-        
-        rvMyFamilies = view.findViewById(R.id.rvMyFamilies)
-        rvDiscoverFamilies = view.findViewById(R.id.rvDiscoverFamilies)
-        tvEmptyMyFamilies = view.findViewById(R.id.tvEmptyMyFamilies)
-        tvEmptyDiscoverFamilies = view.findViewById(R.id.tvEmptyDiscoverFamilies)
-        progressBar = view.findViewById(R.id.progressBar)
-        tvError = view.findViewById(R.id.tvError)
-
-        setupRecyclerViews()
-        observeViewModel()
-
-        return view
+    ): View {
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setupRecyclerViews()
+        observeViewModel()
         viewModel.fetchData()
     }
 
@@ -63,13 +48,13 @@ class HomeFragment : Fragment() {
             onItemClick = { family -> navigateToFamilyDetail(family.id) },
             onPinClick = { /* No pinning in Home screen */ }
         )
-        rvMyFamilies.adapter = myFamiliesAdapter
+        binding.rvMyFamilies.adapter = myFamiliesAdapter
 
         discoverFamiliesAdapter = FamiliesAdapter(
             onItemClick = { family -> navigateToFamilyDetail(family.id) },
             onPinClick = { /* No pinning in Discover screen */ }
         )
-        rvDiscoverFamilies.adapter = discoverFamiliesAdapter
+        binding.rvDiscoverFamilies.adapter = discoverFamiliesAdapter
     }
 
     private fun observeViewModel() {
@@ -79,32 +64,34 @@ class HomeFragment : Fragment() {
                     // Do nothing
                 }
                 is HomeUiState.Loading -> {
-                    progressBar.visibility = View.VISIBLE
-                    tvError.visibility = View.GONE
+                    binding.progressBar.isVisible = true
+                    binding.tvError.isVisible = false
                 }
                 is HomeUiState.Success -> {
-                    progressBar.visibility = View.GONE
-                    tvError.visibility = View.GONE
+                    binding.progressBar.isVisible = false
+                    binding.tvError.isVisible = false
 
                     // Map domain models for My Families
                     val myFamiliesList = state.myFamilies.data.map {
                         FamilyUiItem(id = it.id, name = it.name, isPinned = false, iconUrl = it.iconUrl ?: "")
                     }
                     myFamiliesAdapter.submitList(myFamiliesList)
-                    tvEmptyMyFamilies.visibility = if (myFamiliesList.isEmpty()) View.VISIBLE else View.GONE
+                    binding.tvEmptyMyFamilies.isVisible = myFamiliesList.isEmpty()
 
                     // Map domain models for Discover Families
                     val discoverList = state.discoverFamilies.data.map {
                         FamilyUiItem(id = it.id, name = it.name, isPinned = false, iconUrl = it.iconUrl ?: "")
                     }
                     discoverFamiliesAdapter.submitList(discoverList)
-                    tvEmptyDiscoverFamilies.visibility = if (discoverList.isEmpty()) View.VISIBLE else View.GONE
+                    binding.tvEmptyDiscoverFamilies.isVisible = discoverList.isEmpty()
                 }
                 is HomeUiState.Error -> {
-                    progressBar.visibility = View.GONE
-                    tvError.visibility = View.VISIBLE
-                    tvError.text = state.message
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    binding.progressBar.isVisible = false
+                    binding.tvError.isVisible = true
+                    binding.tvError.text = state.message
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
+                        .setAction("Retry") { viewModel.fetchData() }
+                        .show()
                 }
             }
         }
@@ -113,5 +100,10 @@ class HomeFragment : Fragment() {
     private fun navigateToFamilyDetail(familyId: Int) {
         val bundle = Bundle().apply { putInt("familyId", familyId) }
         findNavController().navigate(R.id.action_homeFragment_to_familyDetailFragment, bundle)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

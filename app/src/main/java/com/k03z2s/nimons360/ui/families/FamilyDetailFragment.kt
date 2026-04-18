@@ -7,46 +7,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.databinding.FragmentFamilyDetailBinding
 import com.k03z2s.nimons360.di.ServiceLocator
 
 class FamilyDetailFragment : Fragment() {
+
+    private var _binding: FragmentFamilyDetailBinding? = null
+    private val binding get() = _binding!!
 
     private val viewModel: FamilyDetailViewModel by viewModels {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
         FamilyDetailViewModelFactory(familyRepository)
     }
-
-    private lateinit var ivFamilyIcon: ImageView
-    private lateinit var tvFamilyName: TextView
-    private lateinit var tvMemberCount: TextView
-    private lateinit var tvMembershipStatus: TextView
-    private lateinit var toolbar: Toolbar
-    private lateinit var cardFamilyCode: View
-    private lateinit var tvFamilyCode: TextView
-    private lateinit var btnCopyCode: ImageButton
-    private lateinit var layoutJoinInfo: View
-    private lateinit var rvMembers: RecyclerView
-    private lateinit var btnJoinAction: Button
-    private lateinit var tvJoinHint: TextView
-    private lateinit var btnLeaveAction: TextView
-    private lateinit var progressBar: ProgressBar
-    private lateinit var tvError: TextView
 
     private lateinit var memberAdapter: FamilyMemberAdapter
     private var currentFamilyId: Int = -1
@@ -54,50 +35,33 @@ class FamilyDetailFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_family_detail, container, false)
-
-        ivFamilyIcon = view.findViewById(R.id.ivFamilyIcon)
-        tvFamilyName = view.findViewById(R.id.tvFamilyName)
-        toolbar = view.findViewById(R.id.toolbar)
-        tvMemberCount = view.findViewById(R.id.tvMemberCount)
-        tvMembershipStatus = view.findViewById(R.id.tvMembershipStatus)
-        cardFamilyCode = view.findViewById(R.id.cardFamilyCode)
-        tvFamilyCode = view.findViewById(R.id.tvFamilyCode)
-        btnCopyCode = view.findViewById(R.id.btnCopyCode)
-        layoutJoinInfo = view.findViewById(R.id.layoutJoinInfo)
-        rvMembers = view.findViewById(R.id.rvMembers)
-        btnJoinAction = view.findViewById(R.id.btnJoinAction)
-        tvJoinHint = view.findViewById(R.id.tvJoinHint)
-        btnLeaveAction = view.findViewById(R.id.btnLeaveAction)
-        progressBar = view.findViewById(R.id.progressBar)
-        tvError = view.findViewById(R.id.tvError)
-
-        setupRecyclerView()
-        observeViewModel()
-
-        return view
+    ): View {
+        _binding = FragmentFamilyDetailBinding.inflate(inflater, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        toolbar.setNavigationOnClickListener {
+        binding.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+
+        setupRecyclerView()
+        observeViewModel()
 
         currentFamilyId = arguments?.getInt("familyId") ?: -1
         if (currentFamilyId != -1) {
             viewModel.loadFamilyDetail(currentFamilyId)
         } else {
-            tvError.visibility = View.VISIBLE
-            tvError.text = "Invalid Family ID"
+            binding.tvError.isVisible = true
+            binding.tvError.text = "Invalid Family ID"
         }
     }
 
     private fun setupRecyclerView() {
         memberAdapter = FamilyMemberAdapter()
-        rvMembers.adapter = memberAdapter
+        binding.rvMembers.adapter = memberAdapter
     }
 
     private fun observeViewModel() {
@@ -105,73 +69,66 @@ class FamilyDetailFragment : Fragment() {
             when (state) {
                 is DetailUiState.Idle -> { }
                 is DetailUiState.Loading -> {
-                    progressBar.visibility = View.VISIBLE
-                    tvError.visibility = View.GONE
+                    binding.progressBar.isVisible = true
+                    binding.tvError.isVisible = false
                 }
                 is DetailUiState.Success -> {
-                    progressBar.visibility = View.GONE
-                    tvError.visibility = View.GONE
+                    binding.progressBar.isVisible = false
+                    binding.tvError.isVisible = false
 
                     val detail = state.detail
 
-                    // Update UI Details
-                    tvFamilyName.text = detail.name
-                    toolbar.title = detail.name
-                    tvMemberCount.text = "${detail.members.size} members • Created ${formatDate(detail.createdAt)}"
+                    binding.tvFamilyName.text = detail.name
+                    binding.toolbar.title = detail.name
+                    binding.tvMemberCount.text = "${detail.members.size} members • Created ${formatDate(detail.createdAt)}"
 
                     Glide.with(this)
                         .load(detail.iconUrl)
                         .placeholder(R.drawable.ic_family_placeholder)
                         .error(R.drawable.ic_family_placeholder)
-                        .into(ivFamilyIcon)
+                        .into(binding.ivFamilyIcon)
 
                     if (detail.isMember) {
-                        tvMembershipStatus.visibility = View.GONE
-                        
-                        cardFamilyCode.visibility = View.VISIBLE
-                        tvFamilyCode.text = detail.familyCode ?: "N/A"
+                        binding.tvMembershipStatus.isVisible = false
+                        binding.cardFamilyCode.isVisible = true
+                        binding.tvFamilyCode.text = detail.familyCode ?: "N/A"
 
-                        btnCopyCode.setOnClickListener {
+                        binding.btnCopyCode.setOnClickListener {
                             val code = detail.familyCode
                             if (!code.isNullOrEmpty()) {
                                 val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                 val clip = ClipData.newPlainText("Family Code", code)
                                 clipboard.setPrimaryClip(clip)
-                                Toast.makeText(requireContext(), "Family code copied to clipboard", Toast.LENGTH_SHORT).show()
+                                Snackbar.make(binding.root, "Family code copied to clipboard", Snackbar.LENGTH_SHORT).show()
                             }
                         }
 
-                        layoutJoinInfo.visibility = View.GONE
-                        btnJoinAction.visibility = View.GONE
-                        tvJoinHint.visibility = View.GONE
-                        
-                        btnLeaveAction.visibility = View.VISIBLE
-                        btnLeaveAction.setOnClickListener {
+                        binding.layoutJoinInfo.isVisible = false
+                        binding.btnJoinAction.isVisible = false
+                        binding.tvJoinHint.isVisible = false
+                        binding.btnLeaveAction.isVisible = true
+                        binding.btnLeaveAction.setOnClickListener {
                             showLeaveConfirmationDialog()
                         }
                     } else {
-                        tvMembershipStatus.visibility = View.VISIBLE
-                        cardFamilyCode.visibility = View.GONE
-                        
-                        layoutJoinInfo.visibility = View.VISIBLE
-                        btnJoinAction.visibility = View.VISIBLE
-                        tvJoinHint.visibility = View.VISIBLE
-                        
-                        btnJoinAction.setOnClickListener {
+                        binding.tvMembershipStatus.isVisible = true
+                        binding.cardFamilyCode.isVisible = false
+                        binding.layoutJoinInfo.isVisible = true
+                        binding.btnJoinAction.isVisible = true
+                        binding.tvJoinHint.isVisible = true
+                        binding.btnJoinAction.setOnClickListener {
                             showJoinFamilyDialog()
                         }
-                        
-                        btnLeaveAction.visibility = View.GONE
+                        binding.btnLeaveAction.isVisible = false
                     }
 
-                    // Update list member
                     memberAdapter.submitList(detail.members)
                 }
                 is DetailUiState.Error -> {
-                    progressBar.visibility = View.GONE
-                    tvError.visibility = View.VISIBLE
-                    tvError.text = state.message
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    binding.progressBar.isVisible = false
+                    binding.tvError.isVisible = true
+                    binding.tvError.text = state.message
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG).show()
                 }
             }
         }
@@ -179,21 +136,21 @@ class FamilyDetailFragment : Fragment() {
         viewModel.actionState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is ActionState.Idle -> { }
-                is ActionState.Loading -> {
-                    // Could show a mini loader or disable button, using a toast for now to avoid complexity
-                }
+                is ActionState.Loading -> { }
                 is ActionState.JoinSuccess -> {
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
                     viewModel.resetActionState()
-                    viewModel.loadFamilyDetail(currentFamilyId) // Refresh to show we are now a member
+                    viewModel.loadFamilyDetail(currentFamilyId)
                 }
                 is ActionState.LeaveSuccess -> {
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
                     viewModel.resetActionState()
-                    findNavController().navigateUp() // Spec required navigating up on leave
+                    findNavController().navigateUp()
                 }
                 is ActionState.Error -> {
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_LONG).show()
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
+                        .setAction("Retry") { viewModel.loadFamilyDetail(currentFamilyId) }
+                        .show()
                     viewModel.resetActionState()
                 }
             }
@@ -235,5 +192,10 @@ class FamilyDetailFragment : Fragment() {
         } catch (e: Exception) {
             dateStr
         }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

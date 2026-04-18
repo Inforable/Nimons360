@@ -75,7 +75,6 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
             adapter = pinnedAdapter
             layoutManager = LinearLayoutManager(requireContext())
             isNestedScrollingEnabled = false
-            // Divider tipis antar item, sesuai Figma
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
         }
 
