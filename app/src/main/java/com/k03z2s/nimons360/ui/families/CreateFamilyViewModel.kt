@@ -4,8 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.CreateFamilyRequest
+import com.k03z2s.nimons360.data.repository.FamilyRepository
 import kotlinx.coroutines.launch
 
 sealed class CreateFamilyUiState {
@@ -15,7 +15,7 @@ sealed class CreateFamilyUiState {
     data class Error(val message: String) : CreateFamilyUiState()
 }
 
-class CreateFamilyViewModel(private val apiService: ApiService) : ViewModel() {
+class CreateFamilyViewModel(private val familyRepository: FamilyRepository) : ViewModel() {
 
     private val _uiState = MutableLiveData<CreateFamilyUiState>(CreateFamilyUiState.Idle)
     val uiState: LiveData<CreateFamilyUiState> get() = _uiState
@@ -23,20 +23,17 @@ class CreateFamilyViewModel(private val apiService: ApiService) : ViewModel() {
     fun createFamily(name: String, iconUrl: String) {
         _uiState.value = CreateFamilyUiState.Loading
         viewModelScope.launch {
-            try {
-                val request = CreateFamilyRequest(name, iconUrl)
-                val response = apiService.createFamily(request)
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
+            familyRepository.createFamily(name, iconUrl).fold(
+                onSuccess = { familyDetail ->
                     // Berhasil, return familyId untuk navigasi ke detail
-                    _uiState.value = CreateFamilyUiState.Success(body.data.id)
-                } else {
-                    val errorMsg = response.errorBody()?.string() ?: "Failed to create family"
-                    _uiState.value = CreateFamilyUiState.Error(errorMsg)
+                    _uiState.value = CreateFamilyUiState.Success(familyDetail.id)
+                },
+                onFailure = { exception ->
+                    _uiState.value = CreateFamilyUiState.Error(
+                        exception.message ?: "Gagal membuat family"
+                    )
                 }
-            } catch (e: Exception) {
-                _uiState.value = CreateFamilyUiState.Error(e.message ?: "Unexpected error occurred")
-            }
+            )
         }
     }
 

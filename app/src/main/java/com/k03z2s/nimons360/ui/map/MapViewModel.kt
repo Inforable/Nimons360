@@ -6,7 +6,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.k03z2s.nimons360.data.remote.WebSocketManager
-import com.k03z2s.nimons360.data.remote.api.ApiService
+import com.k03z2s.nimons360.data.repository.FamilyRepository
+import com.k03z2s.nimons360.data.repository.LocationRepository
 import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
 import com.k03z2s.nimons360.data.remote.model.PresencePayload
@@ -18,7 +19,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 
-class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
+class MapViewModel(
+    private val familyRepository: FamilyRepository,
+    private val locationRepository: LocationRepository
+) : ViewModel(), WebSocketManager.WebSocketEventListener {
+    
     private val _myLocation = MutableLiveData<LocationState?>()
     val myLocation: LiveData<LocationState?> = _myLocation
 
@@ -29,6 +34,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
 
     private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
     val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
+    
     private val _userFamilyMap = mutableMapOf<Int, MutableSet<Int>>()
     private val memberLastSeen = mutableMapOf<Int, Long>()
     private var currentRotation: Float = 0f
@@ -73,7 +79,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
                 iterator.remove()
                 memberLastSeen.remove(entry.key)
                 changed = true
-                Log.d("MapViewModel", "Member ${entry.key} (${entry.value.fullName}) offline -removed")
+                Log.d("MapViewModel", "Member ${entry.key} (${entry.value.fullName}) offline - removed")
             }
         }
         if (changed){
@@ -92,6 +98,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
         }
         Log.d("MapViewModel", "Built userFamilyMap: ${_userFamilyMap.size} users mapped")
     }
+
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
         currentRotation = rotation
         currentBatteryLevel = batteryLevel
@@ -121,7 +128,7 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
     // WebSocket Event Listener
 
     override fun onConnected(){
-        Log.d("MapViewModel", "WS Connected")
+        Log.d("MapViewModel", "WebSocket connected")
         startOfflineCleanup()
     }
 
@@ -145,12 +152,12 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
     }
 
     override fun onDisconnected(reason: String) {
-        Log.d("MapViewModel", "WS Disconnected: $reason")
+        Log.d("MapViewModel", "WebSocket disconnected: $reason")
         stopOfflineCleanup()
     }
 
     override fun onError(error: String) {
-        Log.e("MapViewModel", "WS Error: $error")
+        Log.e("MapViewModel", "WebSocket error: $error")
         stopOfflineCleanup()
     }
 
@@ -168,32 +175,62 @@ class MapViewModel : ViewModel(), WebSocketManager.WebSocketEventListener {
         )
     }
 
-    override fun onCleared() {
-        super.onCleared()
-        stopOfflineCleanup()
-        disconnectWebSocket()
-    }
+    // Locations Operations
 
     fun updateMyLocation(lat: Double, lon: Double, bearing: Float = 0f) {
         _myLocation.value = LocationState(lat, lon, bearing)
     }
 
-    fun loadMyFamilies(apiService: ApiService) {
+    fun loadMyFamilies() {
         viewModelScope.launch {
-            try {
-                val response = apiService.getMyFamilies()
-                if (response.isSuccessful) {
-                    val families = response.body()?.data ?: emptyList()
+            familyRepository.getMyFamilies().fold(
+                onSuccess = { families ->
                     _myFamilies.value = families
                     buildUserFamilyMap(families)
+                },
+                onFailure = { exception ->
+                    Log.e("MapViewModel", "Failed to load families: ${exception.message}")
                 }
-            } catch (e: Exception) {
-                Log.e("MapViewModel", "Failed to load families", e)
-            }
+            )
         }
     }
+
     fun isMemberInFamily(userId: Int, familyId: Int?): Boolean {
         if (familyId == null) return true // All Families
         return _userFamilyMap[userId]?.contains(familyId) == true
+    }
+
+    // Favorite Locations Operations
+
+    fun addFavoriteLocation(userId: Int, name: String, latitude: Double, longitude: Double) {
+        viewModelScope.launch {
+            locationRepository.addFavoriteLocation(userId, name, latitude, longitude).fold(
+                onSuccess = {
+                    Log.d("MapViewModel", "Favorite location added: $name")
+                },
+                onFailure = { exception ->
+                    Log.e("MapViewModel", "Failed to add favorite location: ${exception.message}")
+                }
+            )
+        }
+    }
+
+    fun deleteFavoriteLocation(id: Int, userId: Int) {
+        viewModelScope.launch {
+            locationRepository.deleteFavoriteLocation(id, userId).fold(
+                onSuccess = {
+                    Log.d("MapViewModel", "Favorite location deleted")
+                },
+                onFailure = { exception ->
+                    Log.e("MapViewModel", "Failed to delete favorite location: ${exception.message}")
+                }
+            )
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        stopOfflineCleanup()
+        disconnectWebSocket()
     }
 }

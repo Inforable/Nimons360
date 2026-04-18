@@ -4,9 +4,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.MyFamilyListResponse
 import com.k03z2s.nimons360.data.remote.model.DiscoverFamiliesResponse
+import com.k03z2s.nimons360.data.repository.FamilyRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -20,7 +20,7 @@ sealed class HomeUiState {
     data class Error(val message: String) : HomeUiState()
 }
 
-class HomeViewModel(private val apiService: ApiService) : ViewModel() {
+class HomeViewModel(private val familyRepository: FamilyRepository) : ViewModel() {
 
     private val _uiState = MutableLiveData<HomeUiState>(HomeUiState.Idle)
     val uiState: LiveData<HomeUiState> get() = _uiState
@@ -30,27 +30,38 @@ class HomeViewModel(private val apiService: ApiService) : ViewModel() {
         viewModelScope.launch {
             try {
                 // Fetch data concurrently (parallel) as required by Android performance best practices
-                val myFamiliesDeferred = async { apiService.getMyFamilies() }
-                val discoverDeferred = async { apiService.discoverFamilies() }
+                val myFamiliesDeferred = async { familyRepository.getMyFamilies() }
+                val discoverDeferred = async { familyRepository.discoverFamilies() }
 
-                val myFamiliesResponse = myFamiliesDeferred.await()
-                val discoverResponse = discoverDeferred.await()
+                val myFamiliesResult = myFamiliesDeferred.await()
+                val discoverResult = discoverDeferred.await()
 
-                if (myFamiliesResponse.isSuccessful && discoverResponse.isSuccessful) {
-                    val myFamiliesBody = myFamiliesResponse.body()
-                    val discoverBody = discoverResponse.body()
-
-                    if (myFamiliesBody != null && discoverBody != null) {
-                        _uiState.value = HomeUiState.Success(myFamiliesBody, discoverBody)
-                    } else {
-                        _uiState.value = HomeUiState.Error("Response body is null")
+                myFamiliesResult.fold(
+                    onSuccess = { myFamilies ->
+                        discoverResult.fold(
+                            onSuccess = { discover ->
+                                // Both success
+                                val myFamiliesResponse = MyFamilyListResponse(myFamilies)
+                                val discoverResponse = DiscoverFamiliesResponse(discover)
+                                _uiState.value = HomeUiState.Success(myFamiliesResponse, discoverResponse)
+                            },
+                            onFailure = { exception ->
+                                // Discover failed, show error
+                                _uiState.value = HomeUiState.Error(
+                                    exception.message ?: "Gagal memuat discover family"
+                                )
+                            }
+                        )
+                    },
+                    onFailure = { exception ->
+                        // My families failed, show error
+                        _uiState.value = HomeUiState.Error(
+                            exception.message ?: "Gagal memuat family Anda"
+                        )
                     }
-                } else {
-                    val errorMsg = myFamiliesResponse.errorBody()?.string() ?: discoverResponse.errorBody()?.string() ?: "Unknown error occurred"
-                    _uiState.value = HomeUiState.Error(errorMsg)
-                }
+                )
             } catch (e: Exception) {
-                _uiState.value = HomeUiState.Error(e.message ?: "An unexpected error occurred")
+                _uiState.value = HomeUiState.Error(e.message ?: "Terjadi kesalahan yang tidak terduga")
             }
         }
     }

@@ -4,10 +4,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.FamilyDetail
 import com.k03z2s.nimons360.data.remote.model.JoinFamilyRequest
 import com.k03z2s.nimons360.data.remote.model.LeaveFamilyRequest
+import com.k03z2s.nimons360.data.repository.FamilyRepository
 import kotlinx.coroutines.launch
 
 sealed class DetailUiState {
@@ -26,7 +26,7 @@ sealed class ActionState {
 }
 
 class FamilyDetailViewModel(
-    private val apiService: ApiService
+    private val familyRepository: FamilyRepository
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData<DetailUiState>(DetailUiState.Idle)
@@ -38,53 +38,48 @@ class FamilyDetailViewModel(
     fun loadFamilyDetail(familyId: Int) {
         _uiState.value = DetailUiState.Loading
         viewModelScope.launch {
-            try {
-                val response = apiService.getFamilyDetail(familyId)
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    _uiState.value = DetailUiState.Success(body.data)
-                } else {
-                    _uiState.value = DetailUiState.Error(response.errorBody()?.string() ?: "An error occurred")
+            familyRepository.getFamilyDetail(familyId).fold(
+                onSuccess = { detail ->
+                    _uiState.value = DetailUiState.Success(detail)
+                },
+                onFailure = { exception ->
+                    _uiState.value = DetailUiState.Error(
+                        exception.message ?: "Gagal memuat detail family"
+                    )
                 }
-            } catch (e: Exception) {
-                _uiState.value = DetailUiState.Error(e.message ?: "Unexpected error")
-            }
+            )
         }
     }
 
     fun joinFamily(familyId: Int, code: String) {
         _actionState.value = ActionState.Loading
         viewModelScope.launch {
-            try {
-                val request = JoinFamilyRequest(familyId, code)
-                val response = apiService.joinFamily(request)
-                if (response.isSuccessful) {
-                    _actionState.value = ActionState.JoinSuccess("Successfully joined family")
-                } else {
-                    val errorMsg = response.errorBody()?.string() ?: "Failed to join family"
-                    _actionState.value = ActionState.Error(errorMsg)
+            familyRepository.joinFamily(familyId, code).fold(
+                onSuccess = {
+                    _actionState.value = ActionState.JoinSuccess("Berhasil bergabung ke family")
+                },
+                onFailure = { exception ->
+                    _actionState.value = ActionState.Error(
+                        exception.message ?: "Gagal bergabung ke family"
+                    )
                 }
-            } catch (e: Exception) {
-                _actionState.value = ActionState.Error(e.message ?: "An unexpected error occurred while joining")
-            }
+            )
         }
     }
 
     fun leaveFamily(familyId: Int) {
         _actionState.value = ActionState.Loading
         viewModelScope.launch {
-            try {
-                val request = LeaveFamilyRequest(familyId)
-                val response = apiService.leaveFamily(request)
-                if (response.isSuccessful) {
-                    _actionState.value = ActionState.LeaveSuccess("Successfully left the family")
-                } else {
-                    val errorMsg = response.errorBody()?.string() ?: "Failed to leave family"
-                    _actionState.value = ActionState.Error(errorMsg)
+            familyRepository.leaveFamily(familyId).fold(
+                onSuccess = {
+                    _actionState.value = ActionState.LeaveSuccess("Berhasil keluar dari family")
+                },
+                onFailure = { exception ->
+                    _actionState.value = ActionState.Error(
+                        exception.message ?: "Gagal keluar dari family"
+                    )
                 }
-            } catch (e: Exception) {
-                _actionState.value = ActionState.Error(e.message ?: "An unexpected error occurred while leaving")
-            }
+            )
         }
     }
 

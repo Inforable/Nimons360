@@ -51,7 +51,11 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: MapViewModel by viewModels()
+    private val viewModel: MapViewModel by viewModels {
+        val familyRepository = com.k03z2s.nimons360.di.ServiceLocator.getFamilyRepository(requireContext())
+        val locationRepository = com.k03z2s.nimons360.di.ServiceLocator.getLocationRepository(requireContext())
+        MapViewModelFactory(familyRepository, locationRepository)
+    }
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
@@ -370,8 +374,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         viewModel.myFamilies.observe(viewLifecycleOwner) { families ->
             populateFamilyTabs(families)
         }
-        val apiService = RetrofitClient.instance
-        viewModel.loadMyFamilies(apiService)
+        viewModel.loadMyFamilies()
     }
 
     private fun observeMemberPresences(){
@@ -399,8 +402,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             )
         }
 
-        val apiService = RetrofitClient.instance
-        viewModel.loadMyFamilies(apiService)
+        viewModel.loadMyFamilies()
     }
 
     override fun onPause() {

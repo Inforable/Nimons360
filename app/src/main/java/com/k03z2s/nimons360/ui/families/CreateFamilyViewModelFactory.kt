@@ -2,15 +2,15 @@ package com.k03z2s.nimons360.ui.families
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.k03z2s.nimons360.data.remote.api.ApiService
+import com.k03z2s.nimons360.data.repository.FamilyRepository
 
 class CreateFamilyViewModelFactory(
-    private val apiService: ApiService
+    private val familyRepository: FamilyRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(CreateFamilyViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return CreateFamilyViewModel(apiService) as T
+            return CreateFamilyViewModel(familyRepository) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

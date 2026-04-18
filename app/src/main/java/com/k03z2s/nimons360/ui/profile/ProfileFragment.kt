@@ -10,8 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.k03z2s.nimons360.R
-import com.k03z2s.nimons360.data.remote.RetrofitClient
-import com.k03z2s.nimons360.data.repository.AuthRepository
+import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.MainActivity
@@ -22,10 +21,8 @@ class ProfileFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: ProfileViewModel by viewModels {
-        val tokenManager = TokenManager(requireContext())
-        val apiService = RetrofitClient.instance
-        val repository = AuthRepository(apiService, tokenManager)
-        ProfileViewModelFactory(repository)
+        val authRepository = ServiceLocator.getAuthRepository(requireContext())
+        ProfileViewModelFactory(authRepository)
     }
 
     override fun onCreateView(

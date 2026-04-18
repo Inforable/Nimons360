@@ -11,6 +11,7 @@ import com.k03z2s.nimons360.data.local.entity.PinnedFamilyEntity
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.FamilyItem
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
+import com.k03z2s.nimons360.data.repository.FamilyRepository
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import kotlinx.coroutines.launch
 
@@ -26,8 +27,7 @@ sealed class FamiliesUiState {
 }
 
 class FamiliesViewModel(
-    private val apiService: ApiService,
-    private val pinnedDao: PinnedFamilyDao,
+    private val familyRepository: FamilyRepository,
     private val userId: Int
 ) : ViewModel() {
 
@@ -44,25 +44,59 @@ class FamiliesViewModel(
     private var searchQuery: String = ""
 
     fun loadFamilies() {
+        Log.d("FamiliesViewModel", "loadFamilies() called with userId=$userId")
         viewModelScope.launch {
             _uiState.value = FamiliesUiState.Loading
+            Log.d("FamiliesViewModel", "State set to Loading")
             try {
-                pinnedIdsCache = pinnedDao.getPinnedIds(userId).toSet()
+                // Get all families (PRIORITY 1)
+                Log.d("FamiliesViewModel", "Getting all families...")
+                val allResult = familyRepository.getAllFamilies()
+                allResult.fold(
+                    onSuccess = { families ->
+                        Log.d("FamiliesViewModel", "Got ${families.size} all families")
+                        allFamiliesCache = families
+                    },
+                    onFailure = { exception ->
+                        Log.e("FamiliesViewModel", "Failed to get all families: ${exception.message}")
+                        _uiState.value = FamiliesUiState.Error(
+                            exception.message ?: "Gagal memuat daftar family"
+                        )
+                        return@launch
+                    }
+                )
 
-                val allResponse = apiService.getAllFamilies()
-                if (allResponse.isSuccessful) {
-                    allFamiliesCache = allResponse.body()?.data ?: emptyList()
-                } else {
-                    _uiState.value = FamiliesUiState.Error("Gagal memuat daftar family")
-                    return@launch
-                }
+                // Get my families (PRIORITY 2)
+                Log.d("FamiliesViewModel", "Getting my families...")
+                val myResult = familyRepository.getMyFamilies()
+                myResult.fold(
+                    onSuccess = { families ->
+                        Log.d("FamiliesViewModel", "Got ${families.size} my families")
+                        myFamiliesCache = families
+                    },
+                    onFailure = { exception ->
+                        Log.w("FamiliesViewModel", "Failed to get my families: ${exception.message}")
+                        myFamiliesCache = emptyList()
+                    }
+                )
 
-                val myResponse = apiService.getMyFamilies()
-                if (myResponse.isSuccessful) {
-                    myFamiliesCache = myResponse.body()?.data ?: emptyList()
-                }
+                // Get pinned IDs from database 
+                Log.d("FamiliesViewModel", "Getting pinned IDs...")
+                val pinnedResult = familyRepository.getPinnedFamilyIds(userId)
+                pinnedResult.fold(
+                    onSuccess = { pinnedIds ->
+                        Log.d("FamiliesViewModel", "Got ${pinnedIds.size} pinned families")
+                        pinnedIdsCache = pinnedIds
+                    },
+                    onFailure = { exception ->
+                        Log.w("FamiliesViewModel", "Failed to get pinned IDs: ${exception.message}")
+                        pinnedIdsCache = emptySet()
+                    }
+                )
 
+                Log.d("FamiliesViewModel", "Calling applyFilterAndSearch...")
                 applyFilterAndSearch()
+                Log.d("FamiliesViewModel", "loadFamilies() COMPLETED")
 
             } catch (e: Exception) {
                 Log.e("FamiliesViewModel", "loadFamilies error", e)
@@ -85,22 +119,37 @@ class FamiliesViewModel(
         viewModelScope.launch {
             try {
                 if (family.isPinned) {
-                    // Sudah di-pin → unpin
-                    pinnedDao.unpin(family.id, userId)
-                    pinnedIdsCache = pinnedIdsCache - family.id
-                } else {
-                    // Belum di-pin → pin
-                    pinnedDao.pin(
-                        PinnedFamilyEntity(
-                            familyId   = family.id,
-                            userId     = userId,
-                            familyName = family.name,
-                            iconUrl    = family.iconUrl
-                        )
+                    // Sudah di-pin -> unpin
+                    familyRepository.unpinFamily(family.id, userId).fold(
+                        onSuccess = {
+                            pinnedIdsCache = pinnedIdsCache - family.id
+                            applyFilterAndSearch()
+                        },
+                        onFailure = { exception ->
+                            _uiState.value = FamiliesUiState.Error(
+                                exception.message ?: "Gagal unpin family"
+                            )
+                        }
                     )
-                    pinnedIdsCache = pinnedIdsCache + family.id
+                } else {
+                    // Belum di-pin -> pin
+                    familyRepository.pinFamily(
+                        familyId = family.id,
+                        userId = userId,
+                        familyName = family.name,
+                        iconUrl = family.iconUrl
+                    ).fold(
+                        onSuccess = {
+                            pinnedIdsCache = pinnedIdsCache + family.id
+                            applyFilterAndSearch()
+                        },
+                        onFailure = { exception ->
+                            _uiState.value = FamiliesUiState.Error(
+                                exception.message ?: "Gagal pin family"
+                            )
+                        }
+                    )
                 }
-                applyFilterAndSearch()
             } catch (e: Exception) {
                 Log.e("FamiliesViewModel", "togglePin error", e)
                 _uiState.value = FamiliesUiState.Error("Gagal mengubah pin")
@@ -147,22 +196,6 @@ class FamiliesViewModel(
         val pinned = filtered.filter { it.isPinned }
         val nonPinned = filtered.filter { !it.isPinned }
 
-        _uiState.value = FamiliesUiState.Success(
-            pinned = pinned,
-            all    = nonPinned
-        )
-    }
-}
-class FamiliesViewModelFactory(
-    private val apiService: ApiService,
-    private val pinnedDao: PinnedFamilyDao,
-    private val userId: Int
-) : ViewModelProvider.Factory {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(FamiliesViewModel::class.java)) {
-            return FamiliesViewModel(apiService, pinnedDao, userId) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
+        _uiState.value = FamiliesUiState.Success(pinned, nonPinned)
     }
 }

@@ -14,12 +14,13 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
-import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.di.ServiceLocator
 
 class CreateFamilyFragment : Fragment() {
 
     private val viewModel: CreateFamilyViewModel by viewModels {
-        CreateFamilyViewModelFactory(RetrofitClient.instance)
+        val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
+        CreateFamilyViewModelFactory(familyRepository)
     }
 
     private lateinit var etFamilyName: TextInputEditText

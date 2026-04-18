@@ -23,12 +23,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.k03z2s.nimons360.R
-import com.k03z2s.nimons360.data.remote.RetrofitClient
+import com.k03z2s.nimons360.di.ServiceLocator
 
 class FamilyDetailFragment : Fragment() {
 
     private val viewModel: FamilyDetailViewModel by viewModels {
-        FamilyDetailViewModelFactory(RetrofitClient.instance)
+        val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
+        FamilyDetailViewModelFactory(familyRepository)
     }
 
     private lateinit var ivFamilyIcon: ImageView

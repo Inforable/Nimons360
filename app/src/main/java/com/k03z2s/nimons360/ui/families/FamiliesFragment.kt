@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.core.view.isVisible
@@ -24,10 +25,13 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     private val binding get() = _binding!!
 
     private val viewModel: FamiliesViewModel by viewModels {
-        val apiService = RetrofitClient.instance
-        val db = com.k03z2s.nimons360.data.local.database.AppDatabase.getInstance(requireContext())
+        val familyRepository = com.k03z2s.nimons360.di.ServiceLocator.getFamilyRepository(requireContext())
         val userId = TokenManager(requireContext()).getUserId()
-        FamiliesViewModelFactory(apiService, db.pinnedFamilyDao(), userId)
+        Log.d("FamiliesFragment", "ViewModel initialized with userId=$userId")
+        if (userId == 0) {
+            Log.e("FamiliesFragment", "ERROR: userId is 0 or invalid!")
+        }
+        FamiliesViewModelFactory(familyRepository, userId)
     }
 
     private lateinit var pinnedAdapter: FamiliesAdapter
@@ -36,6 +40,8 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentFamiliesBinding.bind(view)
+
+        Log.d("FamiliesFragment", "onViewCreated() called")
 
         setupRecyclerViews()
         setupTabFilter()
@@ -46,6 +52,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
             findNavController().navigate(R.id.action_familiesFragment_to_createFamilyFragment)
         }
 
+        Log.d("FamiliesFragment", "Calling viewModel.loadFamilies()")
         viewModel.loadFamilies()
     }
 

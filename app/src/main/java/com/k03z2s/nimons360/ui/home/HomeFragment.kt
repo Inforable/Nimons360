@@ -15,11 +15,13 @@ import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.ui.families.FamiliesAdapter
+import com.k03z2s.nimons360.di.ServiceLocator
 
 class HomeFragment : Fragment() {
 
     private val viewModel: HomeViewModel by viewModels {
-        HomeViewModelFactory(RetrofitClient.instance)
+        val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
+        HomeViewModelFactory(familyRepository)
     }
 
     private lateinit var rvMyFamilies: RecyclerView
