@@ -49,7 +49,7 @@ class FamiliesViewModel(
             _uiState.value = FamiliesUiState.Loading
             Log.d("FamiliesViewModel", "State set to Loading")
             try {
-                // Get all families (PRIORITY 1)
+                // Get all families
                 Log.d("FamiliesViewModel", "Getting all families...")
                 val allResult = familyRepository.getAllFamilies()
                 allResult.fold(
@@ -58,15 +58,12 @@ class FamiliesViewModel(
                         allFamiliesCache = families
                     },
                     onFailure = { exception ->
-                        Log.e("FamiliesViewModel", "Failed to get all families: ${exception.message}")
-                        _uiState.value = FamiliesUiState.Error(
-                            exception.message ?: "Gagal memuat daftar family"
-                        )
-                        return@launch
+                        Log.w("FamiliesViewModel", "Failed to get all families: ${exception.message}, using my families as fallback")
+                        allFamiliesCache = emptyList()
                     }
                 )
 
-                // Get my families (PRIORITY 2)
+                // Get my families
                 Log.d("FamiliesViewModel", "Getting my families...")
                 val myResult = familyRepository.getMyFamilies()
                 myResult.fold(
@@ -158,9 +155,6 @@ class FamiliesViewModel(
     }
 
     private fun applyFilterAndSearch() {
-        val currentState = _uiState.value
-        if (currentState is FamiliesUiState.Loading) return
-
         val sourceList: List<FamilyUiItem> = when (_activeFilter.value) {
             FamilyFilter.MY_FAMILIES -> {
                 myFamiliesCache.map { item ->

@@ -55,7 +55,7 @@ class CreateFamilyFragment : Fragment() {
 
     private fun setupRecyclerView() {
         val adapter = FamilyIconAdapter(requireContext(), iconAssets) { selectedIcon ->
-            selectedIconUrl = "file:///android_asset/$selectedIcon"
+            selectedIconUrl = "https://mad.labpro.hmif.dev/assets/$selectedIcon"
         }
         binding.rvFamilyIcons.layoutManager = GridLayoutManager(requireContext(), 4)
         binding.rvFamilyIcons.adapter = adapter
