@@ -20,6 +20,9 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         private const val TAG = "WebSocketManager"
         private const val WS_URL = "wss://mad.labpro.hmif.dev/ws/live"
         private const val SEND_INTERVAL_MS = 1000L
+        private const val MAX_RETRY_ATTEMPTS = 5
+        private const val INITIAL_RETRY_DELAY_MS = 1000L
+        private const val MAX_RETRY_DELAY_MS = 30000L
     }
 
     interface WebSocketEventListener{
@@ -35,17 +38,25 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
     private val gson = Gson()
     private var webSocket: WebSocket? = null
     private var scheduler: ScheduledExecutorService? = null
+    private var retryScheduler: ScheduledExecutorService? = null
     private var isConnected = false
+    
+    // Retry tracking for auto-reconnection
+    private var retryCount = 0
+    private var lastToken: String? = null
 
     fun connect(token: String){
         if (isConnected) return
 
+        lastToken = token
         val request = Request.Builder().url(WS_URL).addHeader("Authorization", "Bearer $token").build()
 
         webSocket = client.newWebSocket(request, object: WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 Log.d(TAG, "WebSocket connected")
                 isConnected = true
+                retryCount = 0 
+                cancelRetry()
                 listener.onConnected()
                 startPresenceTimer()
             }
@@ -64,22 +75,37 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
                 isConnected = false
                 stopPresenceTimer()
                 listener.onDisconnected(reason)
+                
+                // Attempt auto-reconnection
+                if (retryCount < MAX_RETRY_ATTEMPTS) {
+                    scheduleRetry()
+                }
             }
 
             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                Log.e(TAG, "WebSocket failure", t)
+                Log.e(TAG, "WebSocket failure: ${t.message}", t)
                 isConnected = false
                 stopPresenceTimer()
                 listener.onError(t.message ?: "Unknown error")
+                
+                // Attempt auto-reconnection
+                if (retryCount < MAX_RETRY_ATTEMPTS) {
+                    scheduleRetry()
+                } else {
+                    Log.e(TAG, "Max retry attempts ($MAX_RETRY_ATTEMPTS) reached, stopping reconnection")
+                }
             }
         })
     }
 
     fun disconnect(){
         stopPresenceTimer()
+        cancelRetry() 
         webSocket?.close(1000, "User left")
         webSocket = null
         isConnected = false
+        lastToken = null
+        retryCount = 0
     }
 
     private fun startPresenceTimer(){
@@ -95,7 +121,31 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         scheduler = null
     }
 
-    // kirim message update_presence ke server
+    // Exponential backoff retry logic for auto-reconnection
+    private fun scheduleRetry() {
+        cancelRetry()
+        
+        // Calculate delay with exponential backoff: 1s, 2s, 4s, 8s, 16s (max 30s)
+        val delayMs = INITIAL_RETRY_DELAY_MS * (1 shl retryCount)
+        val cappedDelayMs = delayMs.coerceAtMost(MAX_RETRY_DELAY_MS)
+        
+        retryCount++
+        Log.d(TAG, "Scheduling WebSocket reconnection attempt $retryCount/$MAX_RETRY_ATTEMPTS after ${cappedDelayMs}ms")
+        
+        retryScheduler = Executors.newSingleThreadScheduledExecutor()
+        retryScheduler?.schedule({
+            val token = lastToken
+            if (token != null && !isConnected) {
+                Log.d(TAG, "Attempting WebSocket reconnection (attempt $retryCount)")
+                connect(token)
+            }
+        }, cappedDelayMs, TimeUnit.MILLISECONDS)
+    }
+
+    private fun cancelRetry() {
+        retryScheduler?.shutdown()
+        retryScheduler = null
+    }
     private fun sendPresenceUpdate(){
         val payload = listener.getCurrentPresencePayload() ?: return
 

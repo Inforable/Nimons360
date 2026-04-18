@@ -44,7 +44,7 @@ class FamiliesViewModel(
     private var searchQuery: String = ""
 
     fun loadFamilies() {
-        Log.d("FamiliesViewModel", "loadFamilies() called with userId=$userId")
+        Log.d("FamiliesViewModel", "loadFamilies() called")
         viewModelScope.launch {
             _uiState.value = FamiliesUiState.Loading
             Log.d("FamiliesViewModel", "State set to Loading")

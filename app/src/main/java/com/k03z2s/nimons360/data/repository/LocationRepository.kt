@@ -45,7 +45,7 @@ class LocationRepository(
                 longitude = longitude
             )
             favoriteLocationDao.addFavorite(entity)
-            Log.d(TAG, "Favorite location added: $name")
+            Log.d(TAG, "Favorite location added")
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "addFavoriteLocation error", e)
@@ -59,7 +59,7 @@ class LocationRepository(
     suspend fun deleteFavoriteLocation(id: Int, userId: Int): Result<Unit> {
         return try {
             favoriteLocationDao.deleteFavorite(id, userId)
-            Log.d(TAG, "Favorite location deleted: $id")
+            Log.d(TAG, "Favorite location deleted")
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "deleteFavoriteLocation error", e)
@@ -73,7 +73,7 @@ class LocationRepository(
     suspend fun clearAllFavoriteLocations(userId: Int): Result<Unit> {
         return try {
             favoriteLocationDao.clearAllFavoritesForUser(userId)
-            Log.d(TAG, "All favorite locations cleared for user: $userId")
+            Log.d(TAG, "All favorite locations cleared")
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "clearAllFavoriteLocations error", e)

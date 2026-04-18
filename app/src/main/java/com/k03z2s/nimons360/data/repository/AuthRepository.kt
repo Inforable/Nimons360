@@ -23,18 +23,22 @@ class AuthRepository(
             val response = apiService.login(LoginRequest(email, password))
 
             if (response.isSuccessful) {
-                val body = response.body()!!
+                val body = response.body()
+                if (body != null) {
+                    // Save token dan info user
+                    tokenManager.saveToken(body.data.token)
+                    tokenManager.saveUserInfo(
+                        userId = body.data.user.id,
+                        fullName = body.data.user.fullName,
+                        email = body.data.user.email
+                    )
 
-                // Save token dan info user
-                tokenManager.saveToken(body.data.token)
-                tokenManager.saveUserInfo(
-                    userId = body.data.user.id,
-                    fullName = body.data.user.fullName,
-                    email = body.data.user.email
-                )
-
-                Log.d(TAG, "Login successful for user: ${body.data.user.email}")
-                Result.success(Unit)
+                    Log.d(TAG, "Login successful")
+                    Result.success(Unit)
+                } else {
+                    val exception = ApiException.ParseException("Login response body is null")
+                    Result.failure(exception)
+                }
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Login failed: ${response.code()}"
                 Log.e(TAG, errorMsg)
@@ -58,8 +62,13 @@ class AuthRepository(
         val response = apiService.getMyProfile()
 
         if (response.isSuccessful) {
-            Log.d(TAG, "Profile fetched successfully")
-            Result.success(response.body()!!.data)
+            val body = response.body()
+            if (body != null) {
+                Log.d(TAG, "Profile fetched successfully")
+                Result.success(body.data)
+            } else {
+                Result.failure(ApiException.ParseException("Profile response body is null"))
+            }
         } else {
             val errorMsg = "Failed to fetch profile: ${response.code()}"
             Log.e(TAG, errorMsg)
@@ -82,17 +91,21 @@ class AuthRepository(
         val response = apiService.updateProfile(UpdateProfileRequest(fullName))
 
         if (response.isSuccessful) {
-            val updatedUser = response.body()!!.data
+            val body = response.body()
+            if (body != null) {
+                val updatedUser = body.data
+                // Sync nama updated ke local storage
+                tokenManager.saveUserInfo(
+                    userId = updatedUser.id,
+                    fullName = updatedUser.fullName,
+                    email = updatedUser.email
+                )
 
-            // Sync nama updated ke local storage
-            tokenManager.saveUserInfo(
-                userId = updatedUser.id,
-                fullName = updatedUser.fullName,
-                email = updatedUser.email
-            )
-
-            Log.d(TAG, "Profile updated successfully")
-            Result.success(Unit)
+                Log.d(TAG, "Profile updated successfully")
+                Result.success(Unit)
+            } else {
+                Result.failure(ApiException.ParseException("Update profile response body is null"))
+            }
         } else {
             val errorMsg = "Failed to update profile: ${response.code()}"
             Log.e(TAG, errorMsg)

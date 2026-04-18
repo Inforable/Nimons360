@@ -86,7 +86,7 @@ class MapViewModel(
                 iterator.remove()
                 memberLastSeen.remove(entry.key)
                 changed = true
-                Log.d("MapViewModel", "Member ${entry.key} (${entry.value.fullName}) offline - removed")
+                Log.d("MapViewModel", "Member offline - removed")
             }
         }
         if (changed){
@@ -103,7 +103,7 @@ class MapViewModel(
                 }
             }
         }
-        Log.d("MapViewModel", "Built userFamilyMap: ${_userFamilyMap.size} users mapped")
+        Log.d("MapViewModel", "User family map built")
     }
 
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
