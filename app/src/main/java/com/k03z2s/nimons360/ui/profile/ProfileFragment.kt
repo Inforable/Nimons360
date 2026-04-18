@@ -58,7 +58,7 @@ class ProfileFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         GlobalScope.launch(Dispatchers.Main) {
-            delay(100) // Small delay untuk smooth transition
+            delay(300) // Increased delay untuk prevent UI blocking
             viewModel.getProfile()
         }
     }

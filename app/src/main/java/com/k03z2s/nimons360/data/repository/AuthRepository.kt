@@ -42,10 +42,10 @@ class AuthRepository(
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Login failed: ${response.code()}"
                 Log.e(TAG, errorMsg)
-                val exception = if (response.code() >= 500) {
-                    ApiException.ServerException(response.code(), errorMsg)
-                } else {
-                    ApiException.NetworkException(response.code(), errorMsg)
+                val exception = when (response.code()) {
+                    401, 409 -> ApiException.AuthException(response.code(), errorMsg)
+                    in 500..599 -> ApiException.ServerException(response.code(), errorMsg)
+                    else -> ApiException.NetworkException(response.code(), errorMsg)
                 }
                 Result.failure(exception)
             }
@@ -72,10 +72,10 @@ class AuthRepository(
         } else {
             val errorMsg = "Failed to fetch profile: ${response.code()}"
             Log.e(TAG, errorMsg)
-            val exception = if (response.code() >= 500) {
-                ApiException.ServerException(response.code(), errorMsg)
-            } else {
-                ApiException.NetworkException(response.code(), errorMsg)
+            val exception = when (response.code()) {
+                401, 409 -> ApiException.AuthException(response.code(), errorMsg)
+                in 500..599 -> ApiException.ServerException(response.code(), errorMsg)
+                else -> ApiException.NetworkException(response.code(), errorMsg)
             }
             Result.failure(exception)
         }
@@ -109,10 +109,10 @@ class AuthRepository(
         } else {
             val errorMsg = "Failed to update profile: ${response.code()}"
             Log.e(TAG, errorMsg)
-            val exception = if (response.code() >= 500) {
-                ApiException.ServerException(response.code(), errorMsg)
-            } else {
-                ApiException.NetworkException(response.code(), errorMsg)
+            val exception = when (response.code()) {
+                401, 409 -> ApiException.AuthException(response.code(), errorMsg)
+                in 500..599 -> ApiException.ServerException(response.code(), errorMsg)
+                else -> ApiException.NetworkException(response.code(), errorMsg)
             }
             Result.failure(exception)
         }

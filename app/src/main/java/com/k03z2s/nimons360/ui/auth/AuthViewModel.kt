@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.k03z2s.nimons360.data.repository.AuthRepository
+import com.k03z2s.nimons360.utils.ErrorHandler
 import kotlinx.coroutines.launch
 
 class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
@@ -38,10 +39,8 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                     _loginState.value = LoginState.Success
                 },
                 onFailure = { exception ->
-                    // Login gagal, kirim pesan error ke Fragment
-                    _loginState.value = LoginState.Error(
-                        exception.message ?: "Terjadi kesalahan, coba lagi"
-                    )
+                    val userFriendlyMessage = ErrorHandler.getUserFriendlyMessage(exception)
+                    _loginState.value = LoginState.Error(userFriendlyMessage)
                 }
             )
         }

@@ -12,6 +12,7 @@ import androidx.navigation.fragment.findNavController
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentLoginBinding
+import com.k03z2s.nimons360.utils.ErrorHandler
 
 class LoginFragment : Fragment() {
 
@@ -82,15 +83,35 @@ class LoginFragment : Fragment() {
                     binding.progressBar.isVisible = false
                     binding.btnSignIn.isEnabled = true
 
-                    when {
-                        state.message.contains("Email") -> {
-                            binding.tilEmail.error = state.message
-                        }
-                        state.message.contains("Password") -> {
-                            binding.tilPassword.error = state.message
-                        }
-                        else -> {
-                            Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    // Clear previous errors
+                    binding.tilEmail.error = null
+                    binding.tilPassword.error = null
+
+                    if (state.message.contains("Email atau password salah", ignoreCase = true)) {
+                        // Generic auth error from 401
+                        Toast.makeText(
+                            requireContext(),
+                            state.message,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
+                        // Field-specific errors
+                        val fieldError = ErrorHandler.getFieldErrorMessage(state.message)
+                        
+                        when {
+                            state.message.contains("email", ignoreCase = true) && fieldError != null -> {
+                                binding.tilEmail.error = fieldError
+                            }
+                            state.message.contains("password", ignoreCase = true) && fieldError != null -> {
+                                binding.tilPassword.error = fieldError
+                            }
+                            else -> {
+                                Toast.makeText(
+                                    requireContext(),
+                                    state.message,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
                     }
 

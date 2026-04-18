@@ -109,17 +109,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         _binding = FragmentMapBinding.bind(view)
         tokenManager = com.k03z2s.nimons360.di.ServiceLocator.getTokenManager(requireContext())
 
-        setupOsmdroid()
-        setupMap()
-        setupSensors()
-        setupLocationCallback()
-        checkAndRequestPermission()
+        // Setup observers (lightweight)
         observeLocation()
         observeMemberPresences()
         observeFamilies()
         observeFavoriteLocations()
         setupAllFamiliesTabClick()
-        // Defer WebSocket connection to onResume to prevent blocking
 
         // Set current user for favorite locations
         viewModel.setCurrentUserId(tokenManager.getUserId())
@@ -132,6 +127,18 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
         binding.fabSaveFavorite.setOnClickListener {
             showSaveFavoriteDialog()
+        }
+
+        // Setup heavy operations on background thread
+        GlobalScope.launch(Dispatchers.Default) {
+            setupOsmdroid()
+            setupSensors()
+            setupLocationCallback()
+            
+            GlobalScope.launch(Dispatchers.Main) {
+                setupMap()
+                checkAndRequestPermission()
+            }
         }
     }
 
@@ -476,11 +483,11 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             )
         }
 
-        viewModel.loadMyFamilies()
-        
-        // Defer WebSocket connection dengan delay untuk prevent blocking
+        // Defer WebSocket connection dengan delay yang lebih cukup
         GlobalScope.launch(Dispatchers.Main) {
-            delay(200)
+            delay(400) // Increased delay untuk prevent blocking UI
+            Log.d("MapFragment", "Loading map data from onResume()")
+            viewModel.loadMyFamilies()
             connectWebSocket()
         }
     }

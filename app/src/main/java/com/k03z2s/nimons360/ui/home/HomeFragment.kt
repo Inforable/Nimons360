@@ -1,6 +1,7 @@
 package com.k03z2s.nimons360.ui.home
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -42,15 +43,18 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        Log.d("HomeFragment", "onViewCreated()")
         setupRecyclerViews()
         observeViewModel()        // Defer data loading to onResume to prevent freeze on fragment transition
     }
 
     override fun onResume() {
         super.onResume()
-        // Load data after fragment is visible dengan small delay untuk smooth transition
+        Log.d("HomeFragment", "onResume() - deferring data load with 300ms delay")
+        // Load data after fragment is visible dengan delay yang cukup untuk smooth transition
         GlobalScope.launch(Dispatchers.Main) {
-            delay(100) // Small delay agar UI punya waktu untuk render fragment
+            delay(300) // 300ms delay agar UI punya waktu untuk fully render fragment
+            Log.d("HomeFragment", "onResume() - calling fetchData() now")
             viewModel.fetchData()
         }
     }

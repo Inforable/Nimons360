@@ -49,11 +49,10 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentFamiliesBinding.bind(view)
 
-        Log.d("FamiliesFragment", "onViewCreated() called")
+        Log.d("FamiliesFragment", "onViewCreated()")
 
+        // Lightweight setup
         setupRecyclerViews()
-        setupTabFilter()
-        setupSearchBar()
         observeViewModel()
 
         binding.fabCreateFamily.setOnClickListener {
@@ -64,7 +63,10 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     override fun onResume() {
         super.onResume()
         GlobalScope.launch(Dispatchers.Main) {
-            delay(150)
+            delay(350) // Increased delay untuk prevent UI blocking
+            Log.d("FamiliesFragment", "Loading families data from onResume()")
+            setupTabFilter()
+            setupSearchBar()
             viewModel.loadFamilies()
         }
     }
