@@ -122,6 +122,8 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         webSocket?.send(gson.toJson(message))
     }
 
+    fun getConnectionStatus(): Boolean = isConnected
+
     // Parse message dari server dan dispatch ke listener
     private fun handleMessage(text: String){
         try{
@@ -153,5 +155,4 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
             Log.e(TAG, "Failed to parse message: $text", e)
         }
     }
-    fun isConnected(): Boolean = isConnected
 }

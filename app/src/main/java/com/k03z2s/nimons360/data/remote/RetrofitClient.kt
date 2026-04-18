@@ -46,7 +46,10 @@ object RetrofitClient {
 
         // Logging Interceptor
         val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = if (Log.isLoggable(TAG, Log.DEBUG)) 
+                HttpLoggingInterceptor.Level.BODY 
+            else 
+                HttpLoggingInterceptor.Level.NONE
         }
 
         // Auth Interceptor
@@ -74,13 +77,6 @@ object RetrofitClient {
                 val intent = Intent("com.k03z2s.nimons360.TOKEN_EXPIRED")
                 context.sendBroadcast(intent)
             }
-
-            // Log errors
-            if (!response.isSuccessful) {
-                val errorBody = response.errorBody()?.string() ?: "Unknown error"
-                Log.e(TAG, "API Error ${response.code()}: $errorBody")
-            }
-
             response
         }
 
