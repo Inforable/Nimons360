@@ -11,6 +11,7 @@
     <string name="hint_search_map">Search location or member...</string>
     <string name="filter_all_families">All Families</string>
     <string name="desc_my_location">Kembali ke lokasi saya</string>
+    <string name="desc_save_favorite">Simpan lokasi favorit</string>
     <string name="desc_battery">Battery level</string>
     <string name="desc_location">Lokasi koordinat</string>
     <string name="desc_network">Status jaringan</string>
