@@ -14,6 +14,10 @@ import com.k03z2s.nimons360.databinding.FragmentHomeBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.ui.families.FamiliesAdapter
 import com.k03z2s.nimons360.di.ServiceLocator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
@@ -39,8 +43,16 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerViews()
-        observeViewModel()
-        viewModel.fetchData()
+        observeViewModel()        // Defer data loading to onResume to prevent freeze on fragment transition
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Load data after fragment is visible dengan small delay untuk smooth transition
+        GlobalScope.launch(Dispatchers.Main) {
+            delay(100) // Small delay agar UI punya waktu untuk render fragment
+            viewModel.fetchData()
+        }
     }
 
     private fun setupRecyclerViews() {

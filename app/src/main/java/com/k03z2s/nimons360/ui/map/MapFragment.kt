@@ -46,6 +46,10 @@ import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
@@ -115,7 +119,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         observeFamilies()
         observeFavoriteLocations()
         setupAllFamiliesTabClick()
-        connectWebSocket()
+        // Defer WebSocket connection to onResume to prevent blocking
 
         // Set current user for favorite locations
         viewModel.setCurrentUserId(tokenManager.getUserId())
@@ -288,13 +292,15 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
         val selfUserId = tokenManager.getUserId()
+        Log.d("MapFragment", "updateMemberMarkers called, total members: ${members.size}, activeFilterFamilyId: $activeFilterFamilyId")
 
         members.forEach{ (userId, member) ->
             if (userId == selfUserId) return@forEach
 
             val existingMarker = memberMarkers[userId]
-
             val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
+            
+            Log.d("MapFragment", "Member $userId (${member.fullName}): shouldShow=$shouldShow, existingMarker=${existingMarker != null}")
 
             if (existingMarker != null){
                 existingMarker.position = GeoPoint(member.latitude, member.longitude)
@@ -327,6 +333,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 memberMarkers[userId] = marker
                 if (shouldShow){
                     binding.mapView.overlays.add(marker)
+                    Log.d("MapFragment", "Added marker for $userId")
                 }
             }
         }
@@ -470,6 +477,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         viewModel.loadMyFamilies()
+        
+        // Defer WebSocket connection dengan delay untuk prevent blocking
+        GlobalScope.launch(Dispatchers.Main) {
+            delay(200)
+            connectWebSocket()
+        }
     }
 
     override fun onPause() {

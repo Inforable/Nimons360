@@ -44,6 +44,7 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         
         // Set status bar and navigation bar colors
+        @Suppress("DEPRECATION")
         window.apply {
             statusBarColor = getColor(android.R.color.white)
             navigationBarColor = getColor(android.R.color.white)

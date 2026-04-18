@@ -18,6 +18,10 @@ import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.databinding.FragmentFamiliesBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.utils.TokenManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
@@ -55,9 +59,14 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         binding.fabCreateFamily.setOnClickListener {
             findNavController().navigate(R.id.action_familiesFragment_to_createFamilyFragment)
         }
+    }
 
-        Log.d("FamiliesFragment", "Calling viewModel.loadFamilies()")
-        viewModel.loadFamilies()
+    override fun onResume() {
+        super.onResume()
+        GlobalScope.launch(Dispatchers.Main) {
+            delay(150)
+            viewModel.loadFamilies()
+        }
     }
 
     private fun setupRecyclerViews() {

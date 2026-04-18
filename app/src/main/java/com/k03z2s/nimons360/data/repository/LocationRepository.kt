@@ -180,7 +180,7 @@ class LocationRepository(
     }
 
     override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
-        Log.d(TAG, "Member presence updated: ${payload.userId}")
+        Log.d(TAG, "Member presence updated: userId=${payload.userId}, name=${payload.fullName}, lat=${payload.latitude}, lng=${payload.longitude}")
         _memberPresenceUpdates.postValue(payload)
     }
 

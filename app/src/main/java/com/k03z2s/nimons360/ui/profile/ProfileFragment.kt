@@ -14,6 +14,10 @@ import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.MainActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class ProfileFragment : Fragment() {
 
@@ -37,12 +41,26 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Fetch data profile saat halaman dibuka
-        viewModel.getProfile()
+        val tokenManager = ServiceLocator.getTokenManager(requireContext())
+        val cachedName = tokenManager.getUserName()
+        if (!cachedName.isNullOrBlank()) {
+            val firstLetter = cachedName.firstOrNull()?.uppercaseChar() ?: "?"
+            binding.tvAvatar.text = firstLetter.toString()
+            binding.tvName.text = cachedName
+        }
 
+        // Defer API call to onResume to prevent blocking
         setupClickListeners()
         observeProfileState()
         observeUpdateNameState()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        GlobalScope.launch(Dispatchers.Main) {
+            delay(100) // Small delay untuk smooth transition
+            viewModel.getProfile()
+        }
     }
 
     // Setup

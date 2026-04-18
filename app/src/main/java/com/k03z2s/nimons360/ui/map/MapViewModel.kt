@@ -59,6 +59,7 @@ class MapViewModel(
     init {
         // Subscribe ke LocationRepository member presence updates via MediatorLiveData
         _memberPresences.addSource(locationRepository.memberPresenceUpdates) { payload ->
+            Log.d("MapViewModel", "onMemberPresenceUpdated received: userId=${payload.userId}")
             val current = _memberPresences.value?.toMutableMap() ?: mutableMapOf()
             current[payload.userId] = MemberPresence(
                 userId = payload.userId,
@@ -73,7 +74,7 @@ class MapViewModel(
             )
             memberLastSeen[payload.userId] = System.currentTimeMillis()
             _memberPresences.value = current
-            Log.d("MapViewModel", "Member presence updated: ${payload.userId}")
+            Log.d("MapViewModel", "Member presence updated in map: ${payload.userId}, total members: ${current.size}")
         }
     }
 
@@ -117,13 +118,15 @@ class MapViewModel(
     private fun buildUserFamilyMap(families: List<MyFamilyItem>){
         _userFamilyMap.clear()
         families.forEach{ family ->
+            Log.d("MapViewModel", "Building family map for family: ${family.id}, member count: ${family.members.size}")
             family.members.forEach{ member ->
                 member.id?.let {userId ->
                     _userFamilyMap.getOrPut(userId) { mutableSetOf () }.add(family.id)
+                    Log.d("MapViewModel", "  Added userId=$userId to family=${family.id}")
                 }
             }
         }
-        Log.d("MapViewModel", "User family map built")
+        Log.d("MapViewModel", "User family map built: total users=${_userFamilyMap.size}, map=$_userFamilyMap")
     }
 
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
@@ -181,8 +184,13 @@ class MapViewModel(
     }
 
     fun isMemberInFamily(userId: Int, familyId: Int?): Boolean {
-        if (familyId == null) return true // All Families
-        return _userFamilyMap[userId]?.contains(familyId) == true
+        if (familyId == null) {
+            Log.d("MapViewModel", "isMemberInFamily check ALL families for userId=$userId")
+            return true // All Families
+        }
+        val result = _userFamilyMap[userId]?.contains(familyId) == true
+        Log.d("MapViewModel", "isMemberInFamily check familyId=$familyId for userId=$userId: $result (userFamilyMap=${_userFamilyMap[userId]})")
+        return result
     }
 
     // Favorite Locations Operations
