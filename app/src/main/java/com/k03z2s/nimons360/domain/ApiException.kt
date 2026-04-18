@@ -9,10 +9,11 @@ sealed class ApiException(message: String, val code: Int? = null) : Exception(me
         val errorMsg: String
     ) : ApiException("Auth failed: $errorMsg", statusCode)
     
-    // Network connectivity issues
+    // Network HTTP errors
     data class NetworkException(
-        val throwable: Throwable
-    ) : ApiException(throwable.message ?: "Network error")
+        val statusCode: Int,
+        val errorMsg: String
+    ) : ApiException("Network error: $errorMsg", statusCode)
     
     // Server errors (5xx)
     data class ServerException(
@@ -26,8 +27,23 @@ sealed class ApiException(message: String, val code: Int? = null) : Exception(me
         val errorMsg: String
     ) : ApiException("HTTP error $statusCode: $errorMsg", statusCode)
     
-    // Unexpected exceptions (e.g. JSON parsing, null pointer, etc.)
+    // JSON parsing errors
+    data class ParseException(
+        val errorMsg: String
+    ) : ApiException("Parse error: $errorMsg")
+    
+    // Database errors
+    data class DatabaseException(
+        val errorMsg: String
+    ) : ApiException("Database error: $errorMsg")
+    
+    // WebSocket errors
+    data class WebSocketException(
+        val errorMsg: String
+    ) : ApiException("WebSocket error: $errorMsg")
+    
+    // Unexpected exceptions (e.g. null pointer, etc.)
     data class UnknownException(
-        val throwable: Throwable
-    ) : ApiException(throwable.message ?: "Unknown error")
+        val errorMsg: String
+    ) : ApiException("Unknown error: $errorMsg")
 }
