@@ -11,10 +11,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
-/**
- * Singleton yang menyediakan satu instance ApiService untuk App
- * Biar OkHttpClient dan Retrofit ga dibuat berulang kali
- */
+// Wrapper untuk Retrofit with ApiService dan OkHttpClient dengan Interceptor untuk auth dan logging
 object RetrofitClient {
 
     private const val BASE_URL = "https://mad.labpro.hmif.dev/"

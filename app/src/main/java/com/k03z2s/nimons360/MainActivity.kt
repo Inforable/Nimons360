@@ -4,9 +4,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -36,6 +39,25 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // Configure system windows
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        
+        // Set status bar and navigation bar colors
+        window.apply {
+            statusBarColor = getColor(android.R.color.white)
+            navigationBarColor = getColor(android.R.color.white)
+            
+            // Set dark icons for light background (API 30+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val insetsController = WindowCompat.getInsetsController(this, this.decorView)
+                insetsController?.isAppearanceLightStatusBars = true
+                insetsController?.isAppearanceLightNavigationBars = true
+            } else {
+                @Suppress("DEPRECATION")
+                decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            }
+        }
 
         // Initialize RetrofitClient
         RetrofitClient.initialize(this)

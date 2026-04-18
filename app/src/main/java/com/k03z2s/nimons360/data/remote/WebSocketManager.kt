@@ -14,18 +14,21 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-
+// Manager untuk WebSocket connection
 class WebSocketManager (private val listener: WebSocketEventListener) {
-    companion object{
+    companion object {
         private const val TAG = "WebSocketManager"
         private const val WS_URL = "wss://mad.labpro.hmif.dev/ws/live"
         private const val SEND_INTERVAL_MS = 1000L
+        
+        // Retry configuration dengan exponential backoff
         private const val MAX_RETRY_ATTEMPTS = 5
-        private const val INITIAL_RETRY_DELAY_MS = 1000L
-        private const val MAX_RETRY_DELAY_MS = 30000L
+        private const val INITIAL_RETRY_DELAY_MS = 1000L    // 1 second
+        private const val MAX_RETRY_DELAY_MS = 30000L        // 30 seconds
     }
 
-    interface WebSocketEventListener{
+    // Interface untuk listen WebSocket events (connect, disconnect, messages, errors)
+    interface WebSocketEventListener {
         fun onConnected()
         fun onMemberPresenceUpdated(payload: MemberPresencePayload)
         fun onDisconnected(reason: String)
@@ -34,31 +37,40 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
     }
 
     private val client = OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).build()
-
     private val gson = Gson()
-    private var webSocket: WebSocket? = null
-    private var scheduler: ScheduledExecutorService? = null
-    private var retryScheduler: ScheduledExecutorService? = null
-    private var isConnected = false
     
-    // Retry tracking for auto-reconnection
+    // WebSocket instance dan schedulers
+    private var webSocket: WebSocket? = null
+    private var scheduler: ScheduledExecutorService? = null         // Timer untuk presence updates
+    private var retryScheduler: ScheduledExecutorService? = null    // Timer untuk retry reconnection
+    
+    // Connection state tracking
+    private var isConnected = false
     private var retryCount = 0
     private var lastToken: String? = null
 
-    fun connect(token: String){
-        if (isConnected) return
+    // Menghubungkan ke WebSocket server dengan auth token
+    fun connect(token: String) {
+        if (isConnected) return  // Prevent duplicate connections
 
         lastToken = token
-        val request = Request.Builder().url(WS_URL).addHeader("Authorization", "Bearer $token").build()
+        
+        // Build WebSocket request dengan authorization header
+        val request = Request.Builder()
+            .url(WS_URL)
+            .addHeader("Authorization", "Bearer $token")
+            .build()
 
+        // Create WebSocket dengan custom listener
         webSocket = client.newWebSocket(request, object: WebSocketListener() {
+            
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 Log.d(TAG, "WebSocket connected")
                 isConnected = true
                 retryCount = 0 
                 cancelRetry()
                 listener.onConnected()
-                startPresenceTimer()
+                startPresenceTimer()  // Start sending location updates
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
@@ -98,7 +110,8 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         })
     }
 
-    fun disconnect(){
+    // Memutus WebSocket connection
+    fun disconnect() {
         stopPresenceTimer()
         cancelRetry() 
         webSocket?.close(1000, "User left")
@@ -108,7 +121,8 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         retryCount = 0
     }
 
-    private fun startPresenceTimer(){
+    // Memulai timer untuk mengirim location update setiap SEND_INTERVAL_MS
+    private fun startPresenceTimer() {
         stopPresenceTimer()
         scheduler = Executors.newSingleThreadScheduledExecutor()
         scheduler?.scheduleWithFixedDelay({
@@ -116,16 +130,18 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         }, 0, SEND_INTERVAL_MS, TimeUnit.MILLISECONDS)
     }
 
-    private fun stopPresenceTimer(){
+    // Menghentikan presence timer
+    private fun stopPresenceTimer() {
         scheduler?.shutdown()
         scheduler = null
     }
 
-    // Exponential backoff retry logic for auto-reconnection
+    // Schedule retry connection dengan exponential backoff
+    // Delay: 1s -> 2s -> 4s -> 8s -> 16s (max 30s)
     private fun scheduleRetry() {
         cancelRetry()
         
-        // Calculate delay with exponential backoff: 1s, 2s, 4s, 8s, 16s (max 30s)
+        // Calculate exponential backoff: 2^retryCount * INITIAL_RETRY_DELAY_MS
         val delayMs = INITIAL_RETRY_DELAY_MS * (1 shl retryCount)
         val cappedDelayMs = delayMs.coerceAtMost(MAX_RETRY_DELAY_MS)
         
@@ -142,11 +158,14 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         }, cappedDelayMs, TimeUnit.MILLISECONDS)
     }
 
+    // Membatalkan pending retry attempts
     private fun cancelRetry() {
         retryScheduler?.shutdown()
         retryScheduler = null
     }
-    private fun sendPresenceUpdate(){
+
+    // Mengirim location update (presence) ke server setiap detik
+    private fun sendPresenceUpdate() {
         val payload = listener.getCurrentPresencePayload() ?: return
 
         val message = WsClientMessage(
@@ -163,6 +182,7 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         }
     }
 
+    // Mengirim ping ke server untuk keep-alive
     fun sendPing() {
         val message = WsClientMessage(
             type = WsMessageType.PING,
@@ -172,18 +192,22 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         webSocket?.send(gson.toJson(message))
     }
 
+    // Mendapatkan status koneksi WebSocket
     fun getConnectionStatus(): Boolean = isConnected
 
-    // Parse message dari server dan dispatch ke listener
-    private fun handleMessage(text: String){
-        try{
+    // Parse dan dispatch server messages ke listener
+    private fun handleMessage(text: String) {
+        try {
             val json = gson.fromJson(text, JsonObject::class.java)
             val type = json.get("type")?.asString ?: return
 
-            when (type){
+            when (type) {
+                // Server ping pong for keep-alive
                 WsMessageType.PONG -> {
                     Log.d(TAG, "Received pong")
                 }
+                
+                // Member location update dari server
                 WsMessageType.MEMBER_PRESENCE_UPDATED -> {
                     val payload = gson.fromJson(
                         json.getAsJsonObject("payload"),
@@ -191,17 +215,21 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
                     )
                     listener.onMemberPresenceUpdated(payload)
                 }
+                
+                // Server error response
                 "error" -> {
                     val errorMessage = json.get("message")?.asString ?: "Unknown error"
                     val errorCode = json.get("code")?.asString ?: ""
                     Log.e(TAG, "Server error [$errorCode]: $errorMessage")
                     listener.onError(errorMessage)
                 }
+                
+                // Unknown message type
                 else -> {
                     Log.d(TAG, "Unknown message type: $type")
                 }
             }
-        } catch(e: Exception){
+        } catch(e: Exception) {
             Log.e(TAG, "Failed to parse message: $text", e)
         }
     }
