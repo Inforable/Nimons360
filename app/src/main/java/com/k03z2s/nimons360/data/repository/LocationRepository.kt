@@ -8,6 +8,8 @@ import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
 import com.k03z2s.nimons360.data.remote.model.PresencePayload
 import com.k03z2s.nimons360.domain.ApiException
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import com.k03z2s.nimons360.domain.model.MemberPresence
 
 class LocationRepository(
     private val favoriteLocationDao: FavoriteLocationDao
@@ -20,6 +22,18 @@ class LocationRepository(
     
     // Track current presence payload for WebSocket updates
     private var currentPresencePayload: PresencePayload? = null
+    
+    // Broadcast member presence updates ke UI layer
+    private val _memberPresenceUpdates = MutableLiveData<MemberPresencePayload>()
+    val memberPresenceUpdates: LiveData<MemberPresencePayload> = _memberPresenceUpdates
+    
+    // Connection status
+    private val _connectionStatus = MutableLiveData<Boolean>(false)
+    val connectionStatus: LiveData<Boolean> = _connectionStatus
+    
+    // Error events
+    private val _errorEvents = MutableLiveData<String>()
+    val errorEvents: LiveData<String> = _errorEvents
 
     /**
      * Ambil semua favorite location untuk user
@@ -157,21 +171,27 @@ class LocationRepository(
         return webSocketManager.getConnectionStatus()
     }
 
-    // WebSocketEventListener implementations
+    /**
+     * WebSocketEventListener implementation 
+     * */ 
     override fun onConnected() {
         Log.d(TAG, "WebSocket connected via LocationRepository")
+        _connectionStatus.postValue(true)
     }
 
     override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
         Log.d(TAG, "Member presence updated: ${payload.userId}")
+        _memberPresenceUpdates.postValue(payload)
     }
 
     override fun onDisconnected(reason: String) {
         Log.d(TAG, "WebSocket disconnected: $reason")
+        _connectionStatus.postValue(false)
     }
 
     override fun onError(error: String) {
         Log.e(TAG, "WebSocket error: $error")
+        _errorEvents.postValue(error)
     }
 
     override fun getCurrentPresencePayload(): PresencePayload? {

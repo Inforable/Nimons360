@@ -6,13 +6,11 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.switchMap
+import androidx.lifecycle.MediatorLiveData
 import com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity
-import com.k03z2s.nimons360.data.remote.WebSocketManager
 import com.k03z2s.nimons360.data.repository.FamilyRepository
 import com.k03z2s.nimons360.data.repository.LocationRepository
-import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
-import com.k03z2s.nimons360.data.remote.model.PresencePayload
 import com.k03z2s.nimons360.domain.model.LocationState
 import com.k03z2s.nimons360.domain.model.MemberPresence
 import kotlinx.coroutines.launch
@@ -24,7 +22,7 @@ import kotlinx.coroutines.isActive
 class MapViewModel(
     private val familyRepository: FamilyRepository,
     private val locationRepository: LocationRepository
-) : ViewModel(), WebSocketManager.WebSocketEventListener {
+) : ViewModel() {
     
     private val _myLocation = MutableLiveData<LocationState?>()
     val myLocation: LiveData<LocationState?> = _myLocation
@@ -32,10 +30,11 @@ class MapViewModel(
     private val _myFamilies = MutableLiveData<List<MyFamilyItem>>()
     val myFamilies: LiveData<List<MyFamilyItem>> = _myFamilies
 
-    private var webSocketManager: WebSocketManager? = null
-
-    private val _memberPresences = MutableLiveData<Map<Int, MemberPresence>>()
+    private val _memberPresences = MediatorLiveData<Map<Int, MemberPresence>>()
     val memberPresences: LiveData<Map<Int, MemberPresence>> = _memberPresences
+    
+    val connectionStatus: LiveData<Boolean> = locationRepository.connectionStatus
+    val errorEvents: LiveData<String> = locationRepository.errorEvents
 
     private val _currentUserId = MutableLiveData<Int>()
     val favoriteLocations: LiveData<List<FavoriteLocationEntity>> = _currentUserId.switchMap { userId ->
@@ -57,7 +56,28 @@ class MapViewModel(
         const val CLEANUP_INTERVAL_MS = 2_000L
     }
 
-    fun startOfflineCleanup(){
+    init {
+        // Subscribe ke LocationRepository member presence updates via MediatorLiveData
+        _memberPresences.addSource(locationRepository.memberPresenceUpdates) { payload ->
+            val current = _memberPresences.value?.toMutableMap() ?: mutableMapOf()
+            current[payload.userId] = MemberPresence(
+                userId = payload.userId,
+                fullName = payload.fullName,
+                email = payload.email,
+                latitude = payload.latitude,
+                longitude = payload.longitude,
+                rotation = payload.rotation,
+                batteryLevel = payload.batteryLevel,
+                isCharging = payload.isCharging,
+                internetStatus = payload.internetStatus
+            )
+            memberLastSeen[payload.userId] = System.currentTimeMillis()
+            _memberPresences.value = current
+            Log.d("MapViewModel", "Member presence updated: ${payload.userId}")
+        }
+    }
+
+    fun startOfflineCleanup() {
         cleanupJob?.cancel()
         cleanupJob = viewModelScope.launch{
             while (isActive){
@@ -112,74 +132,32 @@ class MapViewModel(
         currentIsCharging = isCharging
         currentInternetStatus = internetStatus
         currentUserName = userName
+        
+        // Update presence payload
+        val loc = _myLocation.value
+        if (loc != null) {
+            locationRepository.getPresencePayload(
+                name = currentUserName,
+                latitude = loc.latitude,
+                longitude = loc.longitude,
+                rotation = currentRotation,
+                batteryLevel = currentBatteryLevel,
+                isCharging = currentIsCharging,
+                internetStatus = currentInternetStatus
+            )
+        }
     }
 
     // WebSocket lifecycle
 
     fun connectWebSocket(token: String) {
-        if (webSocketManager == null) {
-            webSocketManager = WebSocketManager(this)
-        }
-        
-        // Clear stale data saat reconnect
-        memberLastSeen.clear()
-        _memberPresences.postValue(emptyMap())
-        
-        webSocketManager?.connect(token)
-    }
-
-    fun disconnectWebSocket() {
-        webSocketManager?.disconnect()
-    }
-
-    // WebSocket Event Listener
-
-    override fun onConnected(){
-        Log.d("MapViewModel", "WebSocket connected")
+        locationRepository.connectWebSocket(token)
         startOfflineCleanup()
     }
 
-    override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
-        // dipanggil dari background thread dan pake postValue
-        val current = _memberPresences.value?.toMutableMap() ?: mutableMapOf()
-        current[payload.userId] = MemberPresence(
-            userId = payload.userId,
-            fullName = payload.fullName,
-            email = payload.email,
-            latitude = payload.latitude,
-            longitude = payload.longitude,
-            rotation = payload.rotation,
-            batteryLevel = payload.batteryLevel,
-            isCharging = payload.isCharging,
-            internetStatus = payload.internetStatus
-        )
-        _memberPresences.postValue(current)
-
-        memberLastSeen[payload.userId] = System.currentTimeMillis()
-    }
-
-    override fun onDisconnected(reason: String) {
-        Log.d("MapViewModel", "WebSocket disconnected: $reason")
+    fun disconnectWebSocket() {
+        locationRepository.disconnectWebSocket()
         stopOfflineCleanup()
-    }
-
-    override fun onError(error: String) {
-        Log.e("MapViewModel", "WebSocket error: $error")
-        stopOfflineCleanup()
-    }
-
-    override fun getCurrentPresencePayload(): PresencePayload? {
-        val loc = _myLocation.value ?: return null
-        return PresencePayload(
-            name = currentUserName,
-            latitude = loc.latitude,
-            longitude = loc.longitude,
-            rotation = currentRotation,
-            batteryLevel = currentBatteryLevel,
-            isCharging = currentIsCharging,
-            internetStatus = currentInternetStatus,
-            metadata = emptyMap()
-        )
     }
 
     // Locations Operations
