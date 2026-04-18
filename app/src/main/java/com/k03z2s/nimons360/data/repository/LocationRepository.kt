@@ -1,0 +1,171 @@
+package com.k03z2s.nimons360.data.repository
+
+import android.util.Log
+import com.k03z2s.nimons360.data.local.dao.FavoriteLocationDao
+import com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity
+import com.k03z2s.nimons360.data.remote.WebSocketManager
+import com.k03z2s.nimons360.data.remote.model.MemberPresencePayload
+import com.k03z2s.nimons360.data.remote.model.PresencePayload
+import com.k03z2s.nimons360.domain.ApiException
+import androidx.lifecycle.LiveData
+
+class LocationRepository(
+    private val favoriteLocationDao: FavoriteLocationDao
+) : WebSocketManager.WebSocketEventListener {
+    companion object {
+        private const val TAG = "LocationRepository"
+    }
+
+    private val webSocketManager by lazy { WebSocketManager(this) }
+
+    /**
+     * Ambil semua favorite location untuk user
+     */
+    fun getFavoriteLocations(userId: Int): LiveData<List<FavoriteLocationEntity>> {
+        return favoriteLocationDao.getAllFavorites(userId)
+    }
+
+    /**
+     * Tambah favorite location baru
+     */
+    suspend fun addFavoriteLocation(
+        userId: Int,
+        name: String,
+        latitude: Double,
+        longitude: Double
+    ): Result<Unit> {
+        return try {
+            val entity = FavoriteLocationEntity(
+                userId = userId,
+                name = name,
+                latitude = latitude,
+                longitude = longitude
+            )
+            favoriteLocationDao.addFavorite(entity)
+            Log.d(TAG, "Favorite location added: $name")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "addFavoriteLocation error", e)
+            Result.failure(ApiException.DatabaseException(e.message ?: "Failed to add favorite location"))
+        }
+    }
+
+    /**
+     * Hapus favorite location
+     */
+    suspend fun deleteFavoriteLocation(id: Int, userId: Int): Result<Unit> {
+        return try {
+            favoriteLocationDao.deleteFavorite(id, userId)
+            Log.d(TAG, "Favorite location deleted: $id")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "deleteFavoriteLocation error", e)
+            Result.failure(ApiException.DatabaseException(e.message ?: "Failed to delete favorite location"))
+        }
+    }
+
+    /**
+     * Hapus semua favorite location milik user
+     */
+    suspend fun clearAllFavoriteLocations(userId: Int): Result<Unit> {
+        return try {
+            favoriteLocationDao.clearAllFavoritesForUser(userId)
+            Log.d(TAG, "All favorite locations cleared for user: $userId")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Log.e(TAG, "clearAllFavoriteLocations error", e)
+            Result.failure(ApiException.DatabaseException(e.message ?: "Failed to clear favorite locations"))
+        }
+    }
+
+    /**
+     * Connect ke WebSocket server
+     */
+    fun connectWebSocket(token: String, listener: WebSocketManager.WebSocketEventListener) {
+        try {
+            webSocketManager.connect(token)
+            Log.d(TAG, "WebSocket connection initiated")
+        } catch (e: Exception) {
+            Log.e(TAG, "connectWebSocket error", e)
+        }
+    }
+
+    /**
+     * Disconnect dari WebSocket server
+     */
+    fun disconnectWebSocket() {
+        try {
+            webSocketManager.disconnect()
+            Log.d(TAG, "WebSocket disconnected")
+        } catch (e: Exception) {
+            Log.e(TAG, "disconnectWebSocket error", e)
+        }
+    }
+
+    /**
+     * Kirim presence update ke server
+     * Dipanggil setiap detik oleh WebSocketManager
+     */
+    fun getPresencePayload(
+        name: String,
+        latitude: Double,
+        longitude: Double,
+        rotation: Float,
+        batteryLevel: Int,
+        isCharging: Boolean,
+        internetStatus: String,
+        metadata: Map<String, Any> = emptyMap()
+    ): PresencePayload {
+        return PresencePayload(
+            name = name,
+            latitude = latitude,
+            longitude = longitude,
+            rotation = rotation,
+            batteryLevel = batteryLevel,
+            isCharging = isCharging,
+            internetStatus = internetStatus,
+            metadata = metadata
+        )
+    }
+
+    /**
+     * Kirim ping message ke server
+     */
+    fun sendPing() {
+        try {
+            webSocketManager.sendPing()
+            Log.v(TAG, "Ping sent")
+        } catch (e: Exception) {
+            Log.e(TAG, "sendPing error", e)
+        }
+    }
+
+    /**
+     * Check apakah WebSocket sudah connected
+     */
+    fun isWebSocketConnected(): Boolean {
+        return webSocketManager.getConnectionStatus()
+    }
+
+    // WebSocketEventListener implementations
+    override fun onConnected() {
+        Log.d(TAG, "WebSocket connected via LocationRepository")
+    }
+
+    override fun onMemberPresenceUpdated(payload: MemberPresencePayload) {
+        Log.d(TAG, "Member presence updated: ${payload.userId}")
+    }
+
+    override fun onDisconnected(reason: String) {
+        Log.d(TAG, "WebSocket disconnected: $reason")
+    }
+
+    override fun onError(error: String) {
+        Log.e(TAG, "WebSocket error: $error")
+    }
+
+    override fun getCurrentPresencePayload(): PresencePayload? {
+        // Return null untuk sekarang, bisa diimplementasi lebih detail nanti
+        return null
+    }
+}

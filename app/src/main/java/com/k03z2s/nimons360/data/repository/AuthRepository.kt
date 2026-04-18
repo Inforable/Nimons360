@@ -1,5 +1,6 @@
 package com.k03z2s.nimons360.data.repository
 
+import android.util.Log
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.LoginRequest
 import com.k03z2s.nimons360.data.remote.model.UpdateProfileRequest
@@ -9,6 +10,9 @@ class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager
 ) {
+    companion object {
+        private const val TAG = "AuthRepository"
+    }
 
     /**
      * Login
@@ -28,11 +32,15 @@ class AuthRepository(
                     email = body.data.user.email
                 )
 
+                Log.d(TAG, "Login successful for user: ${body.data.user.email}")
                 Result.success(Unit)
             } else {
-                Result.failure(Exception("login gagal: ${response.code()}"))
+                val errorMsg = response.errorBody()?.string() ?: "Login failed: ${response.code()}"
+                Log.e(TAG, errorMsg)
+                Result.failure(Exception(errorMsg))
             }
         } catch (e: Exception) {
+            Log.e(TAG, "login error", e)
             Result.failure(e)
         }
     }
@@ -44,11 +52,15 @@ class AuthRepository(
         val response = apiService.getMyProfile()
 
         if (response.isSuccessful) {
+            Log.d(TAG, "Profile fetched successfully")
             Result.success(response.body()!!.data)
         } else {
-            Result.failure(Exception("Gagal ambil profil: ${response.code()}"))
+            val errorMsg = "Failed to fetch profile: ${response.code()}"
+            Log.e(TAG, errorMsg)
+            Result.failure(Exception(errorMsg))
         }
     } catch (e: Exception) {
+        Log.e(TAG, "getMyProfile error", e)
         Result.failure(e)
     }
 
@@ -68,11 +80,15 @@ class AuthRepository(
                 email = updatedUser.email
             )
 
+            Log.d(TAG, "Profile updated successfully")
             Result.success(Unit)
         } else {
-            Result.failure(Exception("Gagal update profil: ${response.code()}"))
+            val errorMsg = "Failed to update profile: ${response.code()}"
+            Log.e(TAG, errorMsg)
+            Result.failure(Exception(errorMsg))
         }
     } catch (e: Exception) {
+        Log.e(TAG, "updateProfile error", e)
         Result.failure(e)
     }
 
@@ -80,6 +96,7 @@ class AuthRepository(
      * Logout
      */
     fun logout() {
+        Log.d(TAG, "User logged out")
         tokenManager.clearAll()
     }
 
