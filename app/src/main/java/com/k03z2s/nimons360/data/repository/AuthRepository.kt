@@ -4,6 +4,7 @@ import android.util.Log
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.LoginRequest
 import com.k03z2s.nimons360.data.remote.model.UpdateProfileRequest
+import com.k03z2s.nimons360.domain.ApiException
 import com.k03z2s.nimons360.utils.TokenManager
 
 class AuthRepository(
@@ -37,11 +38,16 @@ class AuthRepository(
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Login failed: ${response.code()}"
                 Log.e(TAG, errorMsg)
-                Result.failure(Exception(errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "login error", e)
-            Result.failure(e)
+            Result.failure(ApiException.UnknownException(e.message ?: "Login error"))
         }
     }
 
@@ -57,11 +63,16 @@ class AuthRepository(
         } else {
             val errorMsg = "Failed to fetch profile: ${response.code()}"
             Log.e(TAG, errorMsg)
-            Result.failure(Exception(errorMsg))
+            val exception = if (response.code() >= 500) {
+                ApiException.ServerException(response.code(), errorMsg)
+            } else {
+                ApiException.NetworkException(response.code(), errorMsg)
+            }
+            Result.failure(exception)
         }
     } catch (e: Exception) {
         Log.e(TAG, "getMyProfile error", e)
-        Result.failure(e)
+        Result.failure(ApiException.UnknownException(e.message ?: "Failed to fetch profile"))
     }
 
     /**
@@ -85,11 +96,16 @@ class AuthRepository(
         } else {
             val errorMsg = "Failed to update profile: ${response.code()}"
             Log.e(TAG, errorMsg)
-            Result.failure(Exception(errorMsg))
+            val exception = if (response.code() >= 500) {
+                ApiException.ServerException(response.code(), errorMsg)
+            } else {
+                ApiException.NetworkException(response.code(), errorMsg)
+            }
+            Result.failure(exception)
         }
     } catch (e: Exception) {
         Log.e(TAG, "updateProfile error", e)
-        Result.failure(e)
+        Result.failure(ApiException.UnknownException(e.message ?: "Failed to update profile"))
     }
 
     /**

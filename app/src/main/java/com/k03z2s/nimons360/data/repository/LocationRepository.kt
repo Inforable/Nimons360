@@ -17,6 +17,9 @@ class LocationRepository(
     }
 
     private val webSocketManager by lazy { WebSocketManager(this) }
+    
+    // Track current presence payload for WebSocket updates
+    private var currentPresencePayload: PresencePayload? = null
 
     /**
      * Ambil semua favorite location untuk user
@@ -81,24 +84,29 @@ class LocationRepository(
     /**
      * Connect ke WebSocket server
      */
-    fun connectWebSocket(token: String, listener: WebSocketManager.WebSocketEventListener) {
-        try {
+    fun connectWebSocket(token: String, listener: WebSocketManager.WebSocketEventListener? = null): Result<Unit> {
+        return try {
             webSocketManager.connect(token)
             Log.d(TAG, "WebSocket connection initiated")
+            Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "connectWebSocket error", e)
+            Result.failure(ApiException.WebSocketException(e.message ?: "Failed to connect WebSocket"))
         }
     }
 
     /**
      * Disconnect dari WebSocket server
      */
-    fun disconnectWebSocket() {
-        try {
+    fun disconnectWebSocket(): Result<Unit> {
+        return try {
             webSocketManager.disconnect()
+            currentPresencePayload = null
             Log.d(TAG, "WebSocket disconnected")
+            Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "disconnectWebSocket error", e)
+            Result.failure(ApiException.WebSocketException(e.message ?: "Failed to disconnect WebSocket"))
         }
     }
 
@@ -116,7 +124,7 @@ class LocationRepository(
         internetStatus: String,
         metadata: Map<String, Any> = emptyMap()
     ): PresencePayload {
-        return PresencePayload(
+        val payload = PresencePayload(
             name = name,
             latitude = latitude,
             longitude = longitude,
@@ -126,6 +134,8 @@ class LocationRepository(
             internetStatus = internetStatus,
             metadata = metadata
         )
+        this.currentPresencePayload = payload
+        return payload
     }
 
     /**
@@ -165,7 +175,6 @@ class LocationRepository(
     }
 
     override fun getCurrentPresencePayload(): PresencePayload? {
-        // Return null untuk sekarang, bisa diimplementasi lebih detail nanti
-        return null
+        return currentPresencePayload
     }
 }

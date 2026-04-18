@@ -24,9 +24,13 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     private var _binding: FragmentFamiliesBinding? = null
     private val binding get() = _binding!!
 
+    private val tokenManager: com.k03z2s.nimons360.utils.TokenManager by lazy {
+        com.k03z2s.nimons360.di.ServiceLocator.getTokenManager(requireContext())
+    }
+
     private val viewModel: FamiliesViewModel by viewModels {
         val familyRepository = com.k03z2s.nimons360.di.ServiceLocator.getFamilyRepository(requireContext())
-        val userId = TokenManager(requireContext()).getUserId()
+        val userId = tokenManager.getUserId()
         Log.d("FamiliesFragment", "ViewModel initialized with userId=$userId")
         if (userId == 0) {
             Log.e("FamiliesFragment", "ERROR: userId is 0 or invalid!")

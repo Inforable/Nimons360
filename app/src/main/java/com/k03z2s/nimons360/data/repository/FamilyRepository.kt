@@ -26,7 +26,12 @@ class FamilyRepository(
                 Result.success(families)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal memuat daftar family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "getAllFamilies error", e)
@@ -45,7 +50,12 @@ class FamilyRepository(
                 Result.success(families)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal memuat family Anda"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "getMyFamilies error", e)
@@ -64,7 +74,12 @@ class FamilyRepository(
                 Result.success(families)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal memuat discover family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "discoverFamilies error", e)
@@ -87,7 +102,12 @@ class FamilyRepository(
                 }
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal memuat detail family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "getFamilyDetail error", e)
@@ -111,7 +131,12 @@ class FamilyRepository(
                 }
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal membuat family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "createFamily error", e)
@@ -130,7 +155,12 @@ class FamilyRepository(
                 Result.success(Unit)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal bergabung ke family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "joinFamily error", e)
@@ -149,7 +179,12 @@ class FamilyRepository(
                 Result.success(Unit)
             } else {
                 val errorMsg = response.errorBody()?.string() ?: "Gagal keluar dari family"
-                Result.failure(ApiException.NetworkException(response.code(), errorMsg))
+                val exception = if (response.code() >= 500) {
+                    ApiException.ServerException(response.code(), errorMsg)
+                } else {
+                    ApiException.NetworkException(response.code(), errorMsg)
+                }
+                Result.failure(exception)
             }
         } catch (e: Exception) {
             Log.e(TAG, "leaveFamily error", e)

@@ -73,6 +73,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private val memberMarkers = mutableMapOf<Int, Marker>()
     private val favoriteMarkers = mutableMapOf<Int, Marker>()
 
+    private lateinit var tokenManager: TokenManager
+
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -82,8 +84,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     }
 
     private fun connectWebSocket(){
-        val token = TokenManager(requireContext()).getToken() ?: return
-        val userName = TokenManager(requireContext()).getUserName() ?: "Unknown"
+        val token = tokenManager.getToken() ?: return
+        val userName = tokenManager.getUserName() ?: "Unknown"
 
         val battery = BatteryUtils.getBatteryInfo(requireContext())
         val internet = NetworkMonitor.getCurrentInternetStatus()
@@ -101,6 +103,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentMapBinding.bind(view)
+        tokenManager = com.k03z2s.nimons360.di.ServiceLocator.getTokenManager(requireContext())
 
         setupOsmdroid()
         setupMap()
@@ -115,7 +118,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         connectWebSocket()
 
         // Set current user for favorite locations
-        viewModel.setCurrentUserId(TokenManager(requireContext()).getUserId())
+        viewModel.setCurrentUserId(tokenManager.getUserId())
 
         binding.fabMyLocation.setOnClickListener {
             viewModel.myLocation.value?.let { loc ->
@@ -157,7 +160,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                         batteryLevel = battery.level,
                         isCharging = battery.isCharging,
                         internetStatus = internet,
-                        userName = TokenManager(requireContext()).getUserName() ?: ""
+                        userName = tokenManager.getUserName() ?: ""
                     )
                 }
             }
@@ -284,7 +287,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     }
 
     private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
-        val selfUserId = TokenManager(requireContext()).getUserId()
+        val selfUserId = tokenManager.getUserId()
 
         members.forEach{ (userId, member) ->
             if (userId == selfUserId) return@forEach
@@ -343,7 +346,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     }
 
     private fun applyFamilyFilter() {
-        val selfUserId = TokenManager(requireContext()).getUserId()
+        val selfUserId = tokenManager.getUserId()
 
         memberMarkers.forEach { (userId, marker) ->
             if (userId == selfUserId) return@forEach
@@ -438,7 +441,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                             "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
                             Snackbar.LENGTH_SHORT
                         ).setAction("Hapus") {
-                            viewModel.deleteFavoriteLocation(favorite.id, TokenManager(requireContext()).getUserId())
+                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
                         }.show()
                         true
                     }
@@ -545,7 +548,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             .setPositiveButton("Simpan") { _, _ ->
                 val name = dialogView.text.toString().trim()
                 if (name.isNotEmpty()) {
-                    val userId = TokenManager(requireContext()).getUserId()
+                    val userId = tokenManager.getUserId()
                     viewModel.addFavoriteLocation(
                         userId,
                         name,
