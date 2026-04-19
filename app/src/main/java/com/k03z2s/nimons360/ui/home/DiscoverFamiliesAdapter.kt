@@ -37,7 +37,7 @@ class DiscoverFamiliesAdapter(
 
         private fun displayMemberAvatars(memberNames: List<String>, binding: ItemDiscoverFamilyBinding) {
             binding.llMemberAvatars.removeAllViews()
-            binding.llMemberAvatars.gravity = android.view.Gravity.CENTER_VERTICAL
+            binding.llMemberAvatars.gravity = android.view.Gravity.CENTER
             
             // Show max 3 avatars
             val displayCount = minOf(memberNames.size, 3)
@@ -48,13 +48,13 @@ class DiscoverFamiliesAdapter(
                 R.color.avatar_orange,
                 R.color.avatar_purple
             )
-            val avatarSize = 36
+            val avatarSize = 44
             val context = binding.root.context
             
             for (i in 0 until displayCount) {
                 val memberName = memberNames[i]
                 val initial = memberName.firstOrNull()?.uppercase() ?: "?"
-                val marginStartDp = if (i > 0) 3 else 0
+                val marginStartDp = if (i > 0) 5 else 0
                 
                 val avatarView = android.widget.TextView(context).apply {
                     layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
@@ -62,7 +62,7 @@ class DiscoverFamiliesAdapter(
                     }
                     text = initial
                     gravity = android.view.Gravity.CENTER
-                    textSize = 13f
+                    textSize = 9f
                     setTypeface(null, android.graphics.Typeface.BOLD)
                     setTextColor(context.getColor(android.R.color.white))
                     
@@ -77,11 +77,11 @@ class DiscoverFamiliesAdapter(
             if (memberNames.size > 3) {
                 val overflowView = android.widget.TextView(context).apply {
                     layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
-                        marginStart = 3.dpToPx()
+                        marginStart = 5.dpToPx()
                     }
                     text = "+${memberNames.size - 3}"
                     gravity = android.view.Gravity.CENTER
-                    textSize = 10f
+                    textSize = 7f
                     setTypeface(null, android.graphics.Typeface.BOLD)
                     setTextColor(context.getColor(R.color.primary_blue))
                     background = createCircleDrawable(context.getColor(R.color.tab_inactive_bg))
