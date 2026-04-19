@@ -138,29 +138,40 @@ class HomeFragment : Fragment() {
     }
 
     private fun joinFamily(family: FamilyUiItem) {
-        // Show dialog to input join code
-        val editText = android.widget.EditText(requireContext()).apply {
-            hint = "Enter join code"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        val dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_join_family, null)
+        
+        val etFamilyCode = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etFamilyCode)
+        val btnCancelJoin = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelJoin)
+        val btnConfirmJoin = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnConfirmJoin)
+        
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+        
+        btnCancelJoin.setOnClickListener {
+            dialog.dismiss()
         }
         
-        android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Join ${family.name}")
-            .setMessage("Enter the code to join this family")
-            .setView(editText)
-            .setPositiveButton("Join") { dialog, _ ->
-                val code = editText.text.toString().trim()
-                if (code.isNotEmpty()) {
-                    viewModel.joinFamily(family.id, code)
-                } else {
-                    Snackbar.make(binding.root, "Please enter a code", Snackbar.LENGTH_SHORT).show()
+        btnConfirmJoin.setOnClickListener {
+            val code = etFamilyCode.text.toString().trim()
+            
+            when {
+                code.isEmpty() -> {
+                    Snackbar.make(binding.root, "Please enter the family code", Snackbar.LENGTH_SHORT).show()
                 }
-                dialog.dismiss()
+                code.length < 6 -> {
+                    Snackbar.make(binding.root, "Code should be 6 characters (you entered ${code.length})", Snackbar.LENGTH_SHORT).show()
+                }
+                code.length == 6 -> {
+                    viewModel.joinFamily(family.id, code)
+                    dialog.dismiss()
+                }
             }
-            .setNegativeButton("Cancel") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
+        }
+        
+        dialog.show()
     }
 
     private fun navigateToFamilyDetail(familyId: Int) {
