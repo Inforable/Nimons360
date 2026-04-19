@@ -54,11 +54,11 @@ class DiscoverFamiliesAdapter(
             for (i in 0 until displayCount) {
                 val memberName = memberNames[i]
                 val initial = memberName.firstOrNull()?.uppercase() ?: "?"
-                val marginStart = if (i > 0) 3 else 0
+                val marginStartDp = if (i > 0) 3 else 0
                 
                 val avatarView = android.widget.TextView(context).apply {
                     layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
-                        marginStart = marginStart.dpToPx()
+                        marginStart = marginStartDp.dpToPx()
                     }
                     text = initial
                     gravity = android.view.Gravity.CENTER
