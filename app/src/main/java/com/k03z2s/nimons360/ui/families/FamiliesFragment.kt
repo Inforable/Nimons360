@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,7 +20,6 @@ import com.k03z2s.nimons360.databinding.FragmentFamiliesBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.utils.TokenManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -62,7 +62,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
     override fun onResume() {
         super.onResume()
-        GlobalScope.launch(Dispatchers.Main) {
+        viewLifecycleOwner.lifecycleScope.launch {
             delay(350) // Increased delay untuk prevent UI blocking
             Log.d("FamiliesFragment", "Loading families data from onResume()")
             setupTabFilter()

@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -50,9 +51,9 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.views.overlay.MapEventsOverlay
 
@@ -136,15 +137,14 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         // Setup heavy operations on background thread
-        GlobalScope.launch(Dispatchers.Default) {
-            setupOsmdroid()
-            setupSensors()
-            setupLocationCallback()
-
-            GlobalScope.launch(Dispatchers.Main) {
-                setupMap()
-                checkAndRequestPermission()
+        viewLifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.Default) {
+                setupOsmdroid()
+                setupSensors()
+                setupLocationCallback()
             }
+            setupMap()
+            checkAndRequestPermission()
         }
     }
 
@@ -547,7 +547,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         // Defer WebSocket connection dengan delay yang lebih cukup
-        GlobalScope.launch(Dispatchers.Main) {
+        viewLifecycleOwner.lifecycleScope.launch {
             delay(400) // Increased delay untuk prevent blocking UI
             Log.d("MapFragment", "Loading map data from onResume()")
             viewModel.loadMyFamilies()
