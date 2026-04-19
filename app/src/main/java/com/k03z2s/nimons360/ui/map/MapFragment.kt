@@ -21,10 +21,13 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.util.Log
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -33,6 +36,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
@@ -47,9 +51,11 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.overlay.Marker
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.views.overlay.MapEventsOverlay
 
 class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
@@ -129,19 +135,19 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         binding.fabSaveFavorite.setOnClickListener {
-            showSaveFavoriteDialog()
+            val center = binding.mapView.mapCenter
+            showSaveFavoriteDialog(center.latitude, center.longitude)
         }
 
         // Setup heavy operations on background thread
-        GlobalScope.launch(Dispatchers.Default) {
-            setupOsmdroid()
-            setupSensors()
-            setupLocationCallback()
-            
-            GlobalScope.launch(Dispatchers.Main) {
-                setupMap()
-                checkAndRequestPermission()
+        viewLifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.Default) {
+                setupOsmdroid()
+                setupSensors()
+                setupLocationCallback()
             }
+            setupMap()
+            checkAndRequestPermission()
         }
     }
 
@@ -157,6 +163,18 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             setMultiTouchControls(true)
             controller.setZoom(15.0)
             controller.setCenter(GeoPoint(-6.8915, 107.6107))
+
+            val mapEventsReceiver = object : MapEventsReceiver {
+                override fun singleTapConfirmedHelper(p0: GeoPoint?): Boolean = false
+
+                override fun longPressHelper(p0: GeoPoint?): Boolean {
+                    p0?.let { geoPoint ->
+                        showSaveFavoriteDialog(geoPoint.latitude, geoPoint.longitude)
+                    }
+                    return true
+                }
+            }
+            overlays.add(0, MapEventsOverlay(mapEventsReceiver))
         }
     }
 
@@ -166,7 +184,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { location ->
                     viewModel.updateMyLocation(location.latitude, location.longitude)
-                    
+
                     val battery = BatteryUtils.getBatteryInfo(requireContext())
                     val internet = NetworkMonitor.getCurrentInternetStatus()
                     viewModel.updateDeviceInfo(
@@ -369,7 +387,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
             val existingMarker = memberMarkers[userId]
             val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
-            
+
             Log.d("MapFragment", "Member $userId (${member.fullName}): shouldShow=$shouldShow, existingMarker=${existingMarker != null}")
 
             if (existingMarker != null){
@@ -485,7 +503,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         // Remove markers for deleted favorites
         val favoriteIds = favorites.map { it.id }.toSet()
         val removeIds = favoriteMarkers.keys - favoriteIds
-        
+
         removeIds.forEach { id ->
             favoriteMarkers[id]?.let { marker ->
                 binding.mapView.overlays.remove(marker)
@@ -509,15 +527,21 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     title = favorite.name
                     snippet = "${favorite.latitude}, ${favorite.longitude}"
-                    
+
                     setOnMarkerClickListener { _, _ ->
-                        Snackbar.make(
-                            binding.root,
-                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
-                            Snackbar.LENGTH_SHORT
-                        ).setAction("Hapus") {
-                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
-                        }.show()
+//                        Snackbar.make(
+//                            binding.root,
+//                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
+//                            Snackbar.LENGTH_SHORT
+//                        ).setAction("Hapus") {
+//                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
+//                        }.show()
+//                        showDeleteFavoriteDialog(favorite.id, favorite.name, favorite.latitude, favorite.longitude)
+                        val dialog = DeleteFavoriteLocationDialog.newInstance(id = favorite.id, name = favorite.name, latitude = favorite.latitude, longitude = favorite.longitude) { favoriteId ->
+                            viewModel.deleteFavoriteLocation(favoriteId, tokenManager.getUserId())
+                            Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
+                        }
+                        dialog.show(parentFragmentManager, "DeleteFavoriteLocationDialog")
                         true
                     }
                     setInfoWindow(null)
@@ -526,8 +550,21 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 binding.mapView.overlays.add(marker)
             }
         }
-
         binding.mapView.invalidate()
+    }
+
+    private fun showDeleteFavoriteDialog(favoriteId: Int, favoriteName: String, latitude: Double, longitude: Double) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Hapus Lokasi Favorit")
+            .setMessage(
+                "Hapus \"$favoriteName\"?\n\nKoordinat: ${"%.5f".format(latitude)}, ${"%.5f".format(longitude)}"
+            )
+            .setPositiveButton("Hapus") { _, _ ->
+                viewModel.deleteFavoriteLocation(favoriteId, tokenManager.getUserId())
+                Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     override fun onResume() {
@@ -545,7 +582,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         // Defer WebSocket connection dengan delay yang lebih cukup
-        GlobalScope.launch(Dispatchers.Main) {
+        viewLifecycleOwner.lifecycleScope.launch {
             delay(400) // Increased delay untuk prevent blocking UI
             Log.d("MapFragment", "Loading map data from onResume()")
             viewModel.loadMyFamilies()
@@ -555,7 +592,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     override fun onPause() {
         super.onPause()
-        binding.mapView.onPause() 
+        binding.mapView.onPause()
         fusedLocationClient.removeLocationUpdates(locationCallback)
         sensorManager.unregisterListener(this)
     }
@@ -566,12 +603,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             binding.mapView.overlays.remove(marker)
         }
         memberMarkers.clear()
-        
+
         favoriteMarkers.values.forEach { marker ->
             binding.mapView.overlays.remove(marker)
         }
         favoriteMarkers.clear()
-        
+
         _binding = null
     }
 
@@ -597,53 +634,43 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){}
 
-    private fun showSaveFavoriteDialog() {
-        val currentLoc = viewModel.myLocation.value
-        if (currentLoc == null) {
-            Snackbar.make(binding.root, "Tunggu sampai lokasi didapatkan", Snackbar.LENGTH_SHORT)
-                .show()
-            return
-        }
+    private fun showSaveFavoriteDialog(latitude: Double, longitude: Double) {
+//        val currentLoc = viewModel.myLocation.value
+//        if (currentLoc == null) {
+//            Snackbar.make(binding.root, "Tunggu sampai lokasi didapatkan", Snackbar.LENGTH_SHORT)
+//                .show()
+//            return
+//        }
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_favorite_location, null)
 
-        val dialogView = android.widget.EditText(requireContext()).apply {
-            hint = "Nama lokasi favorit"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            layoutParams = android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
+        val tvCoordinate = dialogView.findViewById<TextView>(R.id.tvCoordinatePreview)
+        val etName = dialogView.findViewById<TextInputEditText>(R.id.etFavoriteName)
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<MaterialButton>(R.id.btnSaveFavorite)
 
-        val container = android.widget.FrameLayout(requireContext()).apply {
-            addView(
-                dialogView, android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                    android.view.Gravity.CENTER
-                ).apply { marginStart = 16; marginEnd = 16 })
-        }
+        tvCoordinate.text = "Lat: ${"%.5f".format(latitude)}, Lon: ${"%.5f".format(longitude)}"
 
-        android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Simpan Lokasi Favorit")
-            .setView(container)
-            .setPositiveButton("Simpan") { _, _ ->
-                val name = dialogView.text.toString().trim()
-                if (name.isNotEmpty()) {
-                    val userId = tokenManager.getUserId()
-                    viewModel.addFavoriteLocation(
-                        userId,
-                        name,
-                        currentLoc.latitude,
-                        currentLoc.longitude
-                    )
-                    Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT)
-                        .show()
-                } else {
-                    Snackbar.make(binding.root, "Masukkan nama lokasi", Snackbar.LENGTH_SHORT)
-                        .show()
-                }
+        val dialog = android.app.AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnSave.setOnClickListener {
+            val name = etName.text?.toString()?.trim().orEmpty()
+            if (name.isEmpty()) {
+                etName.error = "Nama lokasi wajib diisi"
+                return@setOnClickListener
             }
-            .setNegativeButton("Batal", null)
-            .show()
+            viewModel.addFavoriteLocation(tokenManager.getUserId(), name, latitude, longitude)
+            Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT).show()
+            dialog.dismiss()
         }
+
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.85).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
     }
