@@ -55,6 +55,7 @@
             android:layout_height="wrap_content"
             android:text="Join"
             android:textSize="12sp"
+            android:textColor="@color/primaryColor"
             android:backgroundTint="@color/surfaceColorLightBlue"
             app:cornerRadius="8dp" />
 

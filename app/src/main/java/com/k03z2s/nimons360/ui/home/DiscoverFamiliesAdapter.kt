@@ -32,6 +32,7 @@ class DiscoverFamiliesAdapter(
             displayMemberAvatars(item.memberNames, binding)
 
             binding.root.setOnClickListener { onItemClick(item) }
+            binding.btnJoin.contentDescription = "Join ${item.name}"
             binding.btnJoin.setOnClickListener { onJoinClick(item) }
         }
 
@@ -48,13 +49,15 @@ class DiscoverFamiliesAdapter(
                 R.color.avatar_orange,
                 R.color.avatar_purple
             )
-            val avatarSize = 36
+            val avatarSizePx = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_DIP, 36f, binding.root.resources.displayMetrics
+            ).toInt()
             
             for (i in 0 until displayCount) {
                 val memberName = memberNames[i]
                 val initial = memberName.firstOrNull()?.uppercase() ?: "?"
                 val avatarTextView = android.widget.TextView(binding.root.context).apply {
-                    layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
+                    layoutParams = ViewGroup.MarginLayoutParams(avatarSizePx, avatarSizePx).apply {
                         if (i > 0) marginStart = 3
                     }
                     text = initial
@@ -76,7 +79,7 @@ class DiscoverFamiliesAdapter(
             // Show overflow indicator if more than 3 members
             if (memberNames.size > 3) {
                 val overflowView = android.widget.TextView(binding.root.context).apply {
-                    layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
+                    layoutParams = ViewGroup.MarginLayoutParams(avatarSizePx, avatarSizePx).apply {
                         marginStart = 3
                     }
                     text = "+${memberNames.size - 3}"

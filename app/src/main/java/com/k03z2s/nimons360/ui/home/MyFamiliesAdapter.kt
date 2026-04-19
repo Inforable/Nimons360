@@ -47,13 +47,15 @@ class MyFamiliesAdapter(
                 R.color.avatar_orange,
                 R.color.avatar_purple
             )
-            val avatarSize = 40
+            val avatarSizePx = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_DIP, 40f, binding.root.resources.displayMetrics
+            ).toInt()
             
             for (i in 0 until displayCount) {
                 val memberName = memberNames[i]
                 val initial = memberName.firstOrNull()?.uppercase() ?: "?"
                 val avatarTextView = android.widget.TextView(binding.root.context).apply {
-                    layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
+                    layoutParams = ViewGroup.MarginLayoutParams(avatarSizePx, avatarSizePx).apply {
                         if (i > 0) marginStart = 4
                     }
                     text = initial
@@ -75,7 +77,7 @@ class MyFamiliesAdapter(
             // Show overflow indicator if more than 3 members
             if (memberNames.size > 3) {
                 val overflowView = android.widget.TextView(binding.root.context).apply {
-                    layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
+                    layoutParams = ViewGroup.MarginLayoutParams(avatarSizePx, avatarSizePx).apply {
                         marginStart = 4
                     }
                     text = "+${memberNames.size - 3}"
