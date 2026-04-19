@@ -157,9 +157,9 @@ Use your ITB credentials:
 
 | Member | NIM | Tugas |
 |--------|------|------------------|
-| Ivant | 13523129 | - |
-| Naufarrel | 13523149 | - |
-| Fayadh | 13523156 | - |
+| Ivant | 13523129 | Map (GPS + WebSocket + Orientation + User Info), Families List (Pinned + Filter), B2 Internet Status Map |
+| Naufarrel | 13523149 | Home (My Families + Discover), Family Detail, Join, Leave, Create Family |
+| Fayadh | 13523156 | Auth (Login/Logout), Profile, Network Sensing, OpenAPI .yml, B1 Search Family,  B4 Favorite Location |
 
 ## Screenshots
 
