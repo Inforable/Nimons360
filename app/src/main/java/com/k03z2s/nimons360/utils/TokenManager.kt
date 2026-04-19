@@ -49,6 +49,11 @@ class TokenManager(context: Context) {
     
     fun getUserEmail(): String? = prefs.getString(KEY_EMAIL, null)
 
+    // Token Validity
+    fun isTokenValid(): Boolean {
+        return getToken() != null && isLoggedIn()
+    }
+
     // Logout
     fun clearAll() = prefs.edit().clear().apply()
 }

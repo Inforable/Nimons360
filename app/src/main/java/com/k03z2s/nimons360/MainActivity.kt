@@ -36,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == "com.k03z2s.nimons360.TOKEN_EXPIRED") {
+                showSessionExpiredMessage()
                 redirectToAuth()
             }
         }
@@ -154,6 +155,16 @@ class MainActivity : AppCompatActivity() {
                 dialog?.dismiss()
             }
         }
+    }
+
+    private fun showSessionExpiredMessage() {
+        // Show message when session expired (double login or token invalidated)
+        com.google.android.material.snackbar.Snackbar.make(
+            binding.root,
+            "Session expired. You logged in from another device.",
+            com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+        ).setAction("OK") {
+        }.show()
     }
 
     fun redirectToAuth() {
