@@ -192,7 +192,6 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
         webSocket?.send(gson.toJson(message))
     }
 
-    // Mendapatkan status koneksi WebSocket
     fun getConnectionStatus(): Boolean = isConnected
 
     // Parse dan dispatch server messages ke listener
@@ -202,7 +201,6 @@ class WebSocketManager (private val listener: WebSocketEventListener) {
             val type = json.get("type")?.asString ?: return
 
             when (type) {
-                // Server ping pong for keep-alive
                 WsMessageType.PONG -> {
                     Log.d(TAG, "Received pong")
                 }

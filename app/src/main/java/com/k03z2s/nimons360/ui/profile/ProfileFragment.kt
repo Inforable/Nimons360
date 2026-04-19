@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.di.ServiceLocator
@@ -16,19 +15,17 @@ import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.utils.ErrorHandler
 import com.k03z2s.nimons360.MainActivity
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 
 class ProfileFragment : Fragment() {
 
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: ProfileViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: ProfileViewModel by lazy {
         val authRepository = ServiceLocator.getAuthRepository(requireContext())
-        ProfileViewModelFactory(authRepository)
+        val factory = ProfileViewModelFactory(authRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(ProfileViewModel::class.java)
     }
 
     override fun onCreateView(
@@ -59,14 +56,8 @@ class ProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        lifecycleScope.launch(Dispatchers.Main) {
-            delay(300) // Let fragment rendering complete
-            
-            // Set timeout to prevent indefinite hang
-            withTimeoutOrNull(8000) { // 8 second timeout
-                viewModel.getProfile()
-            }
-        }
+        // Load profile immediately without delay for smooth UI experience
+        viewModel.getProfile()
     }
 
     // Setup
@@ -116,7 +107,6 @@ class ProfileFragment : Fragment() {
         viewModel.updateNameState.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is UpdateNameState.Loading -> {
-                    // Placeholder
                 }
 
                 is UpdateNameState.Success -> {

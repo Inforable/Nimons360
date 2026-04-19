@@ -17,9 +17,17 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
     // State Update Nama
     private val _updateNameState = MutableLiveData<UpdateNameState>()
     val updateNameState: LiveData<UpdateNameState> = _updateNameState
+    
+    // Cache flag to prevent fetching on every onResume
+    private var isProfileLoaded = false
 
-    // Fetch Profile
+    // Fetch Profile (with caching)
     fun getProfile() {
+        if (isProfileLoaded) {
+            return
+        }
+        
+        isProfileLoaded = true
         _profileState.value = ProfileState.Loading
 
         viewModelScope.launch {
@@ -28,6 +36,7 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
                     _profileState.value = ProfileState.Success(user)
                 },
                 onFailure = { exception ->
+                    isProfileLoaded = false 
                     _profileState.value = ProfileState.Error(
                         message = exception.message ?: "Gagal memuat profil",
                         exception = exception
@@ -35,6 +44,11 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
                 }
             )
         }
+    }
+    
+    fun refreshProfile() {
+        isProfileLoaded = false
+        getProfile()
     }
 
     // Update Nama
@@ -50,8 +64,8 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
             repository.updateProfile(fullName).fold(
                 onSuccess = { user ->
                     _updateNameState.value = UpdateNameState.Success
-
-                    getProfile()
+                    
+                    refreshProfile()
                 },
                 onFailure = { exception ->
                     _updateNameState.value = UpdateNameState.Error(

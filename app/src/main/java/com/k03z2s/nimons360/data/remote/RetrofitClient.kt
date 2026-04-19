@@ -19,22 +19,57 @@ object RetrofitClient {
 
     private var apiService: ApiService? = null
     private var appContext: Context? = null
+    private val initLock = java.util.concurrent.CountDownLatch(1)
+    private var initError: Exception? = null
 
     // Inisialisasi RetrofitClient dengan Context (untuk akses TokenManager dan broadcast)
     fun initialize(context: Context) {
-        if (apiService == null) {
-            appContext = context.applicationContext
-            apiService = create(context)
+        try {
+            synchronized(this) {
+                if (apiService == null) {
+                    appContext = context.applicationContext
+                    apiService = create(context)
+                    android.util.Log.d(TAG, "RetrofitClient initialized successfully")
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e(TAG, "RetrofitClient initialization failed", e)
+            initError = e
+        } finally {
+            initLock.countDown()
         }
+    }
+    
+    fun isInitialized(): Boolean {
+        return apiService != null
     }
 
     // Mendapatkan instance ApiService
     val instance: ApiService
         get() {
-            return apiService ?: throw IllegalStateException(
-                "RetrofitClient belum diinisialisasi. " +
-                "Panggil RetrofitClient.initialize(context) terlebih dahulu di Application atau MainActivity"
-            )
+            try {
+                if (!initLock.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
+                    throw IllegalStateException("RetrofitClient initialization timeout (>10s)")
+                }
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw IllegalStateException("RetrofitClient initialization interrupted", e)
+            }
+            
+            // Throw error jika initialization gagal
+            if (initError != null) {
+                throw IllegalStateException("RetrofitClient initialization failed", initError)
+            }
+            
+            // Return instance
+            if (apiService == null) {
+                throw IllegalStateException(
+                    "RetrofitClient.instance is null! " +
+                    "Ensure RetrofitClient.initialize(context) was called successfully in MainActivity.onCreate()"
+                )
+            }
+            
+            return apiService!!
         }
 
     private fun create(context: Context): ApiService {

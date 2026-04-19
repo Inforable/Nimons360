@@ -26,9 +26,11 @@ class FamilyDetailFragment : Fragment() {
     private var _binding: FragmentFamilyDetailBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: FamilyDetailViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: FamilyDetailViewModel by lazy {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
-        FamilyDetailViewModelFactory(familyRepository)
+        val factory = FamilyDetailViewModelFactory(familyRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(FamilyDetailViewModel::class.java)
     }
 
     private lateinit var memberAdapter: FamilyMemberAdapter
@@ -222,8 +224,6 @@ class FamilyDetailFragment : Fragment() {
     }
 
     private fun formatDate(dateStr: String): String {
-        // Mock formatter: if API returns ISO date like "2024-03-12T10:00:00Z"
-        // This is a naive substring approach for the sake of example without depending on java.time
         return try {
             val parts = dateStr.split("-")
             if (parts.size >= 2) {

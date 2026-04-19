@@ -61,10 +61,13 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private var _binding: FragmentMapBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: MapViewModel by viewModels {
+    
+    // Lazy ViewModel initialization
+    private val viewModel: MapViewModel by lazy {
         val familyRepository = com.k03z2s.nimons360.di.ServiceLocator.getFamilyRepository(requireContext())
         val locationRepository = com.k03z2s.nimons360.di.ServiceLocator.getLocationRepository(requireContext())
-        MapViewModelFactory(familyRepository, locationRepository)
+        val factory = MapViewModelFactory(familyRepository, locationRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(MapViewModel::class.java)
     }
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient

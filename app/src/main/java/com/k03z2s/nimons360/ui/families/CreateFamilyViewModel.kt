@@ -25,7 +25,6 @@ class CreateFamilyViewModel(private val familyRepository: FamilyRepository) : Vi
         viewModelScope.launch {
             familyRepository.createFamily(name, iconUrl).fold(
                 onSuccess = { familyDetail ->
-                    // Berhasil, return familyId untuk navigasi ke detail
                     _uiState.value = CreateFamilyUiState.Success(familyDetail.id)
                 },
                 onFailure = { exception ->

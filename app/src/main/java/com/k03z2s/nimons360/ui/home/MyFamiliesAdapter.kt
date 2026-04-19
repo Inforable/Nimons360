@@ -40,7 +40,7 @@ class MyFamiliesAdapter(
             
             // Show max 3 avatars
             val displayCount = minOf(memberNames.size, 3)
-            val avatarColors = listOf(
+            val avatarColors = arrayOf(
                 R.color.avatar_blue,
                 R.color.avatar_red,
                 R.color.avatar_green,
@@ -48,51 +48,56 @@ class MyFamiliesAdapter(
                 R.color.avatar_purple
             )
             val avatarSize = 40
+            val context = binding.root.context
             
             for (i in 0 until displayCount) {
                 val memberName = memberNames[i]
                 val initial = memberName.firstOrNull()?.uppercase() ?: "?"
-                val avatarTextView = android.widget.TextView(binding.root.context).apply {
+                val marginStart = if (i > 0) 4 else 0
+                
+                val avatarView = android.widget.TextView(context).apply {
                     layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
-                        if (i > 0) marginStart = 4
+                        marginStart = marginStart.dpToPx()
                     }
                     text = initial
                     gravity = android.view.Gravity.CENTER
                     textSize = 14f
                     setTypeface(null, android.graphics.Typeface.BOLD)
-                    setTextColor(binding.root.context.getColor(android.R.color.white))
+                    setTextColor(context.getColor(android.R.color.white))
                     
-                    // Create circular background
-                    val drawable = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(binding.root.context.getColor(avatarColors[i % avatarColors.size]))
-                    }
-                    background = drawable
+                    background = createCircleDrawable(
+                        context.getColor(avatarColors[i % avatarColors.size])
+                    )
                 }
-                binding.llMemberAvatars.addView(avatarTextView)
+                binding.llMemberAvatars.addView(avatarView)
             }
             
             // Show overflow indicator if more than 3 members
             if (memberNames.size > 3) {
-                val overflowView = android.widget.TextView(binding.root.context).apply {
+                val overflowView = android.widget.TextView(context).apply {
                     layoutParams = ViewGroup.MarginLayoutParams(avatarSize, avatarSize).apply {
-                        marginStart = 4
+                        marginStart = 4.dpToPx()
                     }
                     text = "+${memberNames.size - 3}"
                     gravity = android.view.Gravity.CENTER
                     textSize = 11f
                     setTypeface(null, android.graphics.Typeface.BOLD)
-                    setTextColor(binding.root.context.getColor(R.color.primary_blue))
-                    
-                    // Create circular background
-                    val drawable = android.graphics.drawable.GradientDrawable().apply {
-                        shape = android.graphics.drawable.GradientDrawable.OVAL
-                        setColor(binding.root.context.getColor(R.color.tab_inactive_bg))
-                    }
-                    background = drawable
+                    setTextColor(context.getColor(R.color.primary_blue))
+                    background = createCircleDrawable(context.getColor(R.color.tab_inactive_bg))
                 }
                 binding.llMemberAvatars.addView(overflowView)
             }
+        }
+
+        private fun createCircleDrawable(color: Int): android.graphics.drawable.GradientDrawable {
+            return android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(color)
+            }
+        }
+
+        private fun Int.dpToPx(): Int {
+            return (this * binding.root.context.resources.displayMetrics.density).toInt()
         }
     }
 

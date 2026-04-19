@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,9 +18,6 @@ import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.databinding.FragmentFamiliesBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.utils.TokenManager
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
@@ -32,18 +28,23 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         com.k03z2s.nimons360.di.ServiceLocator.getTokenManager(requireContext())
     }
 
-    private val viewModel: FamiliesViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: FamiliesViewModel by lazy {
         val familyRepository = com.k03z2s.nimons360.di.ServiceLocator.getFamilyRepository(requireContext())
         val userId = tokenManager.getUserId()
         Log.d("FamiliesFragment", "ViewModel initialized with userId=$userId")
         if (userId == 0) {
             Log.e("FamiliesFragment", "ERROR: userId is 0 or invalid!")
         }
-        FamiliesViewModelFactory(familyRepository, userId)
+        val factory = FamiliesViewModelFactory(familyRepository, userId)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(FamiliesViewModel::class.java)
     }
 
     private lateinit var pinnedAdapter: FamiliesAdapter
     private lateinit var allFamiliesAdapter: FamiliesAdapter
+    
+    private var searchTextWatcher: TextWatcher? = null
+    private var scrollListener: androidx.recyclerview.widget.RecyclerView.OnScrollListener? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -62,13 +63,15 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
     override fun onResume() {
         super.onResume()
-        viewLifecycleOwner.lifecycleScope.launch {
-            delay(350) // Increased delay untuk prevent UI blocking
-            Log.d("FamiliesFragment", "Loading families data from onResume()")
-            setupTabFilter()
-            setupSearchBar()
-            viewModel.loadFamilies()
-        }
+        Log.d("FamiliesFragment", "Loading families data from onResume()")
+        setupTabFilter()
+        setupSearchBar()
+        viewModel.loadFamilies()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        cleanupListeners()
     }
 
     private fun setupRecyclerViews() {
@@ -96,8 +99,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
             isNestedScrollingEnabled = false
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
             
-            // Add scroll listener for pagination
-            addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            scrollListener = object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
                     super.onScrolled(recyclerView, dx, dy)
                     val totalItemCount = linearLayoutManager.itemCount
@@ -111,7 +113,8 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
                         }
                     }
                 }
-            })
+            }
+            addOnScrollListener(scrollListener!!)
         }
     }
 
@@ -145,13 +148,22 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
 
     private fun setupSearchBar() {
-        binding.etSearchFamilies.addTextChangedListener(object : TextWatcher {
+        searchTextWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 viewModel.setSearchQuery(s?.toString() ?: "")
             }
             override fun afterTextChanged(s: Editable?) {}
-        })
+        }
+        binding.etSearchFamilies.addTextChangedListener(searchTextWatcher!!)
+    }
+
+    private fun cleanupListeners() {
+        searchTextWatcher?.let { binding.etSearchFamilies.removeTextChangedListener(it) }
+        
+        scrollListener?.let { binding.rvAllFamilies.removeOnScrollListener(it) }
+        
+        Log.d("FamiliesFragment", "Listeners cleaned up")
     }
 
     private fun observeViewModel() {

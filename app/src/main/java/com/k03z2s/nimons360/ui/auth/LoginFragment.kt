@@ -20,10 +20,11 @@ class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
-    // Depedency Injection
-    private val viewModel: AuthViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: AuthViewModel by lazy {
         val authRepository = ServiceLocator.getAuthRepository(requireContext())
-        AuthViewModelFactory(authRepository)
+        val factory = AuthViewModelFactory(authRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(AuthViewModel::class.java)
     }
 
     override fun onCreateView(

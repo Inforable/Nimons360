@@ -20,14 +20,15 @@ class CreateFamilyFragment : Fragment() {
     private var _binding: FragmentCreateFamilyBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: CreateFamilyViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: CreateFamilyViewModel by lazy {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
-        CreateFamilyViewModelFactory(familyRepository)
+        val factory = CreateFamilyViewModelFactory(familyRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(CreateFamilyViewModel::class.java)
     }
 
     private var selectedIconUrl: String? = null
 
-    // Sesuai spesifikasi doc/2.md: /assets/family_icon_1.png melalui 8
     private val iconAssets = listOf(
         "family_icon_1.png",
         "family_icon_2.png",

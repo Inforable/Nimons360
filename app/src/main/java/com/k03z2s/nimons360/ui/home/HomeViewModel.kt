@@ -29,7 +29,6 @@ class HomeViewModel(private val familyRepository: FamilyRepository) : ViewModel(
         _uiState.value = HomeUiState.Loading
         viewModelScope.launch {
             try {
-                // Fetch data concurrently (parallel) as required by Android performance best practices
                 val myFamiliesDeferred = async { familyRepository.getMyFamilies() }
                 val discoverDeferred = async { familyRepository.discoverFamilies() }
 
@@ -71,7 +70,6 @@ class HomeViewModel(private val familyRepository: FamilyRepository) : ViewModel(
             try {
                 familyRepository.joinFamily(familyId, code).fold(
                     onSuccess = {
-                        // Refresh data after successful join
                         fetchData()
                     },
                     onFailure = { exception ->

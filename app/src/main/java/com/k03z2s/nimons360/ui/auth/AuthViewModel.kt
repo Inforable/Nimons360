@@ -26,7 +26,6 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
             return
         }
 
-        // Loading
         _loginState.value = LoginState.Loading
 
         // Coroutine

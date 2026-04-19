@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
@@ -17,18 +16,17 @@ import com.k03z2s.nimons360.databinding.FragmentHomeBinding
 import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.ui.families.FamiliesAdapter
 import com.k03z2s.nimons360.di.ServiceLocator
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: HomeViewModel by viewModels {
+    // Lazy ViewModel initialization
+    private val viewModel: HomeViewModel by lazy {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
-        HomeViewModelFactory(familyRepository)
+        val factory = HomeViewModelFactory(familyRepository)
+        androidx.lifecycle.ViewModelProvider(this, factory).get(HomeViewModel::class.java)
     }
 
     private lateinit var myFamiliesAdapter: MyFamiliesAdapter
@@ -45,19 +43,24 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("HomeFragment", "onViewCreated()")
-        setupRecyclerViews()
-        setupFAB()
-        observeViewModel()        // Defer data loading to onResume to prevent freeze on fragment transition
+        try {
+            setupRecyclerViews()
+            setupFAB()
+            observeViewModel()
+        } catch (e: Exception) {
+            Log.e("HomeFragment", "Crash in onViewCreated", e)
+            Snackbar.make(binding.root, "Error: ${e.message}", Snackbar.LENGTH_LONG).show()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        Log.d("HomeFragment", "onResume() - deferring data load with 300ms delay")
-        // Load data after fragment is visible dengan delay yang cukup untuk smooth transition
-        lifecycleScope.launch(Dispatchers.Main) {
-            delay(300) // 300ms delay agar UI punya waktu untuk fully render fragment
-            Log.d("HomeFragment", "onResume() - calling fetchData() now")
+        Log.d("HomeFragment", "onResume()")
+        try {
             viewModel.fetchData()
+        } catch (e: Exception) {
+            Log.e("HomeFragment", "Crash in fetchData", e)
+            Snackbar.make(binding.root, "Error loading data: ${e.message}", Snackbar.LENGTH_LONG).show()
         }
     }
 

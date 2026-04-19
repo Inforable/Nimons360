@@ -31,7 +31,7 @@ class MainActivity : AppCompatActivity() {
         R.id.createFamilyFragment,
         R.id.familyDetailFragment
     )
-    private val hideHeaderPages = setOf(R.id.mapFragment)
+    private val hideHeaderPages = setOf(R.id.mapFragment, R.id.loginFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -50,7 +50,6 @@ class MainActivity : AppCompatActivity() {
         // Configure system windows
         WindowCompat.setDecorFitsSystemWindows(window, false)
         
-        // Set status bar and navigation bar colors
         @Suppress("DEPRECATION")
         window.apply {
             statusBarColor = getColor(android.R.color.white)
@@ -66,10 +65,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Initialize RetrofitClient
-        RetrofitClient.initialize(this)
+        if (!RetrofitClient.isInitialized()) {
+            android.util.Log.d("MainActivity", "Initializing RetrofitClient...")
+            RetrofitClient.initialize(this)
+            android.util.Log.d("MainActivity", "RetrofitClient initialized")
+        } else {
+            android.util.Log.d("MainActivity", "RetrofitClient already initialized")
+        }
 
         tokenManager = TokenManager(this)
+        android.util.Log.d("MainActivity", "TokenManager initialized, isLoggedIn=${tokenManager.isLoggedIn()}")
 
         setupNavigation()
         setupHeaderAvatar()
