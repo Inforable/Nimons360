@@ -30,6 +30,8 @@
             android:drawablePadding="8dp"
             android:hint="@string/hint_search_map"
             android:textSize="15sp"
+            android:textColor="@color/textPrimary"
+            android:textColorHint="@color/textSecondary"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:inputType="text"

@@ -6,21 +6,21 @@
 
     <ImageView
         android:id="@+id/ivIcon"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:scaleType="centerCrop"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:scaleType="centerInside"
         android:layout_gravity="center"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:padding="4dp" />
+        android:background="@drawable/bg_family_icon"
+        android:padding="8dp" />
 
     <!-- Overlay indicated by selected state -->
     <View
         android:id="@+id/vSelectionIndicator"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:layout_gravity="center"
         android:background="@drawable/bg_avatar_blue"
-        android:alpha="0.3"
+        android:alpha="0.4"
         android:visibility="gone" />
 
 </FrameLayout>

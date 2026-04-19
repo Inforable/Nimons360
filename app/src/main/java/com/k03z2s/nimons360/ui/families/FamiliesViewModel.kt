@@ -21,7 +21,10 @@ sealed class FamiliesUiState {
     object Loading : FamiliesUiState()
     data class Success(
         val pinned: List<FamilyUiItem>,
-        val all: List<FamilyUiItem>
+        val all: List<FamilyUiItem>,
+        val hasMore: Boolean = false,
+        val isPaginationLoading: Boolean = false,
+        val currentPage: Int = 0
     ) : FamiliesUiState()
     data class Error(val message: String) : FamiliesUiState()
 }
@@ -42,6 +45,11 @@ class FamiliesViewModel(
     private var pinnedIdsCache:    Set<Int>           = emptySet()
 
     private var searchQuery: String = ""
+    
+    // Pagination
+    private val PAGE_SIZE = 15
+    private var currentAllFamiliesPage = 0
+    private var displayedAllFamilies: List<FamilyUiItem> = emptyList()
 
     fun loadFamilies() {
         Log.d("FamiliesViewModel", "loadFamilies() called")
@@ -104,12 +112,20 @@ class FamiliesViewModel(
 
     fun setFilter(filter: FamilyFilter) {
         _activeFilter.value = filter
+        currentAllFamiliesPage = 0
+        displayedAllFamilies = emptyList()
         applyFilterAndSearch()
     }
 
     fun setSearchQuery(query: String) {
         searchQuery = query.trim()
+        currentAllFamiliesPage = 0
+        displayedAllFamilies = emptyList()
         applyFilterAndSearch()
+    }
+
+    fun loadMoreFamilies() {
+        applyFilterAndSearch(loadMore = true)
     }
 
     fun togglePin(family: FamilyUiItem) {
@@ -154,7 +170,7 @@ class FamiliesViewModel(
         }
     }
 
-    private fun applyFilterAndSearch() {
+    private fun applyFilterAndSearch(loadMore: Boolean = false) {
         val sourceList: List<FamilyUiItem> = when (_activeFilter.value) {
             FamilyFilter.MY_FAMILIES -> {
                 myFamiliesCache.map { item ->
@@ -190,6 +206,29 @@ class FamiliesViewModel(
         val pinned = filtered.filter { it.isPinned }
         val nonPinned = filtered.filter { !it.isPinned }
 
-        _uiState.value = FamiliesUiState.Success(pinned, nonPinned)
+        // Apply pagination
+        if (!loadMore) {
+            currentAllFamiliesPage = 0
+            displayedAllFamilies = emptyList()
+        }
+        
+        val startIndex = currentAllFamiliesPage * PAGE_SIZE
+        val endIndex = (currentAllFamiliesPage + 1) * PAGE_SIZE
+        
+        if (startIndex < nonPinned.size) {
+            val pageItems = nonPinned.subList(startIndex, minOf(endIndex, nonPinned.size))
+            displayedAllFamilies = if (loadMore) displayedAllFamilies + pageItems else pageItems
+            currentAllFamiliesPage++
+        }
+        
+        val hasMore = (currentAllFamiliesPage * PAGE_SIZE) < nonPinned.size
+
+        _uiState.value = FamiliesUiState.Success(
+            pinned = pinned,
+            all = displayedAllFamilies,
+            hasMore = hasMore,
+            isPaginationLoading = false,
+            currentPage = currentAllFamiliesPage
+        )
     }
 }

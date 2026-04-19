@@ -1,14 +1,13 @@
 package com.k03z2s.nimons360.ui.families
 
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.k03z2s.nimons360.R
-import java.io.InputStream
 
 class FamilyIconAdapter(
     private val context: Context,
@@ -22,16 +21,13 @@ class FamilyIconAdapter(
         val ivIcon: ImageView = view.findViewById(R.id.ivIcon)
         val vSelectionIndicator: View = view.findViewById(R.id.vSelectionIndicator)
 
-        fun bind(iconPath: String, isSelected: Boolean, position: Int) {
-            // Load from assets manually
-            try {
-                val ims: InputStream = context.assets.open(iconPath)
-                val d = Drawable.createFromStream(ims, null)
-                ivIcon.setImageDrawable(d)
-                ims.close()
-            } catch (ex: Exception) {
-                ivIcon.setImageResource(R.drawable.ic_family)
-            }
+        fun bind(iconFileName: String, isSelected: Boolean, position: Int) {
+            val iconUrl = "https://mad.labpro.hmif.dev/assets/$iconFileName"
+            
+            Glide.with(context)
+                .load(iconUrl)
+                .centerInside()
+                .into(ivIcon)
 
             vSelectionIndicator.visibility = if (isSelected) View.VISIBLE else View.GONE
 
@@ -41,8 +37,7 @@ class FamilyIconAdapter(
                     selectedIndex = position
                     notifyItemChanged(oldIndex)
                     notifyItemChanged(selectedIndex)
-                    // URL format for API based on spec discussion. Default to file path here.
-                    onIconSelected(iconPath)
+                    onIconSelected(iconUrl)
                 }
             }
         }

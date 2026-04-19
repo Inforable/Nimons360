@@ -21,4 +21,6 @@
     <string name="action_close">Close</string>
     <string name="desc_pin_family">Sematkan keluarga</string>
     <string name="desc_unpin_family">Lepaskan sematan keluarga</string>
+    <string name="loading_more">Loading more families...</string>
+    <string name="page_info">Loading next page</string>
 </resources>

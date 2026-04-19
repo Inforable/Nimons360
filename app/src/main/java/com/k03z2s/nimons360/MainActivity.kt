@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tokenManager: TokenManager
 
     private val hideNavPages = setOf(R.id.loginFragment, R.id.profileFragment)
+    private val hideHeaderPages = setOf(R.id.mapFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -86,9 +87,26 @@ class MainActivity : AppCompatActivity() {
         navController.graph = navGraph
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            val isHidden = destination.id in hideNavPages
-            binding.header.visibility = if (isHidden) View.GONE else View.VISIBLE
-            binding.bottomNav.visibility = if (isHidden) View.GONE else View.VISIBLE
+            val isNavHidden = destination.id in hideNavPages
+            val isHeaderHidden = destination.id in hideHeaderPages
+            
+            binding.header.visibility = if (isHeaderHidden) View.GONE else View.VISIBLE
+            binding.bottomNav.visibility = if (isNavHidden) View.GONE else View.VISIBLE
+            
+            // Update header title dan avatar visibility
+            when (destination.id) {
+                R.id.homeFragment -> {
+                    binding.tvHeaderTitle.text = "Nimons360"
+                    binding.tvHeaderAvatar.visibility = View.VISIBLE
+                }
+                R.id.familiesFragment, R.id.familyDetailFragment, R.id.createFamilyFragment -> {
+                    binding.tvHeaderTitle.text = "Families"
+                    binding.tvHeaderAvatar.visibility = View.GONE
+                }
+                else -> {
+                    binding.tvHeaderAvatar.visibility = View.VISIBLE
+                }
+            }
         }
     }
 

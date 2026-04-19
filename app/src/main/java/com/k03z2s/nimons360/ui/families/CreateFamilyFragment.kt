@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.bumptech.glide.Glide
 import com.google.android.material.snackbar.Snackbar
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.databinding.FragmentCreateFamilyBinding
@@ -55,7 +56,12 @@ class CreateFamilyFragment : Fragment() {
 
     private fun setupRecyclerView() {
         val adapter = FamilyIconAdapter(requireContext(), iconAssets) { selectedIcon ->
-            selectedIconUrl = "https://mad.labpro.hmif.dev/assets/$selectedIcon"
+            selectedIconUrl = selectedIcon
+            // Update avatar display dengan selected icon
+            Glide.with(this)
+                .load(selectedIcon)
+                .centerInside()
+                .into(binding.ivFamilyAvatar)
         }
         binding.rvFamilyIcons.layoutManager = GridLayoutManager(requireContext(), 4)
         binding.rvFamilyIcons.adapter = adapter
@@ -75,6 +81,10 @@ class CreateFamilyFragment : Fragment() {
 
             viewModel.createFamily(familyName, selectedIconUrl!!)
         }
+
+        binding.btnCancel.setOnClickListener {
+            findNavController().popBackStack()
+        }
     }
 
     private fun observeViewModel() {
@@ -83,10 +93,12 @@ class CreateFamilyFragment : Fragment() {
                 is CreateFamilyUiState.Idle -> {
                     binding.progressBar.isVisible = false
                     binding.btnCreateFamily.isEnabled = true
+                    binding.btnCancel.isEnabled = true
                 }
                 is CreateFamilyUiState.Loading -> {
                     binding.progressBar.isVisible = true
                     binding.btnCreateFamily.isEnabled = false
+                    binding.btnCancel.isEnabled = false
                 }
                 is CreateFamilyUiState.Success -> {
                     binding.progressBar.isVisible = false
@@ -99,6 +111,7 @@ class CreateFamilyFragment : Fragment() {
                 is CreateFamilyUiState.Error -> {
                     binding.progressBar.isVisible = false
                     binding.btnCreateFamily.isEnabled = true
+                    binding.btnCancel.isEnabled = true
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
                         .setAction("Retry") {
                             val name = binding.etFamilyName.text.toString().trim()

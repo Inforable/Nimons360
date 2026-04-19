@@ -89,11 +89,29 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
         }
 
+        val linearLayoutManager = LinearLayoutManager(requireContext())
         binding.rvAllFamilies.apply {
             adapter = allFamiliesAdapter
-            layoutManager = LinearLayoutManager(requireContext())
+            layoutManager = linearLayoutManager
             isNestedScrollingEnabled = false
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
+            
+            // Add scroll listener for pagination
+            addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    val totalItemCount = linearLayoutManager.itemCount
+                    val lastVisible = linearLayoutManager.findLastVisibleItemPosition()
+                    
+                    // Load more when near the bottom (within 3 items)
+                    if (lastVisible >= totalItemCount - 3) {
+                        val currentState = viewModel.uiState.value
+                        if (currentState is FamiliesUiState.Success && currentState.hasMore) {
+                            viewModel.loadMoreFamilies()
+                        }
+                    }
+                }
+            })
         }
     }
 
@@ -147,6 +165,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
                     binding.progressBar.isVisible = false
                     binding.layoutContent.isVisible = true
                     renderFamilies(state.pinned, state.all)
+                    renderPaginationState(state)
                 }
                 is FamiliesUiState.Error -> {
                     binding.progressBar.isVisible = false
@@ -170,6 +189,17 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         binding.cardAll.isVisible            = hasAll
         allFamiliesAdapter.submitList(all)
         binding.tvEmptyState.isVisible = !hasPinned && !hasAll
+    }
+
+    private fun renderPaginationState(state: FamiliesUiState.Success) {
+        // Show pagination info if there are more items to load
+        binding.paginationInfo.isVisible = state.hasMore
+        if (state.hasMore) {
+            binding.tvPageInfo.text = "Page ${state.currentPage} of ${(state.all.size / 15) + 1}"
+        }
+        
+        // Show loading indicator for pagination
+        binding.paginationLoading.isVisible = state.isPaginationLoading
     }
 
     private fun navigateToDetail(familyId: Int) {
