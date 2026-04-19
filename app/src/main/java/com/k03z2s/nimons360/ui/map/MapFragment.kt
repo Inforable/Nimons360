@@ -297,6 +297,34 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         applyFamilyFilter()
     }
 
+    private fun createAvatarMarker(context: Context, name: String): android.graphics.drawable.Drawable {
+        val initial = if (name.isNotEmpty()) name.first().uppercaseChar().toString() else "?"
+        val density = context.resources.displayMetrics.density
+        val sizePx = (40 * density).toInt()
+
+        val textView = android.widget.TextView(context).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(sizePx, sizePx)
+            gravity = android.view.Gravity.CENTER
+            text = initial
+            textSize = 18f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.WHITE)
+            setBackgroundResource(R.drawable.bg_avatar_red)
+        }
+
+        textView.measure(
+            android.view.View.MeasureSpec.makeMeasureSpec(sizePx, android.view.View.MeasureSpec.EXACTLY),
+            android.view.View.MeasureSpec.makeMeasureSpec(sizePx, android.view.View.MeasureSpec.EXACTLY)
+        )
+        textView.layout(0, 0, textView.measuredWidth, textView.measuredHeight)
+
+        val bitmap = android.graphics.Bitmap.createBitmap(textView.measuredWidth, textView.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bitmap)
+        textView.draw(canvas)
+
+        return android.graphics.drawable.BitmapDrawable(context.resources, bitmap)
+    }
+
     private fun updateMemberMarkers(members: Map<Int, MemberPresence>){
         val selfUserId = tokenManager.getUserId()
         Log.d("MapFragment", "updateMemberMarkers called, total members: ${members.size}, activeFilterFamilyId: $activeFilterFamilyId")
@@ -311,7 +339,6 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
             if (existingMarker != null){
                 existingMarker.position = GeoPoint(member.latitude, member.longitude)
-                existingMarker.rotation = -member.rotation
                 existingMarker.title = member.fullName
                 existingMarker.snippet = member.email
 
@@ -324,11 +351,10 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             } else {
                 val marker = Marker(binding.mapView).apply {
                     position = GeoPoint(member.latitude, member.longitude)
-                    icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_member)
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    icon = createAvatarMarker(requireContext(), member.fullName)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     title = member.fullName
                     snippet = member.email
-                    rotation = -member.rotation
 
                     setOnMarkerClickListener{_,_ ->
                         val latestMember = viewModel.memberPresences.value?.get(userId)
