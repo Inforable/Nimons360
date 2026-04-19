@@ -14,6 +14,11 @@
         <action
             android:id="@+id/action_homeFragment_to_familyDetailFragment"
             app:destination="@id/familyDetailFragment" />
+
+        <!-- Navigasi ke Families List untuk create family -->
+        <action
+            android:id="@+id/action_homeFragment_to_familiesFragment"
+            app:destination="@id/familiesFragment" />
     </fragment>
 
     <!-- Profile -->
