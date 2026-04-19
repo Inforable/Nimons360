@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    
+    <!-- Blue circle background -->
+    <path
+        android:pathData="M 20,20 m 20,0 a 20,20 0 1,0 -40,0 a 20,20 0 1,0 40,0"
+        android:fillColor="#2196F3" />
+    
+    <!-- Person head (circle) -->
+    <path
+        android:pathData="M 20,8 m 4,0 a 4,4 0 1,0 -8,0 a 4,4 0 1,0 8,0"
+        android:fillColor="#FFFFFF" />
+    
+    <!-- Person body (bottom half) -->
+    <path
+        android:pathData="M 14,15 L 14,28 Q 14,31 17,31 L 23,31 Q 26,31 26,28 L 26,15"
+        android:fillColor="#FFFFFF" />
+</vector>

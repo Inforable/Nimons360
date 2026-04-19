@@ -116,6 +116,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         observeFavoriteLocations()
         setupAllFamiliesTabClick()
 
+        // Initialize user status card
+        updateUserStatusCard()
+
         // Set current user for favorite locations
         viewModel.setCurrentUserId(tokenManager.getUserId())
 
@@ -173,6 +176,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                         internetStatus = internet,
                         userName = tokenManager.getUserName() ?: ""
                     )
+                    
+                    // Update status card with new battery/network info
+                    updateUserStatusCard()
                 }
             }
         }
@@ -211,6 +217,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         viewModel.myLocation.observe(viewLifecycleOwner) { loc ->
             loc ?: return@observe
             updateSelfMarker(loc)
+            updateUserStatusCard()
             if (isFirstLocation) {
                 binding.mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
                 isFirstLocation = false
@@ -218,12 +225,40 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
     }
 
+    private fun updateUserStatusCard() {
+        val userName = tokenManager.getUserName() ?: "Unknown User"
+        val userEmail = tokenManager.getUserEmail() ?: "user@example.com"
+        val battery = BatteryUtils.getBatteryInfo(requireContext())
+        val internet = NetworkMonitor.getCurrentInternetStatus()
+        val location = viewModel.myLocation.value
+
+        binding.tvUserName.text = userName
+        binding.tvUserEmail.text = userEmail
+        binding.tvBatteryLevel.text = "${battery.level}%"
+        binding.tvNetworkType.text = when (internet) {
+            "wifi" -> "Wi-Fi"
+            "mobile" -> "Mobile"
+            else -> "Offline"
+        }
+
+        // Display location coordinates
+        if (location != null) {
+            binding.tvLocationCoord.text = String.format("%.2f, %.2f", location.latitude, location.longitude)
+        } else {
+            binding.tvLocationCoord.text = "Location"
+        }
+
+        // Update avatar with initial
+        val initial = if (userName.isNotEmpty()) userName.first().uppercaseChar().toString() else "?"
+        binding.tvUserInitial.text = initial
+    }
+
     private fun updateSelfMarker(loc: LocationState) {
         if (selfMarker == null) {
             selfMarker = Marker(binding.mapView).apply {
-                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_self_arrow)
+                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                title = "Saya"
+                title = tokenManager.getUserName() ?: "Me"
                 setFlat(true)
                 binding.mapView.overlays.add(this)
                 setInfoWindow(null)
