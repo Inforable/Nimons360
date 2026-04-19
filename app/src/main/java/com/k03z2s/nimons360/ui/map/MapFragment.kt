@@ -491,13 +491,14 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     snippet = "${favorite.latitude}, ${favorite.longitude}"
                     
                     setOnMarkerClickListener { _, _ ->
-                        Snackbar.make(
-                            binding.root,
-                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
-                            Snackbar.LENGTH_SHORT
-                        ).setAction("Hapus") {
-                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
-                        }.show()
+//                        Snackbar.make(
+//                            binding.root,
+//                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
+//                            Snackbar.LENGTH_SHORT
+//                        ).setAction("Hapus") {
+//                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
+//                        }.show()
+                        showDeleteFavoriteDialog(favorite.id, favorite.name, favorite.latitude, favorite.longitude)
                         true
                     }
                     setInfoWindow(null)
@@ -506,8 +507,21 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 binding.mapView.overlays.add(marker)
             }
         }
-
         binding.mapView.invalidate()
+    }
+
+    private fun showDeleteFavoriteDialog(favoriteId: Int, favoriteName: String, latitude: Double, longitude: Double) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Hapus Lokasi Favorit")
+            .setMessage(
+                "Hapus \"$favoriteName\"?\n\nKoordinat: ${"%.5f".format(latitude)}, ${"%.5f".format(longitude)}"
+            )
+            .setPositiveButton("Hapus") { _, _ ->
+                viewModel.deleteFavoriteLocation(favoriteId, tokenManager.getUserId())
+                Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     override fun onResume() {
