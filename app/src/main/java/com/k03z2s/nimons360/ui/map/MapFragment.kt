@@ -50,6 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.osmdroid.events.MapEventsReceiver
+import org.osmdroid.views.overlay.MapEventsOverlay
 
 class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
@@ -126,7 +128,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         }
 
         binding.fabSaveFavorite.setOnClickListener {
-            showSaveFavoriteDialog()
+            val center = binding.mapView.mapCenter
+            showSaveFavoriteDialog(center.latitude, center.longitude)
         }
 
         // Setup heavy operations on background thread
@@ -154,6 +157,18 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             setMultiTouchControls(true)
             controller.setZoom(15.0)
             controller.setCenter(GeoPoint(-6.8915, 107.6107))
+
+            val mapEventsReceiver = object : MapEventsReceiver {
+                override fun singleTapConfirmedHelper(p0: GeoPoint?): Boolean = false
+
+                override fun longPressHelper(p0: GeoPoint?): Boolean {
+                    p0?.let { geoPoint ->
+                        showSaveFavoriteDialog(geoPoint.latitude, geoPoint.longitude)
+                    }
+                    return true
+                }
+            }
+            overlays.add(0, MapEventsOverlay(mapEventsReceiver))
         }
     }
 
@@ -562,13 +577,13 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int){}
 
-    private fun showSaveFavoriteDialog() {
-        val currentLoc = viewModel.myLocation.value
-        if (currentLoc == null) {
-            Snackbar.make(binding.root, "Tunggu sampai lokasi didapatkan", Snackbar.LENGTH_SHORT)
-                .show()
-            return
-        }
+    private fun showSaveFavoriteDialog(latitude: Double, longitude: Double) {
+//        val currentLoc = viewModel.myLocation.value
+//        if (currentLoc == null) {
+//            Snackbar.make(binding.root, "Tunggu sampai lokasi didapatkan", Snackbar.LENGTH_SHORT)
+//                .show()
+//            return
+//        }
 
         val dialogView = android.widget.EditText(requireContext()).apply {
             hint = "Nama lokasi favorit"
@@ -590,6 +605,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
         android.app.AlertDialog.Builder(requireContext())
             .setTitle("Simpan Lokasi Favorit")
+            .setMessage("Koordinat: ${"%.5f".format(latitude)}, ${"%.5f".format(longitude)}")
             .setView(container)
             .setPositiveButton("Simpan") { _, _ ->
                 val name = dialogView.text.toString().trim()
@@ -598,8 +614,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     viewModel.addFavoriteLocation(
                         userId,
                         name,
-                        currentLoc.latitude,
-                        currentLoc.longitude
+                        latitude,
+                        longitude
                     )
                     Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT)
                         .show()
