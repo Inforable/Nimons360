@@ -24,8 +24,8 @@ class FamiliesAdapter(
 
             Glide.with(binding.ivFamilyIcon)
                 .load(item.iconUrl)
-                .placeholder(R.drawable.ic_family_placeholder)
-                .error(R.drawable.ic_family_placeholder)
+                .placeholder(R.drawable.ic_family)
+                .error(R.drawable.ic_family)
                 .into(binding.ivFamilyIcon)
 
             binding.btnPin.setImageResource(

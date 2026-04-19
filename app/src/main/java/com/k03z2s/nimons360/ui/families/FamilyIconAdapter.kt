@@ -30,7 +30,7 @@ class FamilyIconAdapter(
                 ivIcon.setImageDrawable(d)
                 ims.close()
             } catch (ex: Exception) {
-                ivIcon.setImageResource(R.drawable.ic_family_placeholder)
+                ivIcon.setImageResource(R.drawable.ic_family)
             }
 
             vSelectionIndicator.visibility = if (isSelected) View.VISIBLE else View.GONE

@@ -59,6 +59,7 @@
     
     <!-- Navigation Colors -->
     <color name="nav_inactive">#424242</color>
+    <color name="light_blue">#E0F7FA</color>
     
     <!-- Backward Compatibility Aliases -->
     <color name="white">#FFFFFF</color>

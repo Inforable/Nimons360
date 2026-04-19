@@ -57,7 +57,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:padding="8dp"
-                        android:src="@drawable/ic_family_placeholder"
+                        android:src="@drawable/ic_family"
                         android:scaleType="centerInside"/>
                 </androidx.cardview.widget.CardView>
 

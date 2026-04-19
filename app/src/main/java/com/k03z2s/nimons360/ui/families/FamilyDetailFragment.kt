@@ -84,8 +84,8 @@ class FamilyDetailFragment : Fragment() {
 
                     Glide.with(this)
                         .load(detail.iconUrl)
-                        .placeholder(R.drawable.ic_family_placeholder)
-                        .error(R.drawable.ic_family_placeholder)
+                        .placeholder(R.drawable.ic_family)
+                        .error(R.drawable.ic_family)
                         .into(binding.ivFamilyIcon)
 
                     if (detail.isMember) {
