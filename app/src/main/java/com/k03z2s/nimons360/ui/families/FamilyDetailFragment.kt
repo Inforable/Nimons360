@@ -16,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.databinding.FragmentFamilyDetailBinding
 import com.k03z2s.nimons360.di.ServiceLocator
@@ -155,10 +156,40 @@ class FamilyDetailFragment : Fragment() {
     }
 
     private fun showJoinFamilyDialog() {
-        val bottomSheet = JoinFamilyBottomSheet { enteredCode ->
-            viewModel.joinFamily(currentFamilyId, enteredCode)
+        val dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_join_family, null)
+        
+        val etFamilyCode = dialogView.findViewById<TextInputEditText>(R.id.etFamilyCode)
+        val btnCancelJoin = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelJoin)
+        val btnConfirmJoin = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnConfirmJoin)
+        
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+        
+        btnCancelJoin.setOnClickListener {
+            dialog.dismiss()
         }
-        bottomSheet.show(childFragmentManager, "JoinFamilyBottomSheet")
+        
+        btnConfirmJoin.setOnClickListener {
+            val code = etFamilyCode.text.toString().trim()
+            
+            when {
+                code.isEmpty() -> {
+                    Snackbar.make(binding.root, "Please enter the family code", Snackbar.LENGTH_SHORT).show()
+                }
+                code.length < 6 -> {
+                    Snackbar.make(binding.root, "Code should be 6 characters (you entered ${code.length})", Snackbar.LENGTH_SHORT).show()
+                }
+                code.length == 6 -> {
+                    viewModel.joinFamily(currentFamilyId, code)
+                    dialog.dismiss()
+                }
+            }
+        }
+        
+        dialog.show()
     }
 
     private fun showLeaveConfirmationDialog() {
