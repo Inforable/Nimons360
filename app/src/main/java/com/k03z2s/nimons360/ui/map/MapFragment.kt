@@ -134,10 +134,10 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             }
         }
 
-        binding.fabSaveFavorite.setOnClickListener {
-            val center = binding.mapView.mapCenter
-            showSaveFavoriteDialog(center.latitude, center.longitude)
-        }
+//        binding.fabSaveFavorite.setOnClickListener {
+//            val center = binding.mapView.mapCenter
+//            showSaveFavoriteDialog(center.latitude, center.longitude)
+//        }
 
         // Setup heavy operations on background thread
         viewLifecycleOwner.lifecycleScope.launch {
