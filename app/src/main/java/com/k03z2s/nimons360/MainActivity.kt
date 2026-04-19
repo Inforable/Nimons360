@@ -89,13 +89,8 @@ class MainActivity : AppCompatActivity() {
         navController = navHostFragment.navController
 
         binding.bottomNav.setupWithNavController(navController)
-
-        val navGraph = if (tokenManager.isLoggedIn()) {
-            navController.navInflater.inflate(R.navigation.nav_main)
-        } else {
-            navController.navInflater.inflate(R.navigation.nav_auth)
-        }
-        navController.graph = navGraph
+        
+        loadNavGraph()
 
         navController.addOnDestinationChangedListener { _, destination, _ ->
             val isNavHidden = destination.id in hideNavPages
@@ -172,9 +167,27 @@ class MainActivity : AppCompatActivity() {
         }.show()
     }
 
-    fun redirectToAuth() {
-        val navGraph = navController.navInflater.inflate(R.navigation.nav_auth)
+    private fun loadNavGraph() {
+        val navGraph = if (tokenManager.isLoggedIn()) {
+            navController.navInflater.inflate(R.navigation.nav_main)
+        } else {
+            navController.navInflater.inflate(R.navigation.nav_auth)
+        }
         navController.graph = navGraph
+    }
+
+    fun reloadNavGraph() {
+        navController.popBackStack(navController.graph?.startDestinationId ?: return, inclusive = false)
+        loadNavGraph()
+    }
+
+    fun redirectToAuth() {
+        try {
+            navController.popBackStack(navController.graph?.startDestinationId ?: return, inclusive = true)
+        } catch (e: Exception) {
+            android.util.Log.w("MainActivity", "Error popping backstack: ${e.message}")
+        }
+        loadNavGraph()
     }
 
     private fun registerTokenExpiredReceiver() {

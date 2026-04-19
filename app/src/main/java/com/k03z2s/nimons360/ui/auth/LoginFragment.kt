@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.MainActivity
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentLoginBinding
 import com.k03z2s.nimons360.utils.ErrorHandler
@@ -69,6 +70,7 @@ class LoginFragment : Fragment() {
                     binding.progressBar.isVisible = false
                     binding.btnSignIn.isEnabled = true
 
+                    // Navigate and reload graph
                     findNavController().navigate(
                         R.id.action_loginFragment_to_homeFragment,
                         null,
@@ -76,6 +78,9 @@ class LoginFragment : Fragment() {
                             .setPopUpTo(R.id.loginFragment, inclusive = true)
                             .build()
                     )
+
+                    // Reload navigation graph from auth to main after successful login
+                    (requireActivity() as MainActivity).reloadNavGraph()
 
                     viewModel.resetState()
                 }
