@@ -1,96 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.home.HomeFragment">
+    android:layout_height="match_parent">
 
     <androidx.core.widget.NestedScrollView
-        android:id="@+id/scrollViewHome"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true">
+        android:background="#F5F5F5">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp"
             android:paddingBottom="80dp">
 
+            <!-- My Families -->
             <TextView
+                android:id="@+id/tvMyFamiliesLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="12dp"
                 android:text="My Families"
-                android:textSize="24sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/textPrimary"
-                android:layout_marginBottom="12dp"/>
+                android:textColor="#888888"
+                android:letterSpacing="0.1" />
 
+            <!-- List My Families horizontal scroll -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMyFamilies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_family" />
+                android:clipToPadding="false"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="16dp" />
 
+            <!-- Discover Families -->
             <TextView
-                android:id="@+id/tvEmptyMyFamilies"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="You haven't joined any families yet."
-                android:gravity="center"
-                android:visibility="gone"
-                android:layout_marginVertical="16dp"/>
-
-            <TextView
+                android:id="@+id/tvDiscoverLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="12dp"
                 android:text="Discover Families"
-                android:textSize="24sp"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/textPrimary"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="12dp"/>
+                android:textColor="#888888"
+                android:letterSpacing="0.1" />
 
+            <!-- List Discover Families vertical -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDiscoverFamilies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_family" />
-
-            <TextView
-                android:id="@+id/tvEmptyDiscoverFamilies"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="No families to discover right now."
-                android:gravity="center"
-                android:visibility="gone"
-                android:layout_marginVertical="16dp"/>
+                android:clipToPadding="false"
+                android:paddingHorizontal="16dp"
+                android:nestedScrollingEnabled="false" />
 
         </LinearLayout>
+
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Loading State -->
-    <ProgressBar
-        android:id="@+id/progressBar"
+    <!-- FAB for adding new family -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddFamily"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone" />
-
-    <!-- General Error State -->
-    <TextView
-        android:id="@+id/tvError"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="An error occurred"
-        android:textColor="@color/design_default_color_error"
-        android:visibility="gone"/>
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/surfaceColorLightBlue"
+        app:tint="@color/primaryColor"
+        app:elevation="4dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

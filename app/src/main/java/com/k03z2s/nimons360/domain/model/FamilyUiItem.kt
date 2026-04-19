@@ -6,5 +6,6 @@ data class FamilyUiItem(
     val iconUrl: String,
     val isPinned: Boolean = false,
     val isMyFamily: Boolean = false,
-    val memberCount: Int = 0
+    val memberCount: Int = 0,
+    val memberNames: List<String> = emptyList() 
 )

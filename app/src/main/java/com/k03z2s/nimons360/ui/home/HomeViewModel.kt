@@ -65,4 +65,24 @@ class HomeViewModel(private val familyRepository: FamilyRepository) : ViewModel(
             }
         }
     }
+
+    fun joinFamily(familyId: Int, code: String = "") {
+        viewModelScope.launch {
+            try {
+                familyRepository.joinFamily(familyId, code).fold(
+                    onSuccess = {
+                        // Refresh data after successful join
+                        fetchData()
+                    },
+                    onFailure = { exception ->
+                        _uiState.value = HomeUiState.Error(
+                            exception.message ?: "Gagal bergabung dengan family"
+                        )
+                    }
+                )
+            } catch (e: Exception) {
+                _uiState.value = HomeUiState.Error(e.message ?: "Terjadi kesalahan saat bergabung")
+            }
+        }
+    }
 }

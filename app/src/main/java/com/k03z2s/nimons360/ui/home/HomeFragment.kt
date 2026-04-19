@@ -8,7 +8,9 @@ import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.databinding.FragmentHomeBinding
@@ -16,7 +18,6 @@ import com.k03z2s.nimons360.domain.model.FamilyUiItem
 import com.k03z2s.nimons360.ui.families.FamiliesAdapter
 import com.k03z2s.nimons360.di.ServiceLocator
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -30,8 +31,8 @@ class HomeFragment : Fragment() {
         HomeViewModelFactory(familyRepository)
     }
 
-    private lateinit var myFamiliesAdapter: FamiliesAdapter
-    private lateinit var discoverFamiliesAdapter: FamiliesAdapter
+    private lateinit var myFamiliesAdapter: MyFamiliesAdapter
+    private lateinit var discoverFamiliesAdapter: DiscoverFamiliesAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,6 +46,7 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.d("HomeFragment", "onViewCreated()")
         setupRecyclerViews()
+        setupFAB()
         observeViewModel()        // Defer data loading to onResume to prevent freeze on fragment transition
     }
 
@@ -52,7 +54,7 @@ class HomeFragment : Fragment() {
         super.onResume()
         Log.d("HomeFragment", "onResume() - deferring data load with 300ms delay")
         // Load data after fragment is visible dengan delay yang cukup untuk smooth transition
-        GlobalScope.launch(Dispatchers.Main) {
+        lifecycleScope.launch(Dispatchers.Main) {
             delay(300) // 300ms delay agar UI punya waktu untuk fully render fragment
             Log.d("HomeFragment", "onResume() - calling fetchData() now")
             viewModel.fetchData()
@@ -60,17 +62,32 @@ class HomeFragment : Fragment() {
     }
 
     private fun setupRecyclerViews() {
-        myFamiliesAdapter = FamiliesAdapter(
-            onItemClick = { family -> navigateToFamilyDetail(family.id) },
-            onPinClick = { /* No pinning in Home screen */ }
+        myFamiliesAdapter = MyFamiliesAdapter(
+            onItemClick = { family -> navigateToFamilyDetail(family.id) }
+        )
+        binding.rvMyFamilies.layoutManager = LinearLayoutManager(
+            requireContext(),
+            LinearLayoutManager.HORIZONTAL,
+            false
         )
         binding.rvMyFamilies.adapter = myFamiliesAdapter
 
-        discoverFamiliesAdapter = FamiliesAdapter(
+        discoverFamiliesAdapter = DiscoverFamiliesAdapter(
             onItemClick = { family -> navigateToFamilyDetail(family.id) },
-            onPinClick = { /* No pinning in Discover screen */ }
+            onJoinClick = { family -> joinFamily(family) }
+        )
+        binding.rvDiscoverFamilies.layoutManager = LinearLayoutManager(
+            requireContext(),
+            LinearLayoutManager.VERTICAL,
+            false
         )
         binding.rvDiscoverFamilies.adapter = discoverFamiliesAdapter
+    }
+
+    private fun setupFAB() {
+        binding.fabAddFamily.setOnClickListener {
+            findNavController().navigate(R.id.action_homeFragment_to_familiesFragment)
+        }
     }
 
     private fun observeViewModel() {
@@ -80,37 +97,67 @@ class HomeFragment : Fragment() {
                     // Do nothing
                 }
                 is HomeUiState.Loading -> {
-                    binding.progressBar.isVisible = true
-                    binding.tvError.isVisible = false
                 }
                 is HomeUiState.Success -> {
-                    binding.progressBar.isVisible = false
-                    binding.tvError.isVisible = false
-
                     // Map domain models for My Families
                     val myFamiliesList = state.myFamilies.data.map {
-                        FamilyUiItem(id = it.id, name = it.name, isPinned = false, iconUrl = it.iconUrl ?: "")
+                        FamilyUiItem(
+                            id = it.id,
+                            name = it.name,
+                            isPinned = false,
+                            iconUrl = it.iconUrl ?: "",
+                            memberCount = it.members.size,
+                            memberNames = it.members.map { member -> member.fullName }
+                        )
                     }
                     myFamiliesAdapter.submitList(myFamiliesList)
-                    binding.tvEmptyMyFamilies.isVisible = myFamiliesList.isEmpty()
 
                     // Map domain models for Discover Families
                     val discoverList = state.discoverFamilies.data.map {
-                        FamilyUiItem(id = it.id, name = it.name, isPinned = false, iconUrl = it.iconUrl ?: "")
+                        FamilyUiItem(
+                            id = it.id,
+                            name = it.name,
+                            isPinned = false,
+                            iconUrl = it.iconUrl ?: "",
+                            memberCount = it.members.size,
+                            memberNames = it.members.map { member -> member.fullName }
+                        )
                     }
                     discoverFamiliesAdapter.submitList(discoverList)
-                    binding.tvEmptyDiscoverFamilies.isVisible = discoverList.isEmpty()
                 }
                 is HomeUiState.Error -> {
-                    binding.progressBar.isVisible = false
-                    binding.tvError.isVisible = true
-                    binding.tvError.text = state.message
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
                         .setAction("Retry") { viewModel.fetchData() }
                         .show()
                 }
             }
         }
+    }
+
+    private fun joinFamily(family: FamilyUiItem) {
+        // Show dialog to input join code
+        val editText = android.widget.EditText(requireContext()).apply {
+            hint = "Enter join code"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT
+        }
+        
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Join ${family.name}")
+            .setMessage("Enter the code to join this family")
+            .setView(editText)
+            .setPositiveButton("Join") { dialog, _ ->
+                val code = editText.text.toString().trim()
+                if (code.isNotEmpty()) {
+                    viewModel.joinFamily(family.id, code)
+                } else {
+                    Snackbar.make(binding.root, "Please enter a code", Snackbar.LENGTH_SHORT).show()
+                }
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun navigateToFamilyDetail(familyId: Int) {
