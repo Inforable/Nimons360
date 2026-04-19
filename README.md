@@ -155,11 +155,35 @@ Use your ITB credentials:
 
 ## Team & Contribution
 
-| Member | NIM | Tugas |
-|--------|------|------------------|
-| Ivant | 13523129 | Map (GPS + WebSocket + Orientation + User Info), Families List (Pinned + Filter), B2 Internet Status Map |
-| Naufarrel | 13523149 | Home (My Families + Discover), Family Detail, Join, Leave, Create Family |
-| Fayadh | 13523156 | Auth (Login/Logout), Profile, Network Sensing, OpenAPI .yml, B1 Search Family,  B4 Favorite Location |
+### Ivant (13523129)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Map (GPS + WebSocket + Orientation + User Info) | 4 jam | 14 jam |
+| Families List (Pinned + Filter) | 2 jam | 8 jam |
+| B2 Internet Status Map | 1 jam | 3 jam |
+| **Total** | **7 jam** | **25 jam** |
+
+### Naufarrel (13523149)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Home (My Families + Discover) | 2 jam | 8 jam |
+| Family Detail | 1 jam | 4 jam |
+| Join Family | 1 jam | 2 jam |
+| Leave Family | 1 jam | 1 jam |
+| Create Family | 1 jam | 3 jam |
+| B3 Accessibility Testing | 1 jam | 3 jam |
+| **Total** | **7 jam** | **21 jam** |
+
+### Fayadh (13523156)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Auth (Login/Logout) | 2 jam | 8 jam |
+| Profile | 1 jam | 5 jam |
+| Network Sensing | 1 jam | 3 jam |
+| OpenAPI .yml | 1 jam | 3 jam |
+| B1 Search Family | 1 jam | 2 jam |
+| B4 Favorite Location | 1 jam | 2 jam |
+| **Total** | **7 jam** | **23 jam** |
 
 ## Screenshots
 
