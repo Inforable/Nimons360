@@ -31,7 +31,8 @@
             android:text="Nimons360"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="#000000" />
+            android:textColor="#000000"
+            android:importantForAccessibility="no" />
 
         <!-- Subtitle -->
         <TextView
@@ -40,7 +41,7 @@
             android:layout_marginTop="4dp"
             android:text="Stay connected with those who matter"
             android:textSize="13sp"
-            android:textColor="#888888" />
+            android:textColor="@color/text_secondary" />
 
         <!-- Input Email -->
         <com.google.android.material.textfield.TextInputLayout
@@ -50,6 +51,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="48dp"
             app:startIconDrawable="@drawable/ic_email"
+            app:startIconTint="@color/text_secondary"
             app:boxCornerRadiusTopStart="12dp"
             app:boxCornerRadiusTopEnd="12dp"
             app:boxCornerRadiusBottomStart="12dp"
@@ -78,6 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             app:startIconDrawable="@drawable/ic_lock"
+            app:startIconTint="@color/text_secondary"
             app:endIconMode="password_toggle"
             app:endIconTint="@color/primary_blue"
             app:boxCornerRadiusTopStart="12dp"
@@ -104,7 +107,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignIn"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_marginTop="32dp"
             android:text="Sign In"
             android:textSize="16sp"

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Colors - Primary -->
-    <color name="primaryColor">#2196F3</color>
+    <color name="primaryColor">#1565C0</color>
     <color name="onPrimaryColor">#FFFFFF</color>
     <color name="primaryColorContainer">#BBDEFB</color>
     <color name="onPrimaryColorContainer">#0D47A1</color>
@@ -35,38 +35,38 @@
     
     <!-- Colors - Typography -->
     <color name="textPrimary">#000000</color>
-    <color name="textSecondary">#8E8E93</color>
+    <color name="textSecondary">#666666</color>
     <color name="textTertiary">#C7C7CC</color>
-    
+
     <!-- Colors - Transparency Variants -->
     <color name="primaryColor_70">#B32196F3</color>
     <color name="white_70">#B3FFFFFF</color>
-    
+
     <!-- Semantic Colors (Light theme) -->
     <color name="warningColor">#FF9500</color>
     <color name="successColor">#34C759</color>
     <color name="infoColor">#007AFF</color>
-    
+
     <!-- Avatar Colors -->
-    <color name="avatar_blue">#007AFF</color>
-    <color name="avatar_red">#FF3B30</color>
-    <color name="avatar_green">#34C759</color>
-    <color name="avatar_orange">#FF9500</color>
-    <color name="avatar_purple">#AF52DE</color>
-    
+    <color name="avatar_blue">#004B99</color>
+    <color name="avatar_red">#B31A13</color>
+    <color name="avatar_green">#1E7535</color>
+    <color name="avatar_orange">#B26100</color>
+    <color name="avatar_purple">#7030A0</color>
+
     <!-- Background Colors -->
     <color name="background_page">#F2F2F7</color>
-    
+
     <!-- Navigation Colors -->
-    <color name="nav_inactive">#424242</color>
+    <color name="nav_inactive">#666666</color>
     <color name="light_blue">#E0F7FA</color>
     
     <!-- Backward Compatibility Aliases -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
-    <color name="primary_blue">#2196F3</color>
+    <color name="primary_blue">#1565C0</color>
     <color name="text_primary">#000000</color>
-    <color name="text_secondary">#8E8E93</color>
+    <color name="text_secondary">#666666</color>
     <color name="divider_color">#E5E5EA</color>
     <color name="tab_inactive_bg">#E5E5EA</color>
     <color name="color_battery_green">#34C759</color>
