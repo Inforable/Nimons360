@@ -50,6 +50,12 @@ class FamilyDetailFragment : Fragment() {
         setupRecyclerView()
         observeViewModel()
 
+        binding.btnToggleMembers.setOnClickListener {
+            val isCurrentlyVisible = binding.rvMembersContainer.isVisible
+            binding.rvMembersContainer.isVisible = !isCurrentlyVisible
+            binding.btnToggleMembers.text = if (isCurrentlyVisible) "Show" else "Hide"
+        }
+
         currentFamilyId = arguments?.getInt("familyId") ?: -1
         if (currentFamilyId != -1) {
             viewModel.loadFamilyDetail(currentFamilyId)
