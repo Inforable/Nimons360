@@ -21,6 +21,8 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.util.Log
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -33,6 +35,7 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.data.remote.model.MyFamilyItem
@@ -137,7 +140,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             setupOsmdroid()
             setupSensors()
             setupLocationCallback()
-            
+
             GlobalScope.launch(Dispatchers.Main) {
                 setupMap()
                 checkAndRequestPermission()
@@ -178,7 +181,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { location ->
                     viewModel.updateMyLocation(location.latitude, location.longitude)
-                    
+
                     val battery = BatteryUtils.getBatteryInfo(requireContext())
                     val internet = NetworkMonitor.getCurrentInternetStatus()
                     viewModel.updateDeviceInfo(
@@ -349,7 +352,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
             val existingMarker = memberMarkers[userId]
             val shouldShow = viewModel.isMemberInFamily(userId, activeFilterFamilyId)
-            
+
             Log.d("MapFragment", "Member $userId (${member.fullName}): shouldShow=$shouldShow, existingMarker=${existingMarker != null}")
 
             if (existingMarker != null){
@@ -465,7 +468,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         // Remove markers for deleted favorites
         val favoriteIds = favorites.map { it.id }.toSet()
         val removeIds = favoriteMarkers.keys - favoriteIds
-        
+
         removeIds.forEach { id ->
             favoriteMarkers[id]?.let { marker ->
                 binding.mapView.overlays.remove(marker)
@@ -489,7 +492,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                     title = favorite.name
                     snippet = "${favorite.latitude}, ${favorite.longitude}"
-                    
+
                     setOnMarkerClickListener { _, _ ->
 //                        Snackbar.make(
 //                            binding.root,
@@ -498,7 +501,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 //                        ).setAction("Hapus") {
 //                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
 //                        }.show()
-                        showDeleteFavoriteDialog(favorite.id, favorite.name, favorite.latitude, favorite.longitude)
+//                        showDeleteFavoriteDialog(favorite.id, favorite.name, favorite.latitude, favorite.longitude)
+                        val dialog = DeleteFavoriteLocationDialog.newInstance(id = favorite.id, name = favorite.name, latitude = favorite.latitude, longitude = favorite.longitude) { favoriteId ->
+                            viewModel.deleteFavoriteLocation(favoriteId, tokenManager.getUserId())
+                            Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
+                        }
+                        dialog.show(parentFragmentManager, "DeleteFavoriteLocationDialog")
                         true
                     }
                     setInfoWindow(null)
@@ -549,7 +557,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     override fun onPause() {
         super.onPause()
-        binding.mapView.onPause() 
+        binding.mapView.onPause()
         fusedLocationClient.removeLocationUpdates(locationCallback)
         sensorManager.unregisterListener(this)
     }
@@ -560,12 +568,12 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             binding.mapView.overlays.remove(marker)
         }
         memberMarkers.clear()
-        
+
         favoriteMarkers.values.forEach { marker ->
             binding.mapView.overlays.remove(marker)
         }
         favoriteMarkers.clear()
-        
+
         _binding = null
     }
 
@@ -598,47 +606,36 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 //                .show()
 //            return
 //        }
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_favorite_location, null)
 
-        val dialogView = android.widget.EditText(requireContext()).apply {
-            hint = "Nama lokasi favorit"
-            inputType = android.text.InputType.TYPE_CLASS_TEXT
-            layoutParams = android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
+        val tvCoordinate = dialogView.findViewById<TextView>(R.id.tvCoordinatePreview)
+        val etName = dialogView.findViewById<TextInputEditText>(R.id.etFavoriteName)
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
+        val btnSave = dialogView.findViewById<MaterialButton>(R.id.btnSaveFavorite)
 
-        val container = android.widget.FrameLayout(requireContext()).apply {
-            addView(
-                dialogView, android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-                    android.view.Gravity.CENTER
-                ).apply { marginStart = 16; marginEnd = 16 })
-        }
+        tvCoordinate.text = "Lat: ${"%.5f".format(latitude)}, Lon: ${"%.5f".format(longitude)}"
 
-        android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Simpan Lokasi Favorit")
-            .setMessage("Koordinat: ${"%.5f".format(latitude)}, ${"%.5f".format(longitude)}")
-            .setView(container)
-            .setPositiveButton("Simpan") { _, _ ->
-                val name = dialogView.text.toString().trim()
-                if (name.isNotEmpty()) {
-                    val userId = tokenManager.getUserId()
-                    viewModel.addFavoriteLocation(
-                        userId,
-                        name,
-                        latitude,
-                        longitude
-                    )
-                    Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT)
-                        .show()
-                } else {
-                    Snackbar.make(binding.root, "Masukkan nama lokasi", Snackbar.LENGTH_SHORT)
-                        .show()
-                }
+        val dialog = android.app.AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .create()
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+        btnSave.setOnClickListener {
+            val name = etName.text?.toString()?.trim().orEmpty()
+            if (name.isEmpty()) {
+                etName.error = "Nama lokasi wajib diisi"
+                return@setOnClickListener
             }
-            .setNegativeButton("Batal", null)
-            .show()
+            viewModel.addFavoriteLocation(tokenManager.getUserId(), name, latitude, longitude)
+            Snackbar.make(binding.root, "Lokasi favorit disimpan", Snackbar.LENGTH_SHORT).show()
+            dialog.dismiss()
         }
+
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels * 0.85).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+    }
     }
