@@ -163,7 +163,26 @@ Use your ITB credentials:
 
 ## Screenshots
 
-[Screenshots akan ditambahkan di folder `/screenshots/`] --> Otewe
+### Authentication
+![Autentikasi](screenshot/Autentikasi.jpeg)
+
+### Home
+![Home](screenshot/Home.jpeg)
+
+### Map & Location Tracking
+![Map](screenshot/Map.jpeg)
+
+### Family Management
+![Family Detail](screenshot/Family-Detail.jpeg)
+
+### Create Family
+![Create Family](screenshot/Create-Family.jpeg)
+
+### Mark Favorite Location
+![Mark Favorite Location](screenshot/Mark-Favorite-Location.jpeg)
+
+### User Profile
+![Profile](screenshot/Profile.jpeg)
 
 ## License
 
