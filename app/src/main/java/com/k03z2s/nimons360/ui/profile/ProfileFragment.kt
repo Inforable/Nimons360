@@ -8,16 +8,18 @@ import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
+import com.k03z2s.nimons360.utils.ErrorHandler
 import com.k03z2s.nimons360.MainActivity
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class ProfileFragment : Fragment() {
 
@@ -57,9 +59,13 @@ class ProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        GlobalScope.launch(Dispatchers.Main) {
-            delay(300) // Increased delay untuk prevent UI blocking
-            viewModel.getProfile()
+        lifecycleScope.launch(Dispatchers.Main) {
+            delay(300) // Let fragment rendering complete
+            
+            // Set timeout to prevent indefinite hang
+            withTimeoutOrNull(8000) { // 8 second timeout
+                viewModel.getProfile()
+            }
         }
     }
 
@@ -98,7 +104,9 @@ class ProfileFragment : Fragment() {
 
                 is ProfileState.Error -> {
                     binding.llContent.isVisible = true
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    val errorMsg = state.exception?.let { ErrorHandler.getUserFriendlyMessage(it) } 
+                        ?: state.message
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -117,7 +125,9 @@ class ProfileFragment : Fragment() {
                 }
 
                 is UpdateNameState.Error -> {
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
+                    val errorMsg = state.exception?.let { ErrorHandler.getUserFriendlyMessage(it) } 
+                        ?: state.message
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
                     viewModel.resetUpdateNameState()
                 }
 

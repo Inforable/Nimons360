@@ -37,12 +37,17 @@
         app:boxCornerRadiusTopEnd="8dp"
         app:boxCornerRadiusBottomStart="8dp"
         app:boxCornerRadiusBottomEnd="8dp"
+        app:boxStrokeColor="@color/textinput_box_stroke_color"
+        app:hintTextColor="@color/textinput_label_color"
         app:endIconMode="clear_text">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etDisplayName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/text_secondary"
+            android:textColorHint="@color/text_secondary"
+            android:textColorPrimary="@color/text_secondary"
             android:inputType="textPersonName"
             android:imeOptions="actionDone" />
 
@@ -74,6 +79,7 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="Cancel"
+            android:textAllCaps="false"
             android:textColor="#000000"
             app:strokeColor="#DDDDDD"
             app:cornerRadius="8dp" />
@@ -86,6 +92,7 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Save"
+            android:textColor="@color/white"
             android:backgroundTint="@color/primary_blue"
             app:cornerRadius="8dp" />
 

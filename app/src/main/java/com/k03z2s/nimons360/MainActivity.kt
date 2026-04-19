@@ -25,7 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
     private lateinit var tokenManager: TokenManager
 
-    private val hideNavPages = setOf(R.id.loginFragment)
+    private val hideNavPages = setOf(R.id.loginFragment, R.id.profileFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -49,7 +49,6 @@ class MainActivity : AppCompatActivity() {
             statusBarColor = getColor(android.R.color.white)
             navigationBarColor = getColor(android.R.color.white)
             
-            // Set dark icons for light background (API 30+)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val insetsController = WindowCompat.getInsetsController(this, this.decorView)
                 insetsController?.isAppearanceLightStatusBars = true
@@ -94,11 +93,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupHeaderAvatar() {
-        // Tampilkan huruf pertama nama user di avatar header
         val name = tokenManager.getUserName() ?: "?"
         binding.tvHeaderAvatar.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
 
-        // Klik avatar -> navigate ke Profile
         binding.tvHeaderAvatar.setOnClickListener {
             navController.navigate(R.id.profileFragment)
         }

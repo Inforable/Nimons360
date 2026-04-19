@@ -31,7 +31,6 @@ class LocationRepository(
     private val _connectionStatus = MutableLiveData<Boolean>(false)
     val connectionStatus: LiveData<Boolean> = _connectionStatus
     
-    // Error events
     private val _errorEvents = MutableLiveData<String>()
     val errorEvents: LiveData<String> = _errorEvents
 

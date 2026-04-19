@@ -14,7 +14,6 @@ class AuthViewModelFactory(
 
         // Tipe checking
         if (modelClass.isAssignableFrom(AuthViewModel::class.java)) {
-            // Casting dgn membuat object AuthViewModel dan mengubahnya jadi tipe T
             return AuthViewModel(repository) as T
         }
 

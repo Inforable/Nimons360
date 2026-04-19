@@ -88,14 +88,12 @@ class LoginFragment : Fragment() {
                     binding.tilPassword.error = null
 
                     if (state.message.contains("Email atau password salah", ignoreCase = true)) {
-                        // Generic auth error from 401
                         Toast.makeText(
                             requireContext(),
                             state.message,
                             Toast.LENGTH_LONG
                         ).show()
                     } else {
-                        // Field-specific errors
                         val fieldError = ErrorHandler.getFieldErrorMessage(state.message)
                         
                         when {

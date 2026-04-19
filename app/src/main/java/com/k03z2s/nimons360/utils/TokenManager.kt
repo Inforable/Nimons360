@@ -4,9 +4,6 @@ import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
-/**
- * Mengelola penyimpanan token JWT
- */
 class TokenManager(context: Context) {
 
     // Kunci enkripsi utama (di-save di Android Keystore)

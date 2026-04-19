@@ -29,7 +29,8 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
                 },
                 onFailure = { exception ->
                     _profileState.value = ProfileState.Error(
-                        exception.message ?: "Gagal memuat profil"
+                        message = exception.message ?: "Gagal memuat profil",
+                        exception = exception
                     )
                 }
             )
@@ -54,7 +55,8 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
                 },
                 onFailure = { exception ->
                     _updateNameState.value = UpdateNameState.Error(
-                        exception.message ?: "Gagal update nama"
+                        message = exception.message ?: "Gagal update nama",
+                        exception = exception
                     )
                 }
             )
@@ -75,11 +77,11 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
 sealed class ProfileState {
     object Loading : ProfileState()
     data class Success(val user: UserData) : ProfileState()
-    data class Error(val message: String) : ProfileState()
+    data class Error(val message: String, val exception: Throwable? = null) : ProfileState()
 }
 
 sealed class UpdateNameState {
     object Loading : UpdateNameState()
     object Success : UpdateNameState()
-    data class Error(val message: String) : UpdateNameState()
+    data class Error(val message: String, val exception: Throwable? = null) : UpdateNameState()
 }

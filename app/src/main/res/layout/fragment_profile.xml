@@ -54,7 +54,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="bottom|end"
-                android:src="@drawable/ic_search"
+                android:src="@drawable/ic_edit"
                 android:background="@drawable/bg_edit_circle"
                 android:padding="4dp"
                 android:contentDescription="Edit Profile" />
@@ -90,6 +90,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="Sign Out"
+            android:textAllCaps="false"
             android:textColor="#E53935"
             app:strokeColor="#E53935"
             app:cornerRadius="8dp" />

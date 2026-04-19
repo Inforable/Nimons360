@@ -52,7 +52,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 }
 
 sealed class LoginState {
-    object Loading : LoginState()   // sedang request ke server
-    object Success : LoginState()   // login berhasil
-    data class Error(val message: String) : LoginState()  // login gagal
+    object Loading : LoginState()
+    object Success : LoginState()
+    data class Error(val message: String) : LoginState()
 }
