@@ -193,8 +193,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        app:srcCompat="@android:drawable/ic_input_add"
-        app:contentDescription="Create Family" />
+        android:layout_margin="24dp"
+        android:src="@drawable/ic_add"
+        app:backgroundTint="@color/surfaceColorLightBlue"
+        app:tint="@color/primaryColor"
+        app:elevation="4dp" />
 
 </FrameLayout>

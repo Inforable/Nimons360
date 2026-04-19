@@ -86,7 +86,7 @@ class HomeFragment : Fragment() {
 
     private fun setupFAB() {
         binding.fabAddFamily.setOnClickListener {
-            findNavController().navigate(R.id.action_homeFragment_to_familiesFragment)
+            findNavController().navigate(R.id.action_homeFragment_to_createFamilyFragment)
         }
     }
 

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
@@ -43,10 +44,6 @@ class FamilyDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.toolbar.setNavigationOnClickListener {
-            findNavController().navigateUp()
-        }
-
         setupRecyclerView()
         observeViewModel()
 
@@ -79,7 +76,7 @@ class FamilyDetailFragment : Fragment() {
                     val detail = state.detail
 
                     binding.tvFamilyName.text = detail.name
-                    binding.toolbar.title = detail.name
+                    (requireActivity() as com.k03z2s.nimons360.MainActivity).setHeaderTitle(detail.name)
                     binding.tvMemberCount.text = "${detail.members.size} members • Created ${formatDate(detail.createdAt)}"
 
                     Glide.with(this)
@@ -165,17 +162,32 @@ class FamilyDetailFragment : Fragment() {
     }
 
     private fun showLeaveConfirmationDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Leave Family")
-            .setMessage("Are you sure you want to leave this family?")
-            .setNegativeButton("Cancel") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .setPositiveButton("Leave") { dialog, _ ->
-                viewModel.leaveFamily(currentFamilyId)
-                dialog.dismiss()
-            }
-            .show()
+        val dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_leave_family, null)
+        
+        val tvLeaveMessage = dialogView.findViewById<TextView>(R.id.tvLeaveMessage)
+        val btnCancelLeave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelLeave)
+        val btnConfirmLeave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnConfirmLeave)
+        
+        // Get current family name from ViewModel or binding
+        val familyName = binding.tvFamilyName.text.toString()
+        tvLeaveMessage.text = "Are you sure you want to leave $familyName?"
+        
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+        
+        btnCancelLeave.setOnClickListener {
+            dialog.dismiss()
+        }
+        
+        btnConfirmLeave.setOnClickListener {
+            viewModel.leaveFamily(currentFamilyId)
+            dialog.dismiss()
+        }
+        
+        dialog.show()
     }
 
     private fun formatDate(dateStr: String): String {

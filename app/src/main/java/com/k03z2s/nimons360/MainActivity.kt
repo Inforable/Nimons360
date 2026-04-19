@@ -25,7 +25,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navController: NavController
     private lateinit var tokenManager: TokenManager
 
-    private val hideNavPages = setOf(R.id.loginFragment, R.id.profileFragment)
+    private val hideNavPages = setOf(
+        R.id.loginFragment, 
+        R.id.profileFragment,
+        R.id.createFamilyFragment,
+        R.id.familyDetailFragment
+    )
     private val hideHeaderPages = setOf(R.id.mapFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
@@ -98,13 +103,28 @@ class MainActivity : AppCompatActivity() {
                 R.id.homeFragment -> {
                     binding.tvHeaderTitle.text = "Nimons360"
                     binding.tvHeaderAvatar.visibility = View.VISIBLE
+                    binding.btnBackHeader.visibility = View.GONE
                 }
-                R.id.familiesFragment, R.id.familyDetailFragment, R.id.createFamilyFragment -> {
+                R.id.familiesFragment -> {
                     binding.tvHeaderTitle.text = "Families"
                     binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.btnBackHeader.visibility = View.GONE
+                }
+                R.id.familyDetailFragment -> {
+                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.btnBackHeader.visibility = View.VISIBLE
+                    binding.btnBackHeader.setOnClickListener {
+                        navController.navigateUp()
+                    }
+                }
+                R.id.createFamilyFragment -> {
+                    binding.tvHeaderTitle.text = "Create Family"
+                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.btnBackHeader.visibility = View.GONE
                 }
                 else -> {
                     binding.tvHeaderAvatar.visibility = View.VISIBLE
+                    binding.btnBackHeader.visibility = View.GONE
                 }
             }
         }
@@ -144,6 +164,20 @@ class MainActivity : AppCompatActivity() {
     private fun registerTokenExpiredReceiver() {
         val filter = IntentFilter("com.k03z2s.nimons360.TOKEN_EXPIRED")
         registerReceiver(tokenExpiredReceiver, filter, RECEIVER_NOT_EXPORTED)
+    }
+
+    fun setHeaderTitle(title: String) {
+        binding.tvHeaderTitle.text = title
+    }
+
+    fun hideBottomNav() {
+        binding.bottomNav.visibility = View.GONE
+        binding.navDivider.visibility = View.GONE
+    }
+
+    fun showBottomNav() {
+        binding.bottomNav.visibility = View.VISIBLE
+        binding.navDivider.visibility = View.VISIBLE
     }
 
     override fun onDestroy() {
