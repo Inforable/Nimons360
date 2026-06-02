@@ -7,15 +7,17 @@ import androidx.room.RoomDatabase
 import com.k03z2s.nimons360.data.local.dao.FavoriteLocationDao
 import com.k03z2s.nimons360.data.local.dao.PinnedFamilyDao
 import com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity
+import com.k03z2s.nimons360.data.local.entity.LocationPhotoEntity
 import com.k03z2s.nimons360.data.local.entity.PinnedFamilyEntity
 
 
 @Database(
     entities = [
         PinnedFamilyEntity::class,
-        FavoriteLocationEntity::class
+        FavoriteLocationEntity::class,
+        LocationPhotoEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
