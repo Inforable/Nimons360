@@ -11,5 +11,7 @@ data class FavoriteLocationEntity(
     val name: String,
     val latitude: Double,
     val longitude: Double,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val description: String = "",
+    val isFavorite: Boolean = false
 )

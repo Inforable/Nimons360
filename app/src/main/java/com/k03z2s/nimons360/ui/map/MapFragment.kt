@@ -172,7 +172,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
                 override fun longPressHelper(p0: GeoPoint?): Boolean {
                     p0?.let { geoPoint ->
-                        showSaveFavoriteDialog(geoPoint.latitude, geoPoint.longitude)
+//                        showSaveFavoriteDialog(geoPoint.latitude, geoPoint.longitude)
+                        showMarkLocationBottomSheet(geoPoint.latitude, geoPoint.longitude)
                     }
                     return true
                 }
@@ -676,4 +677,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         )
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
     }
+    private fun showMarkLocationBottomSheet(latitude: Double, longitude: Double){
+        val bottomSheet = MarkLocationBottomSheetFragment.newInstance(latitude, longitude)
+        bottomSheet.show(parentFragmentManager, "MarkLocationBottomSheet")
     }
+}
