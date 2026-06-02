@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.androidx.navigation.safeargs.kotlin)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -11,7 +12,8 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.k03z2s.nimons360"
+        // applicationId = "com.k03z2s.nimons360"
+        applicationId = "com.labpro.mad"
         minSdk = 30
         targetSdk = 35
         versionCode = 1
@@ -104,4 +106,18 @@ dependencies {
 
     // FusedLocationProvider
     implementation(libs.play.services.location)
+
+    // Google Firebase
+    implementation(platform("com.google.firebase:firebase-bom:33.0.0"))
+    implementation("com.google.firebase:firebase-messaging-ktx")
+
+    // Photo handling (ActivityResultLauncher)
+    implementation("androidx.activity:activity-ktx:1.8.2")
+
+    // QR Code (Untuk Bonus B2)
+//    implementation("com.google.zxing:core:3.5.3")
+//    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // Chart untuk Analytics (Untuk Bonus B1)
+//    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
 }
