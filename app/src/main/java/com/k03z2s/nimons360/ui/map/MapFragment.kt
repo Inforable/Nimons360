@@ -534,19 +534,37 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     snippet = "${favorite.latitude}, ${favorite.longitude}"
 
                     setOnMarkerClickListener { _, _ ->
-//                        Snackbar.make(
-//                            binding.root,
-//                            "${favorite.name}\n${favorite.latitude}, ${favorite.longitude}",
-//                            Snackbar.LENGTH_SHORT
-//                        ).setAction("Hapus") {
-//                            viewModel.deleteFavoriteLocation(favorite.id, tokenManager.getUserId())
-//                        }.show()
-//                        showDeleteFavoriteDialog(favorite.id, favorite.name, favorite.latitude, favorite.longitude)
-                        val dialog = DeleteFavoriteLocationDialog.newInstance(id = favorite.id, name = favorite.name, latitude = favorite.latitude, longitude = favorite.longitude) { favoriteId ->
-                            viewModel.deleteFavoriteLocation(favoriteId, tokenManager.getUserId())
-                            Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
-                        }
-                        dialog.show(parentFragmentManager, "DeleteFavoriteLocationDialog")
+                        val bottomSheet = FavoriteLocationDetailBottomSheet.newInstance(
+                            id = favorite.id,
+                            name = favorite.name,
+                            latitude = favorite.latitude,
+                            longitude = favorite.longitude,
+                            description = favorite.description,
+                            onDeleteClick = { favoriteId ->
+                                val dialog = DeleteFavoriteLocationDialog.newInstance(
+                                    id = favorite.id,
+                                    name = favorite.name,
+                                    latitude = favorite.latitude,
+                                    longitude = favorite.longitude
+                                ) { idToDelete ->
+                                    viewModel.deleteFavoriteLocation(idToDelete, tokenManager.getUserId())
+                                    Snackbar.make(binding.root, "Lokasi favorit dihapus", Snackbar.LENGTH_SHORT).show()
+                                }
+                                dialog.show(parentFragmentManager, "DeleteFavoriteLocationDialog")
+                            },
+                            onEditClick = { favoriteId ->
+                                val editSheet = MarkLocationBottomSheet.newInstance(
+                                    lat = favorite.latitude,
+                                    lon = favorite.longitude,
+                                    id = favorite.id,
+                                    name = favorite.name,
+                                    desc = favorite.description,
+                                    isFavorite = favorite.isFavorite
+                                )
+                                editSheet.show(parentFragmentManager, "MarkLocationBottomSheet")
+                            }
+                        )
+                        bottomSheet.show(parentFragmentManager, "FavoriteLocationDetailBottomSheet")
                         true
                     }
                     setInfoWindow(null)

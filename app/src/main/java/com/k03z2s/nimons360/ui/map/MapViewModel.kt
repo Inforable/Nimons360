@@ -199,6 +199,10 @@ class MapViewModel(
         _currentUserId.value = userId
     }
 
+    suspend fun getPhotosByLocationId(locationId: Int): List<com.k03z2s.nimons360.data.local.entity.LocationPhotoEntity> {
+        return locationRepository.getPhotosByLocationId(locationId)
+    }
+
     fun addFavoriteLocation(userId: Int, name: String, latitude: Double, longitude: Double) {
         viewModelScope.launch {
             locationRepository.addFavoriteLocation(userId, name, latitude, longitude).fold(
