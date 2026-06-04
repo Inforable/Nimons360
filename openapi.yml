@@ -375,6 +375,162 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/notifications/subscribe:
+    post:
+      tags:
+        - Notifications
+      summary: Daftarkan FCM token device
+      description: |
+        Mendaftarkan FCM token device milik user yang sedang login ke server.
+        Backend hanya menyimpan 1 FCM token per user — token lama akan ditimpa.
+        Harus dipanggil setelah login berhasil dan saat onNewToken() dipicu oleh Firebase.
+      operationId: subscribeToken
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FcmSubscribeRequest'
+            example:
+              fcmToken: "dGhpcyBpcyBhIHNhbXBsZSBGQ00gdG9rZW4..."
+      responses:
+        '200':
+          description: FCM token berhasil didaftarkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscribeResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/notifications/unsubscribe:
+    post:
+      tags:
+        - Notifications
+      summary: Hapus FCM token device
+      description: |
+        Menghapus FCM token device dari server berdasarkan user yang sedang login.
+        Tidak memerlukan request body — identifikasi dilakukan via Bearer token.
+        Harus dipanggil sebelum clearToken() pada saat logout.
+      operationId: unsubscribeToken
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: FCM token berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnsubscribeResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/notifications/send:
+    post:
+      tags:
+        - Notifications
+      summary: Kirim notifikasi broadcast ke semua member family
+      description: |
+        Mengirim push notification ke semua anggota dalam sebuah family.
+        Pengirim harus merupakan anggota family tersebut.
+        Pesan maksimal 1000 karakter.
+      operationId: sendFamilyNotification
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendNotificationRequest'
+            example:
+              familyId: 41
+              message: "Halo semua! Ada yang mau makan siang bareng?"
+      responses:
+        '200':
+          description: Notifikasi berhasil dikirim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendNotifResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: User bukan anggota family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Family tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/notifications/greeting:
+    post:
+      tags:
+        - Notifications
+      summary: Kirim greeting ke satu member tertentu
+      description: |
+        Mengirim pesan greeting (Good Morning / Good Afternoon / Good Night)
+        ke satu anggota tertentu dalam sebuah family.
+        Pengirim dan target harus sama-sama anggota family tersebut.
+        Jika target tidak memiliki FCM token, response tetap 200 dengan delivered: false.
+      operationId: sendGreeting
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendGreetingRequest'
+            example:
+              familyId: 41
+              targetUserId: 12
+              message: "Good Morning! ☀️"
+      responses:
+        '200':
+          description: Greeting berhasil diproses (cek field delivered untuk status pengiriman)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GreetingResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: User atau target bukan anggota family
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Family atau target user tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/families/leave:
     post:
       tags:
@@ -733,6 +889,109 @@ components:
               type: boolean
               example: true
 
+    FcmSubscribeRequest:
+      type: object
+      required:
+        - fcmToken
+      properties:
+        fcmToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          description: FCM registration token dari FirebaseMessaging.getInstance().token
+          example: "dGhpcyBpcyBhIHNhbXBsZSBGQ00gdG9rZW4..."
+
+    SendNotificationRequest:
+      type: object
+      required:
+        - familyId
+        - message
+      properties:
+        familyId:
+          type: integer
+          minimum: 1
+          description: ID family tujuan broadcast
+          example: 41
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Isi pesan notifikasi
+          example: "Halo semua! Ada yang mau makan siang bareng?"
+
+    SendGreetingRequest:
+      type: object
+      required:
+        - familyId
+        - targetUserId
+        - message
+      properties:
+        familyId:
+          type: integer
+          minimum: 1
+          description: ID family tempat pengirim dan penerima sama-sama menjadi anggota
+          example: 41
+        targetUserId:
+          type: integer
+          minimum: 1
+          description: ID user penerima greeting
+          example: 12
+        message:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Isi pesan greeting
+          example: "Good Morning! ☀️"
+
+    SubscribeResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            subscribed:
+              type: boolean
+              example: true
+
+    UnsubscribeResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            unsubscribed:
+              type: boolean
+              example: true
+
+    SendNotifResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            sent:
+              type: boolean
+              example: true
+
+    GreetingResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            delivered:
+              type: boolean
+              description: true jika berhasil dikirim, false jika target tidak punya FCM token atau pengiriman gagal
+              example: true
+            reason:
+              type: string
+              nullable: true
+              description: Alasan jika delivered false. Nilai yang mungkin — no_fcm_token, send_failed
+              enum:
+                - no_fcm_token
+                - send_failed
+              example: null
+
     ErrorResponse:
       type: object
       properties:
@@ -755,3 +1014,5 @@ tags:
     description: Endpoints untuk profil pengguna
   - name: Families
     description: Endpoints untuk manajemen family
+  - name: Notifications
+    description: Endpoints untuk push notification via FCM (subscribe, unsubscribe, broadcast, greeting)

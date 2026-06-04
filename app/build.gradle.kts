@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.k03z2s.nimons360"
+        applicationId = "com.labpro.mad"
         minSdk = 30
         targetSdk = 35
         versionCode = 1

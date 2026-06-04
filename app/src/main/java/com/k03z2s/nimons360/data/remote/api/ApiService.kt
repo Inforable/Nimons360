@@ -3,6 +3,7 @@ package com.k03z2s.nimons360.data.remote.api
 import retrofit2.Response
 import retrofit2.http.*
 import com.k03z2s.nimons360.data.remote.model.*
+import retrofit2.http.HTTP
 
 interface ApiService {
 
@@ -61,4 +62,29 @@ interface ApiService {
     suspend fun leaveFamily(
         @Body body: LeaveFamilyRequest
     ): Response<LeaveResponse>
+
+    // Notifications
+
+    // Daftarkan FCM token device ke server
+    @POST("api/notifications/subscribe")
+    suspend fun subscribeToken(
+        @Body body: FcmSubscribeRequest
+    ): Response<NotifDataResponse<SubscribeResponse>>
+
+    // Hapus FCM token device dari server — backend tidak butuh request body,
+    // identifikasi dilakukan via auth token
+    @HTTP(method = "POST", path = "api/notifications/unsubscribe", hasBody = false)
+    suspend fun unsubscribeToken(): Response<NotifDataResponse<UnsubscribeResponse>>
+
+    // Kirim notifikasi broadcast ke semua member dalam satu family
+    @POST("api/notifications/send")
+    suspend fun sendFamilyNotification(
+        @Body body: SendNotificationRequest
+    ): Response<NotifDataResponse<SendNotifResponse>>
+
+    // Kirim greeting ke satu member tertentu
+    @POST("api/notifications/greeting")
+    suspend fun sendGreeting(
+        @Body body: SendGreetingRequest
+    ): Response<NotifDataResponse<GreetingResponse>>
 }
