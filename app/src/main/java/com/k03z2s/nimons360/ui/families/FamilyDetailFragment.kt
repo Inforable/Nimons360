@@ -123,7 +123,7 @@ class FamilyDetailFragment : Fragment() {
                         // ACTIONS section — hanya untuk member
                         binding.layoutMemberActions.isVisible = true
                         binding.btnSendMessage.setOnClickListener {
-                            showSendMessageDialog()
+                            showSendMessageBottomSheet()
                         }
                         binding.btnShareFamily.setOnClickListener {
                             shareFamilyLink(detail)
@@ -246,34 +246,10 @@ class FamilyDetailFragment : Fragment() {
         dialog.show()
     }
 
-    private fun showSendMessageDialog() {
-        val dialogView = LayoutInflater.from(requireContext())
-            .inflate(R.layout.dialog_send_message, null)
-
-        val etMessage = dialogView.findViewById<TextInputEditText>(R.id.etMessage)
-        val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelMessage)
-        val btnConfirm = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnConfirmMessage)
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setView(dialogView)
-            .setCancelable(false)
-            .create()
-
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-        }
-
-        btnConfirm.setOnClickListener {
-            val message = etMessage.text.toString().trim()
-            if (message.isEmpty()) {
-                Snackbar.make(binding.root, "Please enter a message", Snackbar.LENGTH_SHORT).show()
-            } else {
-                viewModel.sendMessage(currentFamilyId, message)
-                dialog.dismiss()
-            }
-        }
-
-        dialog.show()
+    private fun showSendMessageBottomSheet() {
+        SendMessageBottomSheet { message ->
+            viewModel.sendMessage(currentFamilyId, message)
+        }.show(childFragmentManager, "SendMessageBottomSheet")
     }
 
     private fun shareFamilyLink(detail: FamilyDetail) {
