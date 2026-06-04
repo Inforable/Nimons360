@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -24,6 +25,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private lateinit var tokenManager: TokenManager
+
+    // Deep link yang ditahan saat user belum login, dibuka setelah login sukses
+    private var pendingDeepLinkUri: Uri? = null
 
     private val hideNavPages = setOf(
         R.id.loginFragment, 
@@ -81,6 +85,49 @@ class MainActivity : AppCompatActivity() {
         registerTokenExpiredReceiver()
         NetworkMonitor.start(this)
         observeNetworkStatus()
+
+        // Tangani deep link saat app dibuka dari link (cold start)
+        handleDeepLink(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // singleTask: link yang dibuka saat app sudah hidup masuk lewat sini
+        setIntent(intent)
+        handleDeepLink(intent)
+    }
+
+    private fun handleDeepLink(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != "nimons360" || data.host != "family") return
+
+        val familyId = data.pathSegments.firstOrNull()?.toIntOrNull() ?: return
+        val code = data.getQueryParameter("code") ?: ""
+
+        if (!tokenManager.isLoggedIn()) {
+            // Tahan dulu, buka setelah login berhasil (lihat reloadNavGraph)
+            pendingDeepLinkUri = data
+            return
+        }
+        navigateToFamilyDetail(familyId, code)
+    }
+
+    private fun navigateToFamilyDetail(familyId: Int, code: String) {
+        val bundle = Bundle().apply {
+            putInt("familyId", familyId)
+            putString("familyCode", code)
+        }
+        try {
+            navController.navigate(R.id.familyDetailFragment, bundle)
+        } catch (e: Exception) {
+            android.util.Log.w("MainActivity", "Deep link navigation failed: ${e.message}")
+        }
+    }
+
+    private fun consumePendingDeepLink() {
+        val uri = pendingDeepLinkUri ?: return
+        pendingDeepLinkUri = null
+        handleDeepLink(Intent(Intent.ACTION_VIEW, uri))
     }
 
     private fun setupNavigation() {
@@ -179,6 +226,8 @@ class MainActivity : AppCompatActivity() {
     fun reloadNavGraph() {
         navController.popBackStack(navController.graph?.startDestinationId ?: return, inclusive = false)
         loadNavGraph()
+        // Setelah login, buka deep link yang sempat ditahan
+        consumePendingDeepLink()
     }
 
     fun redirectToAuth() {

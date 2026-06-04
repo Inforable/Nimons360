@@ -38,14 +38,24 @@ class FamilyDetailViewModel(
     private val _actionState = MutableLiveData<ActionState>(ActionState.Idle)
     val actionState: LiveData<ActionState> get() = _actionState
 
-    fun loadFamilyDetail(familyId: Int) {
+    // Family yang sudah berhasil dimuat — cegah fetch ulang saat rotate
+    private var loadedFamilyId: Int? = null
+
+    fun loadFamilyDetail(familyId: Int, forceRefresh: Boolean = false) {
+        // Saat rotate, ViewModel + LiveData sudah memegang state; skip fetch
+        // jika family yang sama sudah dimuat sukses, kecuali diminta refresh.
+        if (!forceRefresh && loadedFamilyId == familyId && _uiState.value is DetailUiState.Success) {
+            return
+        }
         _uiState.value = DetailUiState.Loading
         viewModelScope.launch {
             familyRepository.getFamilyDetail(familyId).fold(
                 onSuccess = { detail ->
+                    loadedFamilyId = familyId
                     _uiState.value = DetailUiState.Success(detail)
                 },
                 onFailure = { exception ->
+                    loadedFamilyId = null
                     _uiState.value = DetailUiState.Error(
                         exception.message ?: "Gagal memuat detail family"
                     )

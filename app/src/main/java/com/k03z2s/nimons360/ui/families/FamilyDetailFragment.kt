@@ -159,7 +159,7 @@ class FamilyDetailFragment : Fragment() {
                 is ActionState.JoinSuccess -> {
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
                     viewModel.resetActionState()
-                    viewModel.loadFamilyDetail(currentFamilyId)
+                    viewModel.loadFamilyDetail(currentFamilyId, forceRefresh = true)
                 }
                 is ActionState.LeaveSuccess -> {
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
@@ -172,7 +172,7 @@ class FamilyDetailFragment : Fragment() {
                 }
                 is ActionState.Error -> {
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
-                        .setAction("Retry") { viewModel.loadFamilyDetail(currentFamilyId) }
+                        .setAction("Retry") { viewModel.loadFamilyDetail(currentFamilyId, forceRefresh = true) }
                         .show()
                     viewModel.resetActionState()
                 }
