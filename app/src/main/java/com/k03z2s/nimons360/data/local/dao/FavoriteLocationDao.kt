@@ -17,7 +17,7 @@ interface FavoriteLocationDao {
     suspend fun addFavorite(location: FavoriteLocationEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLocationPhoto(photo: List<LocationPhotoEntity>)
+    suspend fun insertLocationPhotos(photo: List<LocationPhotoEntity>)
 
     @Query("SELECT * FROM favorite_locations WHERE userId = :userId")
     suspend fun getLocationByUser(userId: Int): List<FavoriteLocationEntity>
