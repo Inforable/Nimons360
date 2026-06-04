@@ -3,6 +3,7 @@ package com.k03z2s.nimons360.ui.families
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,6 +19,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
+import com.k03z2s.nimons360.data.remote.model.FamilyDetail
 import com.k03z2s.nimons360.databinding.FragmentFamilyDetailBinding
 import com.k03z2s.nimons360.di.ServiceLocator
 
@@ -29,7 +31,8 @@ class FamilyDetailFragment : Fragment() {
     // Lazy ViewModel initialization
     private val viewModel: FamilyDetailViewModel by lazy {
         val familyRepository = ServiceLocator.getFamilyRepository(requireContext())
-        val factory = FamilyDetailViewModelFactory(familyRepository)
+        val notificationRepository = ServiceLocator.getNotificationRepository(requireContext())
+        val factory = FamilyDetailViewModelFactory(familyRepository, notificationRepository)
         androidx.lifecycle.ViewModelProvider(this, factory).get(FamilyDetailViewModel::class.java)
     }
 
@@ -116,6 +119,15 @@ class FamilyDetailFragment : Fragment() {
                         binding.btnLeaveAction.setOnClickListener {
                             showLeaveConfirmationDialog()
                         }
+
+                        // ACTIONS section — hanya untuk member
+                        binding.layoutMemberActions.isVisible = true
+                        binding.btnSendMessage.setOnClickListener {
+                            showSendMessageDialog()
+                        }
+                        binding.btnShareFamily.setOnClickListener {
+                            shareFamilyLink(detail)
+                        }
                     } else {
                         binding.tvMembershipStatus.isVisible = true
                         binding.cardFamilyCode.isVisible = false
@@ -126,6 +138,7 @@ class FamilyDetailFragment : Fragment() {
                             showJoinFamilyDialog()
                         }
                         binding.btnLeaveAction.isVisible = false
+                        binding.layoutMemberActions.isVisible = false
                     }
 
                     memberAdapter.submitList(detail.members)
@@ -152,6 +165,10 @@ class FamilyDetailFragment : Fragment() {
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
                     viewModel.resetActionState()
                     findNavController().navigateUp()
+                }
+                is ActionState.SendSuccess -> {
+                    Snackbar.make(binding.root, state.message, Snackbar.LENGTH_SHORT).show()
+                    viewModel.resetActionState()
                 }
                 is ActionState.Error -> {
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
@@ -227,6 +244,47 @@ class FamilyDetailFragment : Fragment() {
         }
         
         dialog.show()
+    }
+
+    private fun showSendMessageDialog() {
+        val dialogView = LayoutInflater.from(requireContext())
+            .inflate(R.layout.dialog_send_message, null)
+
+        val etMessage = dialogView.findViewById<TextInputEditText>(R.id.etMessage)
+        val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelMessage)
+        val btnConfirm = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnConfirmMessage)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        btnConfirm.setOnClickListener {
+            val message = etMessage.text.toString().trim()
+            if (message.isEmpty()) {
+                Snackbar.make(binding.root, "Please enter a message", Snackbar.LENGTH_SHORT).show()
+            } else {
+                viewModel.sendMessage(currentFamilyId, message)
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun shareFamilyLink(detail: FamilyDetail) {
+        val deepLink = "nimons360://family/${detail.id}?code=${detail.familyCode ?: ""}"
+        val shareText = "Join my family \"${detail.name}\" on Nimons360!\n$deepLink"
+
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        startActivity(Intent.createChooser(sendIntent, "Share Family Link"))
     }
 
     private fun formatDate(dateStr: String): String {

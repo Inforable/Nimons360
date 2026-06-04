@@ -8,6 +8,7 @@ import com.k03z2s.nimons360.data.remote.model.FamilyDetail
 import com.k03z2s.nimons360.data.remote.model.JoinFamilyRequest
 import com.k03z2s.nimons360.data.remote.model.LeaveFamilyRequest
 import com.k03z2s.nimons360.data.repository.FamilyRepository
+import com.k03z2s.nimons360.data.repository.NotificationRepository
 import kotlinx.coroutines.launch
 
 sealed class DetailUiState {
@@ -22,11 +23,13 @@ sealed class ActionState {
     object Loading : ActionState()
     data class JoinSuccess(val message: String) : ActionState()
     data class LeaveSuccess(val message: String) : ActionState()
+    data class SendSuccess(val message: String) : ActionState()
     data class Error(val message: String) : ActionState()
 }
 
 class FamilyDetailViewModel(
-    private val familyRepository: FamilyRepository
+    private val familyRepository: FamilyRepository,
+    private val notificationRepository: NotificationRepository
 ) : ViewModel() {
 
     private val _uiState = MutableLiveData<DetailUiState>(DetailUiState.Idle)
@@ -77,6 +80,22 @@ class FamilyDetailViewModel(
                 onFailure = { exception ->
                     _actionState.value = ActionState.Error(
                         exception.message ?: "Gagal keluar dari family"
+                    )
+                }
+            )
+        }
+    }
+
+    fun sendMessage(familyId: Int, message: String) {
+        _actionState.value = ActionState.Loading
+        viewModelScope.launch {
+            notificationRepository.sendFamilyNotification(familyId, message).fold(
+                onSuccess = {
+                    _actionState.value = ActionState.SendSuccess("Message sent to your family")
+                },
+                onFailure = { exception ->
+                    _actionState.value = ActionState.Error(
+                        exception.message ?: "Gagal mengirim pesan"
                     )
                 }
             )
