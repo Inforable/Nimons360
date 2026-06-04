@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.androidx.navigation.safeargs.kotlin)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -104,4 +105,12 @@ dependencies {
 
     // FusedLocationProvider
     implementation(libs.play.services.location)
+
+    // Firebase (BOM mengatur versi semua firebase libs secara konsisten)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging.ktx)
+
+    // ZXing — QR Code generation + scanning (Bonus B2)
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.android.embedded)
 }
