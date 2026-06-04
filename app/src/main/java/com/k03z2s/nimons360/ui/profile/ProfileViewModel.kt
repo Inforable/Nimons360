@@ -17,6 +17,10 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
     // State Update Nama
     private val _updateNameState = MutableLiveData<UpdateNameState>()
     val updateNameState: LiveData<UpdateNameState> = _updateNameState
+
+    // State Logout — true ketika unsubscribe + clear token selesai
+    private val _logoutState = MutableLiveData<Boolean>()
+    val logoutState: LiveData<Boolean> = _logoutState
     
     // Cache flag to prevent fetching on every onResume
     private var isProfileLoaded = false
@@ -77,9 +81,12 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
         }
     }
 
-    // Logout
+    // Logout — unsubscribe FCM lalu clear token, baru emit state untuk redirect
     fun logout() {
-        repository.logout()
+        viewModelScope.launch {
+            repository.logout()
+            _logoutState.value = true
+        }
     }
 
     // Reset State

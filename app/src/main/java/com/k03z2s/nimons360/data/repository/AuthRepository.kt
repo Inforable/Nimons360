@@ -1,15 +1,19 @@
 package com.k03z2s.nimons360.data.repository
 
 import android.util.Log
+import com.google.firebase.messaging.FirebaseMessaging
 import com.k03z2s.nimons360.data.remote.api.ApiService
 import com.k03z2s.nimons360.data.remote.model.LoginRequest
 import com.k03z2s.nimons360.data.remote.model.UpdateProfileRequest
 import com.k03z2s.nimons360.domain.ApiException
 import com.k03z2s.nimons360.utils.TokenManager
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 class AuthRepository(
     private val apiService: ApiService,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val notificationRepository: NotificationRepository
 ) {
     companion object {
         private const val TAG = "AuthRepository"
@@ -32,6 +36,9 @@ class AuthRepository(
                         fullName = body.data.user.fullName,
                         email = body.data.user.email
                     )
+
+                    // Daftarkan FCM token ke server (gagal subscribe tidak menggagalkan login)
+                    subscribeFcmToken()
 
                     Log.d(TAG, "Login successful")
                     Result.success(Unit)
@@ -122,12 +129,45 @@ class AuthRepository(
     }
 
     /**
-     * Logout
+     * Logout — unsubscribe FCM token SEBELUM clear token (butuh auth token).
      */
-    fun logout() {
-        Log.d(TAG, "User logged out")
+    suspend fun logout() {
+        // Unsubscribe dulu selagi token masih ada, agar device tidak lagi
+        // menerima notifikasi akun ini setelah logout.
+        notificationRepository.unsubscribeToken().onFailure {
+            Log.w(TAG, "FCM unsubscribe failed on logout: ${it.message}")
+        }
         tokenManager.clearAll()
+        Log.d(TAG, "User logged out")
     }
 
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
+
+    /**
+     * Ambil FCM token lalu daftarkan ke server. Dipanggil setelah login sukses.
+     */
+    private suspend fun subscribeFcmToken() {
+        val fcmToken = getFcmToken()
+        if (fcmToken == null) {
+            Log.w(TAG, "FCM token unavailable, skip subscribe")
+            return
+        }
+        notificationRepository.subscribeToken(fcmToken).onFailure {
+            Log.w(TAG, "FCM subscribe failed on login: ${it.message}")
+        }
+    }
+
+    private suspend fun getFcmToken(): String? = try {
+        suspendCancellableCoroutine { cont ->
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token -> if (cont.isActive) cont.resume(token) }
+                .addOnFailureListener { e ->
+                    Log.w(TAG, "getFcmToken failed", e)
+                    if (cont.isActive) cont.resume(null)
+                }
+        }
+    } catch (e: Exception) {
+        Log.w(TAG, "getFcmToken error", e)
+        null
+    }
 }

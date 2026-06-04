@@ -16,6 +16,8 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
     private var _binding: BottomSheetUserInfoBinding? = null
     private val binding get() = _binding!!
 
+    private var familyId: Int = -1
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = BottomSheetUserInfoBinding.inflate(inflater, container, false)
         return binding.root
@@ -23,6 +25,8 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        familyId = arguments?.getInt("familyId", -1) ?: -1
 
         val member = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             arguments?.getParcelable("member", MemberPresence::class.java)
@@ -52,8 +56,8 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
-        fun newInstance(member: MemberPresence) = UserInfoBottomSheetFragment().apply {
-            arguments = bundleOf("member" to member)
+        fun newInstance(member: MemberPresence, familyId: Int) = UserInfoBottomSheetFragment().apply {
+            arguments = bundleOf("member" to member, "familyId" to familyId)
         }
     }
 }

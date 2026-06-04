@@ -77,8 +77,9 @@ object ServiceLocator {
                 Log.d(TAG, "RetrofitClient is initialized, getting instance...")
                 val apiService = RetrofitClient.instance
                 val tokenManager = TokenManager(context)
+                val notificationRepo = getNotificationRepository(context)
                 Log.d(TAG, "AuthRepository created successfully")
-                AuthRepository(apiService, tokenManager)
+                AuthRepository(apiService, tokenManager, notificationRepo)
             }.also {
                 authRepository = it
             }

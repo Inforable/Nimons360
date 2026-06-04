@@ -52,6 +52,15 @@ class ProfileFragment : Fragment() {
         setupClickListeners()
         observeProfileState()
         observeUpdateNameState()
+        observeLogoutState()
+    }
+
+    private fun observeLogoutState() {
+        viewModel.logoutState.observe(viewLifecycleOwner) { done ->
+            if (done == true) {
+                (requireActivity() as MainActivity).redirectToAuth()
+            }
+        }
     }
 
     override fun onResume() {
