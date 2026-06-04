@@ -7,6 +7,7 @@ import com.k03z2s.nimons360.data.remote.RetrofitClient
 import com.k03z2s.nimons360.data.repository.AuthRepository
 import com.k03z2s.nimons360.data.repository.FamilyRepository
 import com.k03z2s.nimons360.data.repository.LocationRepository
+import com.k03z2s.nimons360.data.repository.NotificationRepository
 import com.k03z2s.nimons360.utils.TokenManager
 
 object ServiceLocator {
@@ -16,6 +17,7 @@ object ServiceLocator {
     private var familyRepository: FamilyRepository? = null
     private var locationRepository: LocationRepository? = null
     private var authRepository: AuthRepository? = null
+    private var notificationRepository: NotificationRepository? = null
     private var tokenManager: TokenManager? = null
 
     // Database
@@ -83,6 +85,26 @@ object ServiceLocator {
         }
     }
 
+    // Notification Repository
+    fun getNotificationRepository(context: Context): NotificationRepository {
+        return notificationRepository ?: synchronized(this) {
+            notificationRepository ?: run {
+                Log.d(TAG, "Creating NotificationRepository...")
+                if (!RetrofitClient.isInitialized()) {
+                    Log.e(TAG, "RetrofitClient not initialized!")
+                    throw IllegalStateException(
+                        "RetrofitClient must be initialized before accessing NotificationRepository."
+                    )
+                }
+                val apiService = RetrofitClient.instance
+                Log.d(TAG, "NotificationRepository created successfully")
+                NotificationRepository(apiService)
+            }.also {
+                notificationRepository = it
+            }
+        }
+    }
+
     // Token Manager (singleton)
     fun getTokenManager(context: Context): TokenManager {
         return tokenManager ?: synchronized(this) {
@@ -98,6 +120,7 @@ object ServiceLocator {
         familyRepository = null
         locationRepository = null
         authRepository = null
+        notificationRepository = null
         tokenManager = null
     }
 }
