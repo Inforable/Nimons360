@@ -183,6 +183,13 @@ class MapViewModel(
         }
     }
 
+    // Ambil salah satu family yang dibagikan dengan member (untuk greeting saat
+    // tab "All Families" aktif). Karena _userFamilyMap dibangun dari MY families,
+    // family apa pun di sini pasti dimiliki bersama user dan member.
+    fun getFamilyIdForMember(userId: Int): Int? {
+        return _userFamilyMap[userId]?.firstOrNull()
+    }
+
     fun isMemberInFamily(userId: Int, familyId: Int?): Boolean {
         if (familyId == null) {
             Log.d("MapViewModel", "isMemberInFamily check ALL families for userId=$userId")

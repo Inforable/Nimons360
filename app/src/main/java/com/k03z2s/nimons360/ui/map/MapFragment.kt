@@ -474,8 +474,10 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     }
 
     private fun showUserInfoBottomSheet(member: MemberPresence) {
-        // activeFilterFamilyId null saat tab "All Families" → -1 (greeting akan handle)
-        val bottomSheet = UserInfoBottomSheetFragment.newInstance(member, activeFilterFamilyId ?: -1)
+        // Saat tab "All Families" (activeFilterFamilyId null), resolve salah satu
+        // family yang dibagikan agar greeting tetap punya familyId valid.
+        val familyId = activeFilterFamilyId ?: viewModel.getFamilyIdForMember(member.userId) ?: -1
+        val bottomSheet = UserInfoBottomSheetFragment.newInstance(member, familyId)
         bottomSheet.show(parentFragmentManager, "user_info")
     }
 

@@ -5,11 +5,18 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.k03z2s.nimons360.databinding.BottomSheetUserInfoBinding
+import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.domain.model.MemberPresence
+import kotlinx.coroutines.launch
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
 
@@ -47,6 +54,60 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
         binding.tvChargingStatus.isVisible = member.isCharging
         if (member.isCharging) {
             binding.tvChargingStatus.text = "Charging"
+        }
+
+        setupGreeting(member)
+    }
+
+    private fun setupGreeting(member: MemberPresence) {
+        val now = LocalTime.now()
+        val hour = now.hour
+        // Greeting otomatis berdasarkan waktu saat ini
+        val (label, emoji, period) = when {
+            hour < 11 -> Triple("Good Morning", "🌅", "MORNING")
+            hour < 18 -> Triple("Good Afternoon", "☀️", "AFTERNOON")
+            else -> Triple("Good Night", "🌙", "NIGHT")
+        }
+        val timeStr = now.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
+
+        binding.tvGreetingEmoji.text = emoji
+        binding.tvGreetingPeriod.text = "$period · $timeStr"
+        binding.tvGreetingTitle.text = "$label!"
+        binding.btnSendGreeting.text = "Send $label $emoji"
+
+        binding.btnSendGreeting.setOnClickListener {
+            sendGreeting(member.userId, "$label! $emoji")
+        }
+    }
+
+    private fun sendGreeting(targetUserId: Int, message: String) {
+        if (familyId == -1) {
+            Toast.makeText(requireContext(), "Couldn't determine a shared family for this member", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        binding.btnSendGreeting.isEnabled = false
+        val notificationRepository = ServiceLocator.getNotificationRepository(requireContext())
+        viewLifecycleOwner.lifecycleScope.launch {
+            notificationRepository.sendGreeting(familyId, targetUserId, message).fold(
+                onSuccess = { response ->
+                    val msg = if (response.delivered) {
+                        "Greeting sent!"
+                    } else {
+                        "Greeting couldn't be delivered (recipient has notifications off)"
+                    }
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                    dismiss()
+                },
+                onFailure = { exception ->
+                    _binding?.btnSendGreeting?.isEnabled = true
+                    Toast.makeText(
+                        requireContext(),
+                        exception.message ?: "Failed to send greeting",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            )
         }
     }
 
