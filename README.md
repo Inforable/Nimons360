@@ -13,6 +13,16 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **Offline-aware** - App tetap berfungsi offline dengan graceful error handling
 - **Secure Token Storage** - EncryptedSharedPreferences dengan Android Keystore
 
+### Milestone 2 (Baru)
+
+- **Push Notifications (FCM)** - Subscribe/unsubscribe FCM token saat login/logout, terima notifikasi di foreground, background, & terminated
+- **Send Message** - Kirim pesan broadcast ke seluruh anggota family dari halaman Family Detail
+- **Send Greeting** - Kirim greeting otomatis berbasis waktu (Good Morning/Afternoon/Night) ke anggota tertentu dari peta
+- **Share Family** - Bagikan family via deep link (`nimons360://family/<id>?code=XXX`) lewat Android Sharesheet
+- **Share Family via QR Code** *(bonus)* - Generate QR dari deep link & bagikan sebagai gambar PNG; scan langsung membuka Family Detail
+- **Deep Link Handling** - Membuka link family langsung ke halaman detail (menahan link bila belum login)
+- **Responsive Layout** - Mendukung orientasi portrait & landscape dengan state yang terjaga saat rotasi
+
 ## Tech Stack
 
 ### Architecture
@@ -30,6 +40,8 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 | **Image Loading** | Glide | 4.16.0 |
 | **Security** | AndroidX Security (Encrypted SharedPreferences) | 1.1.0-alpha06 |
 | **UI** | Material Design 3 + ViewBinding | Latest |
+| **Push Notification** | Firebase Cloud Messaging (Firebase BOM) | 33.0.0 |
+| **QR Code** | ZXing (zxing-android-embedded + core) | 4.3.0 / 3.5.3 |
 
 ## Project Structure
 
@@ -89,7 +101,11 @@ ms1-k03-z2s/
    cd ms1-k03-z2s
    ```
 
-2. **Sync Gradle Dependencies**
+2. **Firebase (untuk Push Notification)**
+   - `applicationId` aplikasi adalah `com.labpro.mad` (wajib agar `google-services.json` cocok).
+   - Letakkan `google-services.json` yang disediakan asisten di folder `app/`.
+
+3. **Sync Gradle Dependencies**
    - Di Android Studio: `File --> Sync Now`
    - Atau terminal: `./gradlew build`
 
@@ -131,6 +147,18 @@ Use your ITB credentials:
 | POST | `/api/families` | Create new family |
 | POST | `/api/families/join` | Join family with code |
 | POST | `/api/families/leave` | Leave family |
+| POST | `/api/notifications/subscribe` | Daftarkan FCM token device |
+| POST | `/api/notifications/unsubscribe` | Hapus FCM token device |
+| POST | `/api/notifications/send` | Broadcast notifikasi ke anggota family |
+| POST | `/api/notifications/greeting` | Kirim greeting ke 1 anggota |
+
+> Kontrak lengkap (request/response) tersedia di `openapi.yml`.
+
+### Deep Link
+
+Format: `nimons360://family/<familyId>?code=<familyCode>`
+
+Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani oleh `MainActivity` → membuka halaman detail family. Bila penerima belum login, link ditahan dan dibuka otomatis setelah login berhasil.
 
 ### WebSocket
 
@@ -185,28 +213,60 @@ Use your ITB credentials:
 | B4 Favorite Location | 1 jam | 2 jam |
 | **Total** | **7 jam** | **23 jam** |
 
+## Team & Contribution — Milestone 2
+
+### Naufarrel (13523149)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Push Notification (FCM subscribe/unsubscribe + onNewToken) | 1 jam | 5 jam |
+| Send Message (Family notification) | 1 jam | 3 jam |
+| Send Greeting (time-based, per anggota) | 1 jam | 3 jam |
+| Share Family (deep link + Android Sharesheet) | 1 jam | 2 jam |
+| Handle Deep Link → Family Detail | 1 jam | 2 jam |
+| Responsive Home + Family Detail (portrait & landscape) | 1 jam | 3 jam |
+| B2 Share Family via QR Code (bonus) | 1 jam | 4 jam |
+| **Total** | **7 jam** | **22 jam** |
+
+
 ## Screenshots
 
-### Authentication
+### Milestone 1
+
+#### Authentication
 ![Autentikasi](screenshot/Autentikasi.jpeg)
 
-### Home
+#### Home
 ![Home](screenshot/Home.jpeg)
 
-### Map & Location Tracking
+#### Map & Location Tracking
 ![Map](screenshot/Map.jpeg)
 
-### Family Management
+#### Family Management
 ![Family Detail](screenshot/Family-Detail.jpeg)
 
-### Create Family
+#### Create Family
 ![Create Family](screenshot/Create-Family.jpeg)
 
-### Mark Favorite Location
+#### Mark Favorite Location
 ![Mark Favorite Location](screenshot/Mark-Favorite-Location.jpeg)
 
-### User Profile
+#### User Profile
 ![Profile](screenshot/Profile.jpeg)
+
+### Milestone 1
+
+#### Send Message (Family Detail)
+![Send Message](screenshot/Send-Message.jpeg)
+
+#### Send Greeting (Map - User Info)
+![Send Greeting](screenshot/Send-Greeting.jpeg)
+
+#### Share Family (Link & QR Code)
+![Share Family QR](screenshot/Share-Family-QR.jpeg)
+
+#### Responsive — Landscape
+![Home Landscape](screenshot/Home-Landscape.jpeg)
+![Family Detail Landscape](screenshot/Family-Detail-Landscape.jpeg)
 
 ## License
 
@@ -215,5 +275,5 @@ Tugas Besar IF3210 Pengembangan Aplikasi Piranti Bergerak
 
 ---
 
-**Last Updated:** April 17, 2026  
-**Version:** 1.0.0
+**Last Updated:** June 5, 2026  
+**Version:** 2.0.0 (Milestone 2)
