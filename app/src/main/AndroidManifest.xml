@@ -51,8 +51,4 @@
                 android:resource="@xml/provider_paths" />
         </provider>
     </application>
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
 </manifest>
