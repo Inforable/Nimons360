@@ -41,6 +41,10 @@
             </intent-filter>
         </activity>
 
+        <!-- Foreground services — Map Extended (Anggota C) -->
+        <service android:name=".service.LocationService" android:foregroundServiceType="location" />
+        <service android:name=".service.PinDownloadService" android:foregroundServiceType="dataSync" />
+
         <!-- FCM: terima push notification dan refresh token -->
         <service
             android:name=".service.NimonsFirebaseService"
@@ -49,8 +53,7 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
-        <!-- FileProvider: untuk share QR code sebagai gambar (Bonus B2) -->
+        <!-- FileProvider: foto lokasi (Anggota C) + share QR code sebagai gambar (Bonus B2) -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -58,9 +61,8 @@
             android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
+                android:resource="@xml/provider_paths" />
         </provider>
 
     </application>
-
 </manifest>

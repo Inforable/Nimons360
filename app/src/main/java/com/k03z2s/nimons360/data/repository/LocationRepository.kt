@@ -10,6 +10,7 @@ import com.k03z2s.nimons360.domain.ApiException
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.k03z2s.nimons360.domain.model.MemberPresence
+import com.k03z2s.nimons360.data.local.entity.LocationPhotoEntity
 
 class LocationRepository(
     private val favoriteLocationDao: FavoriteLocationDao
@@ -39,6 +40,13 @@ class LocationRepository(
      */
     fun getFavoriteLocations(userId: Int): LiveData<List<FavoriteLocationEntity>> {
         return favoriteLocationDao.getAllFavorites(userId)
+    }
+
+    /**
+     * Ambil foto untuk favorite location tertentu
+     */
+    suspend fun getPhotosByLocationId(locationId: Int): List<LocationPhotoEntity> {
+        return favoriteLocationDao.getPhotosByLocationId(locationId)
     }
 
     /**

@@ -113,4 +113,7 @@ dependencies {
     // ZXing — QR Code generation + scanning (Bonus B2)
     implementation(libs.zxing.core)
     implementation(libs.zxing.android.embedded)
+
+    // Photo handling / ActivityResultLauncher — Map Extended (Anggota C)
+    implementation("androidx.activity:activity-ktx:1.8.2")
 }
