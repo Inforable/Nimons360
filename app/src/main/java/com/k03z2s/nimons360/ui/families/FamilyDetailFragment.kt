@@ -128,6 +128,11 @@ class FamilyDetailFragment : Fragment() {
                         binding.btnShareFamily.setOnClickListener {
                             shareFamilyLink(detail)
                         }
+                        binding.btnShareQr.setOnClickListener {
+                            ShareFamilyQrBottomSheet
+                                .newInstance(detail.id, detail.familyCode ?: "", detail.name)
+                                .show(childFragmentManager, "ShareFamilyQrBottomSheet")
+                        }
                     } else {
                         binding.tvMembershipStatus.isVisible = true
                         binding.cardFamilyCode.isVisible = false
