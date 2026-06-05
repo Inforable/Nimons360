@@ -17,6 +17,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import okhttp3.Dispatcher
+import java.lang.Exception
 
 
 class MapViewModel(
@@ -224,15 +226,17 @@ class MapViewModel(
     }
 
     fun deleteFavoriteLocation(id: Int, userId: Int) {
-        viewModelScope.launch {
-            locationRepository.deleteFavoriteLocation(id, userId).fold(
-                onSuccess = {
-                    Log.d("MapViewModel", "Favorite location deleted")
-                },
-                onFailure = { exception ->
-                    Log.e("MapViewModel", "Failed to delete favorite location: ${exception.message}")
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO){
+            val photos = locationRepository.getPhotosByLocationId(id)
+            for (photo in photos){
+                try {
+                    val file = java.io.File(photo.filePath)
+                    if (file.exists()) file.delete()
+                } catch (e: Exception) {
+                    android.util.Log.e("MapViewModel", "Failed to delete file: ${e.message}")
                 }
-            )
+            }
+            locationRepository.deleteFavoriteLocation(id, userId)
         }
     }
 
