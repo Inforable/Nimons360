@@ -35,11 +35,24 @@ class LocationService : Service() {
         super.onCreate()
         tokenManager = TokenManager(this)
         locationRepository = ServiceLocator.getLocationRepository(this)
-        
+        createNotificationChannel()
+        startForeground(1001, buildForegroundNotification())
+
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         registerReceiver(batteryReceiver, filter)
 
         setupLocationUpdates()
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channelId = "location_service_channel"
+            val channel = NotificationChannel(
+                channelId, "Background Location Service", NotificationManager.IMPORTANCE_LOW
+            )
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+        }
     }
 
     @SuppressLint("MissingPermission")
@@ -84,7 +97,6 @@ class LocationService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(1001, buildForegroundNotification())
         return START_STICKY
     }
 
@@ -100,18 +112,12 @@ class LocationService : Service() {
 
     private fun buildForegroundNotification(): Notification {
         val channelId = "location_service_channel"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                channelId, "Background Location Service", NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(channel)
-        }
-
         return NotificationCompat.Builder(this, channelId)
             .setContentTitle("Nimons360")
             .setContentText("Aplikasi membagikan lokasi di background")
             .setSmallIcon(R.mipmap.ic_launcher)
+            .setOngoing(true)
+            .setAutoCancel(false)
             .build()
     }
 }
