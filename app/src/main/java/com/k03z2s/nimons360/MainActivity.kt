@@ -85,9 +85,25 @@ class MainActivity : AppCompatActivity() {
         registerTokenExpiredReceiver()
         NetworkMonitor.start(this)
         observeNetworkStatus()
-
+        handleTerminatedNotificationPayload(intent)
         // Tangani deep link saat app dibuka dari link (cold start)
         handleDeepLink(intent)
+    }
+
+    private fun handleTerminatedNotificationPayload(intent: Intent?) {
+        val extras = intent?.extras
+        if (extras != null){
+            val message = extras.getString("message")
+            val title = extras.getString("title") ?: "Family Notification"
+
+            if (message != null){
+                android.app.AlertDialog.Builder(this)
+                    .setTitle(title)
+                    .setMessage(message)
+                    .setPositiveButton("Tutup", null)
+                    .show()
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
