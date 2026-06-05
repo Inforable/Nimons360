@@ -133,7 +133,14 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
         binding.fabMyLocation.setOnClickListener {
             viewModel.myLocation.value?.let { loc ->
-                binding.mapView.controller.animateTo(GeoPoint(loc.latitude, loc.longitude))
+                val geoPoint = org.osmdroid.util.GeoPoint(loc.latitude, loc.longitude)
+                binding.mapView.controller.animateTo(geoPoint)
+                binding.mapView.controller.setZoom(18.0)
+            } ?: run {
+                com.google.android.material.snackbar.Snackbar.make(
+                    binding.root, "Lokasi belum ditemukan",
+                    com.google.android.material.snackbar.Snackbar.LENGTH_SHORT
+                ).show()
             }
         }
 
