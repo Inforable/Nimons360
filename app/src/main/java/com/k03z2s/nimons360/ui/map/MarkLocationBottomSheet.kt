@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -49,6 +50,11 @@ class MarkLocationBottomSheet : BottomSheetDialogFragment() {
     private val requestCameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) launchCamera()
         else Toast.makeText(requireContext(), "Camera permission denied", Toast.LENGTH_SHORT).show()
+    }
+
+    private val requestGalleryPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) launchGallery()
+        else Toast.makeText(requireContext(), "Storage permission denied", Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -96,7 +102,16 @@ class MarkLocationBottomSheet : BottomSheetDialogFragment() {
         }
 
         binding.btnGaleri.setOnClickListener {
-            pickMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            val galleryPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Manifest.permission.READ_MEDIA_IMAGES
+            } else {
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            }
+            if (ContextCompat.checkSelfPermission(requireContext(), galleryPermission) == PackageManager.PERMISSION_GRANTED) {
+                launchGallery()
+            } else {
+                requestGalleryPermission.launch(galleryPermission)
+            }
         }
         binding.btnKamera.setOnClickListener {
             if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
@@ -115,6 +130,10 @@ class MarkLocationBottomSheet : BottomSheetDialogFragment() {
         tempFile.createNewFile()
         tempCameraUri = FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider", tempFile)
         takePictureLauncher.launch(tempCameraUri)
+    }
+
+    private fun launchGallery() {
+        pickMediaLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     }
 
     private fun saveLocationToDatabase() {

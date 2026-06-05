@@ -1,15 +1,19 @@
 package com.k03z2s.nimons360
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -28,6 +32,11 @@ class MainActivity : AppCompatActivity() {
 
     // Deep link yang ditahan saat user belum login, dibuka setelah login sukses
     private var pendingDeepLinkUri: Uri? = null
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* granted or denied, tidak perlu aksi tambahan */ }
+
 
     private val hideNavPages = setOf(
         R.id.loginFragment, 
@@ -88,6 +97,21 @@ class MainActivity : AppCompatActivity() {
         handleTerminatedNotificationPayload(intent)
         // Tangani deep link saat app dibuka dari link (cold start)
         handleDeepLink(intent)
+        requestNotificationPermissionIfNeeded()
+        if (tokenManager.isLoggedIn()) {
+            val serviceIntent = Intent(this, com.k03z2s.nimons360.service.LocationService::class.java)
+            androidx.core.content.ContextCompat.startForegroundService(this, serviceIntent)
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
     }
 
     private fun handleTerminatedNotificationPayload(intent: Intent?) {
