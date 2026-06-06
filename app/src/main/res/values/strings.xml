@@ -27,4 +27,12 @@
     <!-- B4: Share Story Instagram -->
     <string name="meta_app_id">1278934994266407</string>
     <string name="desc_share_story">Bagikan peta ke Instagram Story</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="desc_back">Kembali</string>
+    <string name="desc_close">Tutup</string>
+    <string name="desc_copy_family_code">Salin kode keluarga</string>
+    <string name="desc_edit_profile_icon">Ubah foto profil</string>
+    <string name="desc_edit_family_icon">Ubah ikon keluarga</string>
+    <string name="desc_search_map">Cari lokasi atau anggota</string>
 </resources>

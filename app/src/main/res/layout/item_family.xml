@@ -47,12 +47,12 @@
 
     <ImageButton
         android:id="@+id/btnPin"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_pin_outline"
         android:contentDescription="@string/desc_toggle_pin"
-        android:padding="6dp"
+        android:padding="12dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />

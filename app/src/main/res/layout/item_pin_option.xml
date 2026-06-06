@@ -49,14 +49,14 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPinAction"
             android:layout_width="match_parent"
-            android:layout_height="36dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="Unduh"
             android:textSize="12sp"
             android:textAllCaps="false"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:minHeight="0dp"
+            android:minHeight="48dp"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

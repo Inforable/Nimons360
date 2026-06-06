@@ -38,12 +38,14 @@
 
             <ImageButton
                 android:id="@+id/btnClose"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
+                android:padding="12dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:contentDescription="@string/desc_close"
                 app:tint="?attr/colorOnSurfaceVariant" />
         </RelativeLayout>
         
@@ -115,7 +117,8 @@
                 android:id="@+id/btnEdit"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:text="Edit"
@@ -129,7 +132,8 @@
                 android:id="@+id/btnDelete"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="Delete"

@@ -143,13 +143,14 @@
 
                         <ImageButton
                             android:id="@+id/btnCopyCode"
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
                             android:layout_alignParentEnd="true"
                             android:layout_centerVertical="true"
                             android:background="@drawable/bg_icon_btn_primary"
                             android:src="@drawable/ic_copy_white"
-                            android:padding="10dp"
+                            android:padding="12dp"
+                            android:contentDescription="@string/desc_copy_family_code"
                             app:tint="?attr/colorOnPrimary"/>
                     </RelativeLayout>
                 </androidx.cardview.widget.CardView>
@@ -417,7 +418,8 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnJoinAction"
                         android:layout_width="match_parent"
-                        android:layout_height="56dp"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                         android:text="Join Family"
                         android:textSize="16sp"
                         android:textColor="?attr/colorOnPrimary"

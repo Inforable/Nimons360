@@ -46,12 +46,14 @@
 
             <ImageButton
                 android:id="@+id/btnClose"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
+                android:padding="12dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:contentDescription="@string/desc_close"
                 app:tint="?attr/colorOnSurfaceVariant" />
         </RelativeLayout>
 
@@ -200,7 +202,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSave"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:text="Save Location"
             android:textAllCaps="false"
             android:textSize="16sp"
@@ -211,7 +214,8 @@
             android:id="@+id/btnCancel"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:text="Cancel"
             android:textColor="?attr/colorOnSurface"
             android:textAllCaps="false"
