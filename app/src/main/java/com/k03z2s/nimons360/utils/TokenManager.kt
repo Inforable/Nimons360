@@ -53,7 +53,32 @@ class TokenManager(context: Context) {
     fun isTokenValid(): Boolean {
         return getToken() != null && isLoggedIn()
     }
+    
+    // Preferences
+    fun setLocationSharingEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("pref_location_sharing", enabled).apply()
+    }
+    
+    fun isLocationSharingEnabled(): Boolean {
+        return prefs.getBoolean("pref_location_sharing", true) // Default true
+    }
+    
+    fun setNotificationsEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean("pref_notifications", enabled).apply()
+    }
+    
+    fun isNotificationsEnabled(): Boolean {
+        return prefs.getBoolean("pref_notifications", true) // Default true
+    }
 
     // Logout
-    fun clearAll() = prefs.edit().clear().apply()
+    fun clearAll() {
+        val locEnabled = isLocationSharingEnabled()
+        val notifEnabled = isNotificationsEnabled()
+        
+        prefs.edit().clear()
+            .putBoolean("pref_location_sharing", locEnabled)
+            .putBoolean("pref_notifications", notifEnabled)
+            .apply()
+    }
 }
