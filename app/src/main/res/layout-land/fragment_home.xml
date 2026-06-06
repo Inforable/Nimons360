@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:background="#F5F5F5">
+        android:background="?android:attr/colorBackground">
 
         <!-- Kolom kiri: My Families -->
         <androidx.core.widget.NestedScrollView
@@ -34,7 +34,7 @@
                     android:text="My Families"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:letterSpacing="0.1" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -77,7 +77,7 @@
                     android:text="Discover Families"
                     android:textSize="12sp"
                     android:textStyle="bold"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:letterSpacing="0.1" />
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -103,7 +103,7 @@
         android:src="@drawable/ic_add"
         android:contentDescription="Add New Family"
         app:backgroundTint="@color/surfaceColorLightBlue"
-        app:tint="@color/primaryColor"
+        app:tint="?attr/colorPrimary"
         app:elevation="4dp" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

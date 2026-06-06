@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@android:color/white">
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                 android:text="Mark Location"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#000000"/>
+                android:textColor="?attr/colorOnSurface"/>
 
             <CheckBox
                 android:id="@+id/cbIsFavorite"
@@ -52,7 +52,7 @@
                 android:layout_centerVertical="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="#888888" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </RelativeLayout>
 
         <TextView
@@ -61,7 +61,7 @@
             android:text="LOCATION"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
 
         <com.google.android.material.chip.Chip
@@ -70,7 +70,7 @@
             android:layout_height="wrap_content"
             android:text="Use my current location"
             app:chipBackgroundColor="#E3F2FD"
-            android:textColor="#1976D2"
+            android:textColor="?attr/colorPrimary"
             android:layout_marginBottom="12dp"/>
 
         <LinearLayout
@@ -114,7 +114,7 @@
             android:text="NAME"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -135,7 +135,7 @@
             android:text="DESCRIPTION"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -143,7 +143,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:boxBackgroundColor="#F5F5F5">
+            app:boxBackgroundColor="?attr/colorSurfaceVariant">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etLocationDesc"
                 android:layout_width="match_parent"
@@ -159,7 +159,7 @@
             android:text="PHOTOS"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
 
         <LinearLayout
@@ -176,7 +176,7 @@
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:text="Camera"
-                android:textColor="#424242"/>
+                android:textColor="?attr/colorOnSurfaceVariant"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGaleri"
@@ -186,7 +186,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="Gallery"
-                android:textColor="#424242"/>
+                android:textColor="?attr/colorOnSurfaceVariant"/>
         </LinearLayout>
 
         <TextView
@@ -213,10 +213,10 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Cancel"
-            android:textColor="#000000"
+            android:textColor="?attr/colorOnSurface"
             android:textAllCaps="false"
             android:textSize="16sp"
             app:cornerRadius="12dp"
-            app:strokeColor="#DDDDDD" />
+            app:strokeColor="?attr/colorOutline" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

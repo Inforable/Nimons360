@@ -26,7 +26,7 @@
             android:layout_height="28dp"
             android:layout_gravity="center"
             android:src="@drawable/ic_logout"
-            app:tint="#E53935"
+            app:tint="?attr/colorError"
             android:contentDescription="Sign Out" />
 
     </FrameLayout>
@@ -38,7 +38,7 @@
         android:text="Sign Out"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="#000000"
+        android:textColor="?attr/colorOnSurface"
         android:layout_marginBottom="8dp" />
 
     <!-- Confirmation message -->
@@ -47,7 +47,7 @@
         android:layout_height="wrap_content"
         android:text="Are you sure you want to sign out?"
         android:textSize="13sp"
-        android:textColor="#888888"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:gravity="center"
         android:layout_marginBottom="24dp" />
 
@@ -67,8 +67,8 @@
             android:layout_weight="1"
             android:layout_marginEnd="8dp"
             android:text="Cancel"
-            android:textColor="#000000"
-            app:strokeColor="#DDDDDD"
+            android:textColor="?attr/colorOnSurface"
+            app:strokeColor="?attr/colorOutline"
             app:cornerRadius="8dp" />
 
         <!-- Sign Out -->
@@ -79,8 +79,8 @@
             android:layout_weight="1"
             android:layout_marginStart="8dp"
             android:text="Sign Out"
-            android:textColor="@color/white"
-            android:backgroundTint="#E53935"
+            android:textColor="?attr/colorOnError"
+            android:backgroundTint="?attr/colorError"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

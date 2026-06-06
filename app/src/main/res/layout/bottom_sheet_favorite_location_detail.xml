@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@android:color/white">
+    android:background="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,8 +34,8 @@
                 android:text="Location Name"
                 android:textSize="22sp"
                 android:textStyle="bold"
-                android:textColor="#000000"/>
-            
+                android:textColor="?attr/colorOnSurface"/>
+
             <ImageButton
                 android:id="@+id/btnClose"
                 android:layout_width="32dp"
@@ -44,7 +44,7 @@
                 android:layout_centerVertical="true"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@android:drawable/ic_menu_close_clear_cancel"
-                app:tint="#888888" />
+                app:tint="?attr/colorOnSurfaceVariant" />
         </RelativeLayout>
         
         <com.google.android.material.chip.Chip
@@ -55,7 +55,7 @@
             app:chipIcon="@drawable/ic_marker_favorite"
             app:chipIconTint="#F44336"
             app:chipBackgroundColor="#E3F2FD"
-            android:textColor="#1976D2"
+            android:textColor="?attr/colorPrimary"
             android:layout_marginBottom="16dp"/>
             
         <TextView
@@ -64,7 +64,7 @@
             android:text="PHOTOS"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
             
         <HorizontalScrollView
@@ -94,7 +94,7 @@
             android:text="DESCRIPTION"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="#555555"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp"/>
             
         <TextView
@@ -102,7 +102,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Description goes here."
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp"
             android:layout_marginBottom="24dp"/>
             
@@ -119,11 +119,11 @@
                 android:layout_weight="1"
                 android:layout_marginEnd="8dp"
                 android:text="Edit"
-                android:textColor="#1976D2"
+                android:textColor="?attr/colorPrimary"
                 android:textAllCaps="false"
                 android:textSize="16sp"
                 app:cornerRadius="12dp"
-                app:strokeColor="#1976D2" />
+                app:strokeColor="?attr/colorPrimary" />
                 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelete"
@@ -133,11 +133,11 @@
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:text="Delete"
-                android:textColor="#D32F2F"
+                android:textColor="?attr/colorError"
                 android:textAllCaps="false"
                 android:textSize="16sp"
                 app:cornerRadius="12dp"
-                app:strokeColor="#D32F2F" />
+                app:strokeColor="?attr/colorError" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

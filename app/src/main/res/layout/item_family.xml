@@ -36,7 +36,7 @@
         android:layout_marginEnd="8dp"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:maxLines="1"
         android:ellipsize="end"
         tools:text="Nama Keluarga"

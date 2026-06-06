@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:text="-6.8913, 107.6101"
             android:textSize="14sp"
-            android:textColor="#333333"
+            android:textColor="?attr/colorOnSurface"
             android:fontFamily="monospace"
             android:layout_toEndOf="@id/ivDotIndicator"
             android:layout_centerVertical="true"
@@ -37,7 +37,7 @@
             android:layout_height="wrap_content"
             android:text="2 min ago"
             android:textSize="12sp"
-            android:textColor="#757575"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true" />
 

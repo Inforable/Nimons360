@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    android:background="#F2F2F7">
+    android:background="?android:attr/colorBackground">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/layoutContent"
@@ -30,8 +30,8 @@
                 android:drawablePadding="8dp"
                 android:hint="@string/hint_search_families"
                 android:textSize="15sp"
-                android:textColor="@color/textPrimary"
-                android:textColorHint="@color/textSecondary"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:inputType="text"
@@ -54,7 +54,7 @@
                     android:text="@string/filter_all"
                     android:textSize="13sp"
                     android:backgroundTint="@color/primaryColor"
-                    android:textColor="@color/white" />
+                    android:textColor="?attr/colorOnPrimary" />
 
                 <Button
                     android:id="@+id/btnFilterMyFamilies"
@@ -63,7 +63,7 @@
                     android:layout_height="36dp"
                     android:text="@string/filter_my_families"
                     android:textSize="13sp"
-                    android:textColor="@color/text_primary" />
+                    android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
 
             <TextView
@@ -74,7 +74,7 @@
                 android:layout_marginBottom="8dp"
                 android:text="@string/label_pinned"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.05" />
 
             <androidx.cardview.widget.CardView
@@ -85,7 +85,7 @@
                 android:layout_marginBottom="24dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/white">
+                app:cardBackgroundColor="?attr/colorSurface">
 
                 <!-- Grid 2 kolom untuk landscape -->
                 <androidx.recyclerview.widget.RecyclerView
@@ -107,7 +107,7 @@
                 android:layout_marginBottom="8dp"
                 android:text="@string/label_all_families"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.05" />
 
             <androidx.cardview.widget.CardView
@@ -118,7 +118,7 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="1dp"
-                app:cardBackgroundColor="@color/white">
+                app:cardBackgroundColor="?attr/colorSurface">
 
                 <!-- Grid 2 kolom untuk landscape -->
                 <androidx.recyclerview.widget.RecyclerView
@@ -152,7 +152,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/loading_more"
                     android:textSize="14sp"
-                    android:textColor="@color/text_secondary" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <!-- Pagination Info -->
@@ -171,7 +171,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/page_info"
                     android:textSize="12sp"
-                    android:textColor="@color/text_secondary" />
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
             <TextView
@@ -182,7 +182,7 @@
                 android:gravity="center"
                 android:text="No families found"
                 android:textSize="16sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -202,7 +202,7 @@
         android:layout_margin="24dp"
         android:src="@drawable/ic_add"
         app:backgroundTint="@color/surfaceColorLightBlue"
-        app:tint="@color/primaryColor"
+        app:tint="?attr/colorPrimary"
         app:elevation="4dp" />
 
 </FrameLayout>

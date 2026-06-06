@@ -28,7 +28,7 @@
         android:gravity="center"
         android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnPrimary"
         android:text="R" />
 
     <!-- Nama -->
@@ -40,7 +40,7 @@
         android:layout_marginBottom="4dp"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary"
+        android:textColor="?attr/colorOnSurface"
         android:maxLines="1"
         android:ellipsize="end"
         android:text="Rafi Naufal" />
@@ -53,7 +53,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="20dp"
         android:textSize="14sp"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:maxLines="1"
         android:ellipsize="end"
         android:text="rafi.naufal@example.com" />
@@ -96,14 +96,14 @@
                 android:layout_height="wrap_content"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:text="64%" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/label_battery" />
 
             <TextView
@@ -144,7 +144,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="13sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:gravity="center"
                 android:maxLines="2"
                 android:text="-6.890, 107.611" />
@@ -153,7 +153,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/label_location" />
         </LinearLayout>
 
@@ -186,14 +186,14 @@
                 android:layout_height="wrap_content"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_primary"
+                android:textColor="?attr/colorOnSurface"
                 android:text="Wi-Fi" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/label_network" />
         </LinearLayout>
     </LinearLayout>
@@ -213,7 +213,7 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="12dp"
         android:text="SEND A GREETING"
-        android:textColor="@color/text_secondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="12sp"
         android:textStyle="bold"
         android:letterSpacing="0.05" />
@@ -242,7 +242,7 @@
                 android:layout_height="44dp"
                 app:cardCornerRadius="10dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/white">
+                app:cardBackgroundColor="?attr/colorSurface">
 
                 <TextView
                     android:id="@+id/tvGreetingEmoji"
@@ -264,7 +264,7 @@
                     android:id="@+id/tvGreetingPeriod"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="11sp"
                     android:letterSpacing="0.03"
                     tools:text="MORNING · 9:41 AM" />
@@ -274,7 +274,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/primaryColor"
+                    android:textColor="?attr/colorPrimary"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     tools:text="Good Morning!" />
@@ -284,7 +284,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Auto-selected based on current time"
-                    android:textColor="@color/text_secondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -298,7 +298,7 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="12dp"
         android:textSize="16sp"
-        android:textColor="@color/white"
+        android:textColor="?attr/colorOnPrimary"
         android:backgroundTint="@color/primaryColor"
         app:cornerRadius="26dp"
         tools:text="Send Good Morning 🌅" />
@@ -312,6 +312,6 @@
         android:layout_marginHorizontal="16dp"
         android:text="@string/action_close"
         android:textSize="16sp"
-        android:textColor="@color/text_primary" />
+        android:textColor="?attr/colorOnSurface" />
 
 </LinearLayout>

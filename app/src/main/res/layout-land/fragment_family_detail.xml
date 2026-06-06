@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="?attr/colorSurface"
     tools:context=".ui.families.FamilyDetailFragment">
 
     <LinearLayout
@@ -27,7 +27,7 @@
                 android:layout_width="72dp"
                 android:layout_height="72dp"
                 app:cardCornerRadius="14dp"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurface"
                 app:cardElevation="0dp">
 
                 <ImageView
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:textColor="@color/white"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 tools:text="Maulana Family" />
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/white_70"
+                android:textColor="?attr/colorOnPrimary"
                 android:textSize="12sp"
                 tools:text="4 members • Created Mar 2024" />
 
@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                app:cardBackgroundColor="@color/white"
+                app:cardBackgroundColor="?attr/colorSurface"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp">
 
@@ -95,7 +95,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="FAMILY CODE"
-                        android:textColor="@color/primaryColor"
+                        android:textColor="?attr/colorPrimary"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -106,7 +106,7 @@
                         android:layout_below="@id/tvFamilyCodeLabel"
                         android:layout_marginTop="6dp"
                         android:letterSpacing="0.2"
-                        android:textColor="@color/textPrimary"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="20sp"
                         android:textStyle="bold"
                         tools:text="MFA287" />
@@ -117,7 +117,7 @@
                         android:layout_below="@id/tvFamilyCode"
                         android:layout_marginTop="4dp"
                         android:text="Share this code so others can join"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="11sp" />
 
                     <ImageButton
@@ -129,7 +129,7 @@
                         android:background="@drawable/bg_icon_btn_primary"
                         android:src="@drawable/ic_copy_white"
                         android:padding="8dp"
-                        app:tint="@color/white" />
+                        app:tint="?attr/colorOnPrimary" />
                 </RelativeLayout>
             </androidx.cardview.widget.CardView>
 
@@ -191,7 +191,7 @@
                         android:layout_alignParentStart="true"
                         android:layout_centerVertical="true"
                         android:text="MEMBERS"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -202,7 +202,7 @@
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:text="Hide"
-                        android:textColor="@color/primaryColor"
+                        android:textColor="?attr/colorPrimary"
                         android:textSize="12sp"
                         android:textStyle="bold"
                         android:background="?attr/selectableItemBackground"
@@ -243,7 +243,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
                         android:text="ACTIONS"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -278,7 +278,7 @@
                                     android:layout_height="22dp"
                                     android:layout_gravity="center"
                                     android:src="@drawable/ic_message"
-                                    app:tint="@color/primary_blue"
+                                    app:tint="?attr/colorPrimary"
                                     android:contentDescription="Send Message" />
                             </FrameLayout>
 
@@ -288,7 +288,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="16dp"
                                 android:text="Send Message"
-                                android:textColor="@color/textPrimary"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="16sp" />
 
                             <ImageView
@@ -340,7 +340,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="16dp"
                                 android:text="Share Family Link"
-                                android:textColor="@color/textPrimary"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="16sp" />
 
                             <ImageView
@@ -391,7 +391,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginStart="16dp"
                                 android:text="Share via QR Code"
-                                android:textColor="@color/textPrimary"
+                                android:textColor="?attr/colorOnSurface"
                                 android:textSize="16sp" />
 
                             <ImageView
@@ -418,7 +418,7 @@
                         android:layout_height="52dp"
                         android:text="Join Family"
                         android:textSize="16sp"
-                        android:textColor="@color/white"
+                        android:textColor="?attr/colorOnPrimary"
                         android:backgroundTint="@color/primaryColor"
                         app:cornerRadius="26dp"
                         android:visibility="gone"
@@ -430,7 +430,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="You'll need the family code to join"
-                        android:textColor="@color/textSecondary"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="12sp"
                         android:visibility="gone"
                         tools:visibility="gone" />
@@ -441,7 +441,7 @@
                         android:layout_height="wrap_content"
                         android:padding="16dp"
                         android:text="Leave Family"
-                        android:textColor="@color/errorColor"
+                        android:textColor="?attr/colorError"
                         android:background="?attr/selectableItemBackground"
                         android:visibility="gone"
                         tools:visibility="visible" />
@@ -464,7 +464,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:textColor="@color/errorColor"
+        android:textColor="?attr/colorError"
         android:visibility="gone"
         tools:text="Error message" />
 

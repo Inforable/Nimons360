@@ -7,7 +7,7 @@
     android:layout_marginBottom="8dp"
     app:cardCornerRadius="12dp"
     app:cardElevation="2dp"
-    app:cardBackgroundColor="#FFFFFF">
+    app:cardBackgroundColor="?attr/colorSurface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -36,7 +36,7 @@
             android:text="Family Name"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#000000"
+            android:textColor="?attr/colorOnSurface"
             android:maxLines="1"
             android:ellipsize="end" />
 
@@ -55,8 +55,8 @@
             android:layout_height="wrap_content"
             android:text="Join"
             android:textSize="12sp"
-            android:textColor="@color/primaryColor"
-            android:backgroundTint="@color/surfaceColorLightBlue"
+            android:textColor="?attr/colorOnPrimaryContainer"
+            android:backgroundTint="?attr/colorPrimaryContainer"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

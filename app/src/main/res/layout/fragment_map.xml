@@ -14,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/white"
+        android:background="?attr/colorSurface"
         android:elevation="4dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp">
@@ -30,8 +30,8 @@
             android:drawablePadding="8dp"
             android:hint="@string/hint_search_map"
             android:textSize="15sp"
-            android:textColor="@color/textPrimary"
-            android:textColorHint="@color/textSecondary"
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:inputType="text"
@@ -66,7 +66,7 @@
                     android:text="@string/filter_all_families"
                     android:textSize="13sp"
                     android:backgroundTint="@color/primary_blue"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minHeight="0dp"
@@ -113,8 +113,8 @@
         android:layout_marginBottom="150dp"
         android:src="@drawable/ic_my_location"
         android:contentDescription="@string/desc_my_location"
-        app:backgroundTint="@color/white"
-        app:tint="@color/primary_blue"
+        app:backgroundTint="?attr/colorSurface"
+        app:tint="?attr/colorPrimary"
         app:fabSize="mini"
         app:elevation="4dp" />
 
@@ -128,8 +128,8 @@
         android:layout_marginBottom="204dp"
         android:src="@drawable/ic_share_story"
         android:contentDescription="@string/desc_share_story"
-        app:backgroundTint="@color/white"
-        app:tint="@color/primary_blue"
+        app:backgroundTint="?attr/colorSurface"
+        app:tint="?attr/colorPrimary"
         app:fabSize="mini"
         app:elevation="4dp" />
 
@@ -150,7 +150,7 @@
         android:layout_marginBottom="16dp"
         app:cardCornerRadius="16dp"
         app:cardElevation="4dp"
-        app:cardBackgroundColor="@color/white">
+        app:cardBackgroundColor="?attr/colorSurface">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -173,7 +173,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:textColor="@color/white"
+                    android:textColor="?attr/colorOnPrimary"
                     android:textSize="24sp"
                     android:textStyle="bold"
                     android:text="Y" />
@@ -193,7 +193,7 @@
                     android:layout_height="wrap_content"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="@color/textPrimary"
+                    android:textColor="?attr/colorOnSurface"
                     android:text="Your Name" />
 
                 <!-- Email -->
@@ -202,7 +202,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="12sp"
-                    android:textColor="@color/textSecondary"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:layout_marginTop="4dp"
                     android:text="your.email@example.com" />
 
@@ -226,15 +226,15 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_battery_std"
-                            android:tint="@color/primaryColor"
+                            android:tint="?attr/colorPrimary"
                             android:contentDescription="Battery" />
 
                         <TextView
                             android:id="@+id/tvBatteryLevel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="10sp"
-                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:layout_marginTop="2dp"
                             android:text="92%" />
                     </LinearLayout>
@@ -251,15 +251,15 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_location_pin"
-                            android:tint="@color/errorColor"
+                            android:tint="?attr/colorError"
                             android:contentDescription="Location" />
 
                         <TextView
                             android:id="@+id/tvLocationCoord"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="10sp"
-                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:layout_marginTop="2dp"
                             android:text="Location" />
                     </LinearLayout>
@@ -276,15 +276,15 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_network_mobile"
-                            android:tint="@color/primaryColor"
+                            android:tint="?attr/colorPrimary"
                             android:contentDescription="Network" />
 
                         <TextView
                             android:id="@+id/tvNetworkType"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textSize="10sp"
-                            android:textColor="@color/textSecondary"
+                            android:textSize="12sp"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             android:layout_marginTop="2dp"
                             android:text="Wi-Fi" />
                     </LinearLayout>

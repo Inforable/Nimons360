@@ -8,7 +8,7 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#F5F5F5">
+        android:background="?android:attr/colorBackground">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,7 +27,7 @@
                 android:text="My Families"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.1" />
 
             <!-- List My Families horizontal scroll -->
@@ -51,7 +51,7 @@
                 android:text="Discover Families"
                 android:textSize="12sp"
                 android:textStyle="bold"
-                android:textColor="@color/text_secondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.1" />
 
             <!-- List Discover Families vertical -->
