@@ -70,15 +70,6 @@ class CustomizePinFragment : Fragment() {
             card.btnPinAction.setOnClickListener { onPinActionClicked(option, card) }
         }
 
-        binding.btnResetPin.setOnClickListener {
-            getPrefs().edit()
-                .remove(PinDownloadService.PREFS_KEY_PATH)
-                .remove(PinDownloadService.PREFS_KEY_NAME)
-                .apply()
-            refreshAllCards()
-            Toast.makeText(requireContext(), "Pin dikembalikan ke default", Toast.LENGTH_SHORT).show()
-        }
-
         refreshAllCards()
     }
 
