@@ -39,7 +39,8 @@
     <color name="textTertiary">#C7C7CC</color>
 
     <!-- Colors - Transparency Variants -->
-    <color name="primaryColor_70">#B32196F3</color>
+    <!-- 70% alpha (B3) of primaryColor #1565C0 -->
+    <color name="primaryColor_70">#B31565C0</color>
     <color name="white_70">#B3FFFFFF</color>
 
     <!-- Semantic Colors (Light theme) -->
