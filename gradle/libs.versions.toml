@@ -32,7 +32,10 @@ zxingCore = "3.5.3"
 zxingAndroid = "4.3.0"
 preference = "1.2.1"
 
+mpandroidchart = "v3.1.0"
+
 [libraries]
+mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpandroidchart" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

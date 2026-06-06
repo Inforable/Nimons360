@@ -8,6 +8,8 @@ import com.k03z2s.nimons360.data.remote.model.UpdateProfileRequest
 import com.k03z2s.nimons360.domain.ApiException
 import com.k03z2s.nimons360.utils.TokenManager
 import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlin.coroutines.resume
 
 class AuthRepository(
@@ -129,6 +131,39 @@ class AuthRepository(
     }
 
     /**
+     * Upload foto profil
+     */
+    suspend fun uploadProfilePhoto(imageBytes: ByteArray, filename: String = "profile.jpg"): Result<Unit> = try {
+        val requestBody = imageBytes.toRequestBody("image/jpeg".toMediaTypeOrNull())
+        val body = okhttp3.MultipartBody.Part.createFormData("photo", filename, requestBody)
+        
+        val response = apiService.uploadProfilePhoto(body)
+
+        if (response.isSuccessful) {
+            val resBody = response.body()
+            if (resBody != null) {
+                Log.d(TAG, "Profile photo uploaded successfully")
+                Result.success(Unit)
+            } else {
+                Result.failure(ApiException.ParseException("Upload photo response body is null"))
+            }
+        } else {
+            val errorMsg = "Failed to upload photo: ${response.code()}"
+            Log.e(TAG, errorMsg)
+            val exception = when (response.code()) {
+                401, 409 -> ApiException.AuthException(response.code(), errorMsg)
+                in 500..599 -> ApiException.ServerException(response.code(), errorMsg)
+                else -> ApiException.NetworkException(response.code(), errorMsg)
+            }
+            Result.failure(exception)
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "uploadProfilePhoto error", e)
+        Result.failure(ApiException.UnknownException(e.message ?: "Failed to upload photo"))
+    }
+
+
+    /**
      * Logout — unsubscribe FCM token SEBELUM clear token (butuh auth token).
      */
     suspend fun logout() {
@@ -144,16 +179,22 @@ class AuthRepository(
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
 
     /**
-     * Ambil FCM token lalu daftarkan ke server. Dipanggil setelah login sukses.
+     * Ambil FCM token lalu daftarkan ke server.
      */
-    private suspend fun subscribeFcmToken() {
+    suspend fun subscribeFcmToken() {
         val fcmToken = getFcmToken()
         if (fcmToken == null) {
             Log.w(TAG, "FCM token unavailable, skip subscribe")
             return
         }
         notificationRepository.subscribeToken(fcmToken).onFailure {
-            Log.w(TAG, "FCM subscribe failed on login: ${it.message}")
+            Log.w(TAG, "FCM subscribe failed: ${it.message}")
+        }
+    }
+
+    suspend fun unsubscribeFcmToken() {
+        notificationRepository.unsubscribeToken().onFailure {
+            Log.w(TAG, "FCM unsubscribe failed: ${it.message}")
         }
     }
 

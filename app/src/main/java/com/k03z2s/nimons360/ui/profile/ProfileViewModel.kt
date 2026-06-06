@@ -81,6 +81,38 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
         }
     }
 
+    // Upload Foto
+    private val _uploadPhotoState = MutableLiveData<UpdateNameState>()
+    val uploadPhotoState: LiveData<UpdateNameState> = _uploadPhotoState
+
+    fun uploadPhoto(imageBytes: ByteArray) {
+        _uploadPhotoState.value = UpdateNameState.Loading
+        viewModelScope.launch {
+            repository.uploadProfilePhoto(imageBytes).fold(
+                onSuccess = {
+                    _uploadPhotoState.value = UpdateNameState.Success
+                    refreshProfile()
+                },
+                onFailure = { exception ->
+                    _uploadPhotoState.value = UpdateNameState.Error(
+                        message = exception.message ?: "Gagal upload foto",
+                        exception = exception
+                    )
+                }
+            )
+        }
+    }
+    
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            if (enabled) {
+                repository.subscribeFcmToken()
+            } else {
+                repository.unsubscribeFcmToken()
+            }
+        }
+    }
+
     // Logout — unsubscribe FCM lalu clear token, baru emit state untuk redirect
     fun logout() {
         viewModelScope.launch {
@@ -92,6 +124,10 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
     // Reset State
     fun resetUpdateNameState() {
         _updateNameState.value = null
+    }
+    
+    fun resetUploadPhotoState() {
+        _uploadPhotoState.value = null
     }
 
     fun resetLogoutState() {

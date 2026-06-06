@@ -52,8 +52,28 @@ class LoginFragment : Fragment() {
 
             binding.tilEmail.error = null
             binding.tilPassword.error = null
-
-            viewModel.login(email, password)
+            
+            var isValid = true
+            
+            if (email.isEmpty()) {
+                binding.tilEmail.error = "Email tidak boleh kosong"
+                isValid = false
+            } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                binding.tilEmail.error = "Format email tidak valid"
+                isValid = false
+            }
+            
+            if (password.isEmpty()) {
+                binding.tilPassword.error = "Password tidak boleh kosong"
+                isValid = false
+            } else if (password.length < 8) {
+                binding.tilPassword.error = "Password minimal 8 karakter"
+                isValid = false
+            }
+            
+            if (isValid) {
+                viewModel.login(email, password)
+            }
         }
     }
 

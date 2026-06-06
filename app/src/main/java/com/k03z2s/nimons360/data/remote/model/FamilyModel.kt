@@ -5,7 +5,8 @@ data class FamilyMember(
     val id: Int? = null, // Nullable untuk discover dan non-member
     val fullName: String,
     val email: String,
-    val joinedAt: String? = null // Nullable untuk discover dan non-member
+    val joinedAt: String? = null, // Nullable untuk discover dan non-member
+    val profileImageUrl: String? = null
 )
 
 // Family
@@ -90,7 +91,7 @@ data class JoinResponse(
 )
 
 data class JoinData(
-    val data: Boolean
+    val joined: Boolean
 )
 
 data class LeaveResponse(
@@ -98,5 +99,5 @@ data class LeaveResponse(
 )
 
 data class LeaveData(
-    val data: Boolean
+    val left: Boolean
 )

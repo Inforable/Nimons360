@@ -36,6 +36,11 @@
         <action
             android:id="@+id/action_profileFragment_to_customizePinFragment"
             app:destination="@id/customizePinFragment" />
+        
+        <!-- Navigasi ke Analytics -->
+        <action
+            android:id="@+id/action_profileFragment_to_analyticsFragment"
+            app:destination="@id/analyticsFragment" />
     </fragment>
 
     <!-- Customize Pin -->
@@ -43,6 +48,12 @@
         android:id="@+id/customizePinFragment"
         android:name="com.k03z2s.nimons360.ui.customizepin.CustomizePinFragment"
         android:label="Customize Pin" />
+
+    <!-- Analytics -->
+    <fragment
+        android:id="@+id/analyticsFragment"
+        android:name="com.k03z2s.nimons360.ui.analytics.AnalyticsFragment"
+        android:label="Analytics" />
 
     <!-- Map -->
     <fragment

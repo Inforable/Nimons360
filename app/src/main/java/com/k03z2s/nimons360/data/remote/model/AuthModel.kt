@@ -22,6 +22,7 @@ data class UserData(
     val nim: String,
     val email: String,
     val fullName: String,
+    val profileImageUrl: String? = null,
     val createdAt: String? = null,
     val updatedAt: String? = null
 )
