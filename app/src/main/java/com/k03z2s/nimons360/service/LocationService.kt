@@ -36,7 +36,15 @@ class LocationService : Service() {
         tokenManager = TokenManager(this)
         locationRepository = ServiceLocator.getLocationRepository(this)
         createNotificationChannel()
-        startForeground(1001, buildForegroundNotification())
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(
+                1001,
+                buildForegroundNotification(),
+                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+            )
+        } else {
+            startForeground(1001, buildForegroundNotification())
+        }
 
         val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         registerReceiver(batteryReceiver, filter)

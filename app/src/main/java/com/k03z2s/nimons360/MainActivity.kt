@@ -100,8 +100,17 @@ class MainActivity : AppCompatActivity() {
         handleDeepLink(intent)
         requestNotificationPermissionIfNeeded()
         if (tokenManager.isLoggedIn()) {
-            val serviceIntent = Intent(this, com.k03z2s.nimons360.service.LocationService::class.java)
-            androidx.core.content.ContextCompat.startForegroundService(this, serviceIntent)
+            val hasLocationPerm = androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.ACCESS_FINE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                this, android.Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+            if (hasLocationPerm) {
+                val serviceIntent = Intent(this, com.k03z2s.nimons360.service.LocationService::class.java)
+                androidx.core.content.ContextCompat.startForegroundService(this, serviceIntent)
+            }
         }
     }
 

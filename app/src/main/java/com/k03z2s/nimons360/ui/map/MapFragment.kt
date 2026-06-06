@@ -322,6 +322,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             .setMinUpdateIntervalMillis(500L)
             .build()
         fusedLocationClient.requestLocationUpdates(request, locationCallback, Looper.getMainLooper())
+
+        val serviceIntent = Intent(requireContext(), com.k03z2s.nimons360.service.LocationService::class.java)
+        androidx.core.content.ContextCompat.startForegroundService(requireContext(), serviceIntent)
     }
 
     private fun observeLocation() {

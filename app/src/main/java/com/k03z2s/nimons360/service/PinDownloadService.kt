@@ -89,6 +89,7 @@ class PinDownloadService : Service() {
                         val buffer = ByteArray(4096)
                         var downloaded = 0L
                         var bytes: Int
+                        var lastUpdateTime = 0L
 
                         while (input.read(buffer).also { bytes = it } != -1) {
                             output.write(buffer, 0, bytes)
@@ -97,7 +98,11 @@ class PinDownloadService : Service() {
                                 ((downloaded * 100) / totalBytes).toInt()
                             } else 0
 
-                            nm.notify(NOTIF_ID, buildNotification(pinName, progress, isIndeterminate = totalBytes <= 0))
+                            val currentTime = System.currentTimeMillis()
+                            if (currentTime - lastUpdateTime > 500) {
+                                nm.notify(NOTIF_ID, buildNotification(pinName, progress, isIndeterminate = totalBytes <= 0))
+                                lastUpdateTime = currentTime
+                            }
                         }
                     }
                 }
@@ -109,13 +114,13 @@ class PinDownloadService : Service() {
                 .apply()
 
             nm.notify(
-                NOTIF_ID,
+                NOTIF_ID + 1,
                 buildFinishNotification(pinName, success = true)
             )
 
         } catch (e: Exception) {
             nm.notify(
-                NOTIF_ID,
+                NOTIF_ID + 1,
                 buildFinishNotification(pinName, success = false)
             )
         }
