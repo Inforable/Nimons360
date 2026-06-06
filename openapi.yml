@@ -124,6 +124,55 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/me/photo:
+    post:
+      tags:
+        - Profile
+      summary: Upload foto profil
+      description: |
+        Mengunggah atau mengganti foto profil pengguna yang sedang login.
+        Foto disimpan di server dan pathnya disimpan pada field profileImageUrl user.
+        Format didukung: image/png, image/jpeg. Max size: 500 KB.
+      operationId: uploadProfilePhoto
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: File foto profil
+      responses:
+        '200':
+          description: Foto profil berhasil diunggah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '400':
+          description: Request body invalid, format file tidak didukung, atau ukuran file melebihi 500 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Token tidak valid atau expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Token expired, silakan login kembali
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /api/families:
     get:
       tags:
@@ -616,6 +665,10 @@ components:
         fullName:
           type: string
           example: "Dhafin Fawwaz Ikramullah"
+        profileImageUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/uploads/13522084.png"
         createdAt:
           type: string
           format: date-time
@@ -695,6 +748,10 @@ components:
           type: string
           format: date-time
           example: "2026-03-15T10:00:00Z"
+        profileImageUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/uploads/13522084.png"
 
     MyFamilyItem:
       type: object
@@ -746,6 +803,10 @@ components:
           type: string
           description: Email dengan sebagian disensor
           example: "********@std.stei.itb.ac.id"
+        profileImageUrl:
+          type: string
+          format: uri
+          example: "https://mad.labpro.hmif.dev/uploads/13522084.png"
 
     DiscoverFamilyItem:
       type: object

@@ -116,4 +116,7 @@ dependencies {
 
     // Photo handling / ActivityResultLauncher — Map Extended (Anggota C)
     implementation("androidx.activity:activity-ktx:1.8.2")
+
+    // Charts
+    implementation(libs.mpandroidchart)
 }
