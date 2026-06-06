@@ -25,6 +25,13 @@ interface ApiService {
         @Body body: UpdateProfileRequest
     ): Response<UserResponse>
 
+    // Upload foto profil
+    @Multipart
+    @POST("api/me/photo")
+    suspend fun uploadProfilePhoto(
+        @Part photo: okhttp3.MultipartBody.Part
+    ): Response<UserResponse>
+
     // Families
     
     // Ambil semua family untuk ALL
