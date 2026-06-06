@@ -95,6 +95,17 @@
             app:strokeColor="#E53935"
             app:cornerRadius="8dp" />
 
+        <!-- Tombol Customize Pin -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCustomizePin"
+            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Customize Pin"
+            android:textAllCaps="false"
+            app:cornerRadius="8dp" />
+
     </LinearLayout>
 
     <!-- Copyright -->

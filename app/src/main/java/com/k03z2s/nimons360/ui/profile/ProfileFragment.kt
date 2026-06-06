@@ -85,6 +85,11 @@ class ProfileFragment : Fragment() {
         binding.btnSignOut.setOnClickListener {
             showSignOutDialog()
         }
+
+        // Customize Pin 
+        binding.btnCustomizePin.setOnClickListener {
+            findNavController().navigate(R.id.action_profileFragment_to_customizePinFragment)
+        }
     }
 
     // Observe

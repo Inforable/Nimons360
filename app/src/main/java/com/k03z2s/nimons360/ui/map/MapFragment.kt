@@ -367,7 +367,16 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private fun updateSelfMarker(loc: LocationState) {
         if (selfMarker == null) {
             selfMarker = Marker(binding.mapView).apply {
-                icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
+                val prefs = requireContext().getSharedPreferences("PinPrefs", android.content.Context.MODE_PRIVATE)
+                val customPinPath = prefs.getString("custom_pin_path", null)
+                icon = if (customPinPath != null && java.io.File(customPinPath).exists()) {
+                    android.graphics.drawable.BitmapDrawable(
+                        resources,
+                        android.graphics.BitmapFactory.decodeFile(customPinPath)
+                    )
+                } else {
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
+                }
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 title = tokenManager.getUserName() ?: "Me"
                 setFlat(true)
@@ -685,6 +694,11 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         super.onResume()
         binding.mapView.onResume()
         if (hasLocationPermission()) startLocationUpdates()
+
+        selfMarker?.let {
+            binding.mapView.overlays.remove(it)
+        }
+        selfMarker = null
 
         // register sensor listener
         rotationVectorSensor?.let { sensor ->

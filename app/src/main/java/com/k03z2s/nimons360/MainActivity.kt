@@ -42,7 +42,8 @@ class MainActivity : AppCompatActivity() {
         R.id.loginFragment, 
         R.id.profileFragment,
         R.id.createFamilyFragment,
-        R.id.familyDetailFragment
+        R.id.familyDetailFragment,
+        R.id.customizePinFragment
     )
     private val hideHeaderPages = setOf(R.id.mapFragment, R.id.loginFragment)
 
@@ -209,6 +210,14 @@ class MainActivity : AppCompatActivity() {
                     binding.tvHeaderTitle.text = "Create Family"
                     binding.tvHeaderAvatar.visibility = View.GONE
                     binding.btnBackHeader.visibility = View.GONE
+                }
+                R.id.customizePinFragment -> {
+                    binding.tvHeaderTitle.text = "Customize Pin"
+                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.btnBackHeader.visibility = View.VISIBLE
+                    binding.btnBackHeader.setOnClickListener {
+                        navController.navigateUp()
+                    }
                 }
                 else -> {
                     binding.tvHeaderAvatar.visibility = View.VISIBLE

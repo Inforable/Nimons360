@@ -30,7 +30,19 @@
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.k03z2s.nimons360.ui.profile.ProfileFragment"
-        android:label="Profile" />
+        android:label="Profile">
+
+        <!-- Navigasi ke Customize Pin -->
+        <action
+            android:id="@+id/action_profileFragment_to_customizePinFragment"
+            app:destination="@id/customizePinFragment" />
+    </fragment>
+
+    <!-- Customize Pin -->
+    <fragment
+        android:id="@+id/customizePinFragment"
+        android:name="com.k03z2s.nimons360.ui.customizepin.CustomizePinFragment"
+        android:label="Customize Pin" />
 
     <!-- Map -->
     <fragment
