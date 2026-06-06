@@ -104,11 +104,14 @@ class CustomizePinFragment : Fragment() {
 
     private fun onPinActionClicked(option: PinOption, card: ItemPinOptionBinding) {
         val localFile = localFileFor(option.serverName)
-        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, null)
+        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "avatar")
 
         when {
             activeName == option.serverName -> {
                 Toast.makeText(requireContext(), "Pin ini sudah digunakan", Toast.LENGTH_SHORT).show()
+            }
+            option.serverName == "avatar" -> {
+                activateAvatarPin(option)
             }
             localFile.exists() -> {
                 activatePin(option, localFile)
@@ -132,6 +135,15 @@ class CustomizePinFragment : Fragment() {
         }
     }
 
+    private fun activateAvatarPin(option: PinOption) {
+        getPrefs().edit()
+            .remove(PinDownloadService.PREFS_KEY_PATH)
+            .putString(PinDownloadService.PREFS_KEY_NAME, option.serverName)
+            .apply()
+        refreshAllCards()
+        Toast.makeText(requireContext(), "Pin \"${option.displayName}\" diaktifkan!", Toast.LENGTH_SHORT).show()
+    }
+
     private fun activatePin(option: PinOption, file: File) {
         getPrefs().edit()
             .putString(PinDownloadService.PREFS_KEY_PATH, file.absolutePath)
@@ -142,19 +154,15 @@ class CustomizePinFragment : Fragment() {
     }
 
     private fun refreshAllCards() {
-        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, null)
+        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "avatar")
 
-        binding.tvActivePinName.text = if (activeName != null) {
-            pinOptions.find { it.serverName == activeName }?.displayName ?: activeName
-        } else {
-            "Default"
-        }
+        binding.tvActivePinName.text = pinOptions.find { it.serverName == activeName }?.displayName ?: "Default"
 
         cardBindings.forEachIndexed { index, card ->
             val option = pinOptions[index]
             val localFile = localFileFor(option.serverName)
             val isActive = activeName == option.serverName
-            val isDownloaded = localFile.exists()
+            val isDownloaded = option.serverName == "avatar" || localFile.exists()
 
             card.tvPinName.text = option.displayName
 
@@ -167,7 +175,7 @@ class CustomizePinFragment : Fragment() {
                     card.btnPinAction.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.primaryColor)
                 }
                 isDownloaded -> {
-                    card.tvPinStatus.text = "Sudah diunduh"
+                    card.tvPinStatus.text = if (option.serverName == "avatar") "Bawaan" else "Sudah diunduh"
                     card.tvPinStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.textSecondary))
                     card.btnPinAction.text = "Gunakan"
                     card.btnPinAction.isEnabled = true
@@ -183,8 +191,14 @@ class CustomizePinFragment : Fragment() {
             }
 
             if (isDownloaded) {
-                val bmp = BitmapFactory.decodeFile(localFile.absolutePath)
-                if (bmp != null) card.ivPinPreview.setImageBitmap(bmp)
+                if (option.serverName == "avatar") {
+                    card.ivPinPreview.setImageDrawable(
+                        ContextCompat.getDrawable(requireContext(), R.drawable.bg_avatar_circle)
+                    )
+                } else {
+                    val bmp = BitmapFactory.decodeFile(localFile.absolutePath)
+                    if (bmp != null) card.ivPinPreview.setImageBitmap(bmp)
+                }
             } else {
                 card.ivPinPreview.setImageDrawable(
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_location_pin)
