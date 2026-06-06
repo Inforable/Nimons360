@@ -23,8 +23,11 @@ import android.hardware.SensorManager
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.TextView
+import android.graphics.Bitmap
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.view.drawToBitmap
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -54,6 +57,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.views.overlay.MapEventsOverlay
 
@@ -149,6 +154,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 //            showSaveFavoriteDialog(center.latitude, center.longitude)
 //        }
 
+        // B4: Share map screenshot ke Instagram Story
+        binding.fabShareStory.setOnClickListener { shareMapToInstagramStory() }
+
         // Setup heavy operations on background thread
         viewLifecycleOwner.lifecycleScope.launch {
             withContext(Dispatchers.Default) {
@@ -159,6 +167,79 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             setupMap()
             checkAndRequestPermission()
         }
+    }
+
+    // ===== B4: Share Story Instagram =====
+
+    /**
+     * Tangkap layar halaman Map jadi bitmap, simpan ke cache, lalu bagikan ke
+     * Instagram Story via intent ADD_TO_STORY (atau Sharesheet umum sebagai fallback).
+     */
+    private fun shareMapToInstagramStory() {
+        // drawToBitmap wajib di UI thread
+        val bitmap = try {
+            binding.root.drawToBitmap()
+        } catch (e: Exception) {
+            Log.e("MapFragment", "Failed to capture map", e)
+            Snackbar.make(binding.root, "Gagal mengambil tangkapan layar peta", Snackbar.LENGTH_SHORT).show()
+            return
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val uri = withContext(Dispatchers.IO) {
+                try {
+                    val file = File(requireContext().cacheDir, "story_map.png")
+                    FileOutputStream(file).use { out ->
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                    }
+                    FileProvider.getUriForFile(
+                        requireContext(),
+                        "${requireContext().packageName}.fileprovider",
+                        file
+                    )
+                } catch (e: Exception) {
+                    Log.e("MapFragment", "Failed to save story image", e)
+                    null
+                }
+            }
+
+            if (uri == null) {
+                Snackbar.make(binding.root, "Gagal menyiapkan gambar", Snackbar.LENGTH_SHORT).show()
+                return@launch
+            }
+            shareToInstagramStory(uri)
+        }
+    }
+
+    private fun shareToInstagramStory(uri: Uri) {
+        val appId = getString(R.string.meta_app_id)
+        val storyIntent = Intent("com.instagram.share.ADD_TO_STORY").apply {
+            setDataAndType(uri, "image/png")
+            putExtra("source_application", appId)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        // Beri izin baca URI ke Instagram secara eksplisit
+        requireContext().grantUriPermission(
+            "com.instagram.android", uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
+        )
+
+        if (storyIntent.resolveActivity(requireContext().packageManager) != null) {
+            startActivity(storyIntent)
+        } else {
+            // Instagram tidak terpasang / tidak mendukung → fallback Sharesheet umum
+            Snackbar.make(binding.root, "Instagram tidak ditemukan", Snackbar.LENGTH_LONG)
+                .setAction("Bagikan") { shareImageGeneric(uri) }
+                .show()
+        }
+    }
+
+    private fun shareImageGeneric(uri: Uri) {
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "image/png"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        startActivity(Intent.createChooser(intent, "Bagikan Peta"))
     }
 
     private fun setupOsmdroid() {

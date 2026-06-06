@@ -23,4 +23,8 @@
     <string name="desc_unpin_family">Lepaskan sematan keluarga</string>
     <string name="loading_more">Loading more families...</string>
     <string name="page_info">Loading next page</string>
+
+    <!-- B4: Share Story Instagram -->
+    <string name="meta_app_id">1278934994266407</string>
+    <string name="desc_share_story">Bagikan peta ke Instagram Story</string>
 </resources>

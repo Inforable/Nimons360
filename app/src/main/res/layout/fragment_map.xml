@@ -118,6 +118,21 @@
         app:fabSize="mini"
         app:elevation="4dp" />
 
+    <!-- B4: Share map screenshot to Instagram Story -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabShareStory"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="204dp"
+        android:src="@drawable/ic_share_story"
+        android:contentDescription="@string/desc_share_story"
+        app:backgroundTint="@color/white"
+        app:tint="@color/primary_blue"
+        app:fabSize="mini"
+        app:elevation="4dp" />
+
     <ProgressBar
         android:id="@+id/progressBarGps"
         android:layout_width="wrap_content"

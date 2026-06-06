@@ -20,6 +20,7 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **Send Greeting** - Kirim greeting otomatis berbasis waktu (Good Morning/Afternoon/Night) ke anggota tertentu dari peta
 - **Share Family** - Bagikan family via deep link (`nimons360://family/<id>?code=XXX`) lewat Android Sharesheet
 - **Share Family via QR Code** *(bonus)* - Generate QR dari deep link & bagikan sebagai gambar PNG; scan langsung membuka Family Detail
+- **Share Map ke Instagram Story** *(bonus)* - Tangkap layar halaman Map & bagikan sebagai background Instagram Story via intent `ADD_TO_STORY`
 - **Deep Link Handling** - Membuka link family langsung ke halaman detail (menahan link bila belum login)
 - **Responsive Layout** - Mendukung orientasi portrait & landscape dengan state yang terjaga saat rotasi
 
@@ -225,7 +226,8 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 | Handle Deep Link → Family Detail | 1 jam | 2 jam |
 | Responsive Home + Family Detail (portrait & landscape) | 1 jam | 3 jam |
 | B2 Share Family via QR Code (bonus) | 1 jam | 4 jam |
-| **Total** | **7 jam** | **22 jam** |
+| B4 Share Map ke Instagram Story (bonus) | 1 jam | 4 jam |
+| **Total** | **8 jam** | **26 jam** |
 
 
 ## Screenshots
@@ -253,7 +255,7 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 #### User Profile
 ![Profile](screenshot/Profile.jpeg)
 
-### Milestone 1
+### Milestone 2
 
 #### Send Message (Family Detail)
 ![Send Message](screenshot/Send-Message.jpeg)
@@ -263,6 +265,9 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 
 #### Share Family (Link & QR Code)
 ![Share Family QR](screenshot/Share-Family-QR.jpeg)
+
+#### Share Map ke Instagram Story
+![Share Story Instagram](screenshot/Share-Story-Instagram.jpeg)
 
 #### Responsive — Landscape
 ![Home Landscape](screenshot/Home-Landscape.jpeg)
