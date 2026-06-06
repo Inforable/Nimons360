@@ -93,6 +93,10 @@ class ProfileViewModel(private val repository: AuthRepository) : ViewModel() {
     fun resetUpdateNameState() {
         _updateNameState.value = null
     }
+
+    fun resetLogoutState() {
+        _logoutState.value = null
+    }
 }
 
 sealed class ProfileState {

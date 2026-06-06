@@ -42,12 +42,15 @@ class ProfileFragment : Fragment() {
 
         val tokenManager = ServiceLocator.getTokenManager(requireContext())
         val cachedName = tokenManager.getUserName()
+        val cachedEmail = tokenManager.getUserEmail()
         if (!cachedName.isNullOrBlank()) {
             val firstLetter = cachedName.firstOrNull()?.uppercaseChar() ?: "?"
             binding.tvAvatar.text = firstLetter.toString()
             binding.tvName.text = cachedName
         }
-
+        if (!cachedEmail.isNullOrBlank()) {
+            binding.tvEmail.text = cachedEmail
+        }
         // Defer API call to onResume to prevent blocking
         setupClickListeners()
         observeProfileState()
@@ -58,6 +61,7 @@ class ProfileFragment : Fragment() {
     private fun observeLogoutState() {
         viewModel.logoutState.observe(viewLifecycleOwner) { done ->
             if (done == true) {
+                viewModel.resetLogoutState()
                 (requireActivity() as MainActivity).redirectToAuth()
             }
         }
@@ -149,10 +153,10 @@ class ProfileFragment : Fragment() {
         val dialog = SignOutDialog.newInstance {
             viewModel.logout()
 
-            requireActivity().let {
-                it as MainActivity
-                it.redirectToAuth()
-            }
+            // requireActivity().let {
+            //    it as MainActivity
+            //    it.redirectToAuth()
+            //}
         }
         dialog.show(parentFragmentManager, "SignOutDialog")
     }

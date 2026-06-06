@@ -256,6 +256,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun loadNavGraph() {
         val navGraph = if (tokenManager.isLoggedIn()) {
+            setupHeaderAvatar()
             navController.navInflater.inflate(R.navigation.nav_main)
         } else {
             navController.navInflater.inflate(R.navigation.nav_auth)

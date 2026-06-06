@@ -729,7 +729,21 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent){
         if (event?.sensor?. type != Sensor.TYPE_ROTATION_VECTOR) return
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
-        SensorManager.getOrientation(rotationMatrix, orientationAngles)
+        val isLandscape = resources.configuration.orientation ==
+            android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val adjustedMatrix = FloatArray(9)
+        if (isLandscape) {
+            SensorManager.remapCoordinateSystem(
+                rotationMatrix,
+                SensorManager.AXIS_Y,
+                SensorManager.AXIS_MINUS_X,
+                adjustedMatrix
+            )
+        } else {
+            adjustedMatrix.indices.forEach { adjustedMatrix[it] = rotationMatrix[it] }
+        }
+
+        SensorManager.getOrientation(adjustedMatrix, orientationAngles)
         var azimuthDegrees = Math.toDegrees(orientationAngles[0].toDouble()).toFloat()
 
         if (azimuthDegrees < 0) azimuthDegrees += 360f
