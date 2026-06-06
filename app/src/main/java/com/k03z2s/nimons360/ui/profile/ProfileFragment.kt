@@ -9,12 +9,15 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.activity.result.contract.ActivityResultContracts
+import com.bumptech.glide.Glide
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.utils.ErrorHandler
 import com.k03z2s.nimons360.MainActivity
+import java.io.ByteArrayOutputStream
 
 class ProfileFragment : Fragment() {
 
@@ -26,6 +29,17 @@ class ProfileFragment : Fragment() {
         val authRepository = ServiceLocator.getAuthRepository(requireContext())
         val factory = ProfileViewModelFactory(authRepository)
         androidx.lifecycle.ViewModelProvider(this, factory).get(ProfileViewModel::class.java)
+    }
+
+    private val pickMedia = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val inputStream = requireContext().contentResolver.openInputStream(uri)
+            val bytes = inputStream?.readBytes()
+            inputStream?.close()
+            if (bytes != null) {
+                viewModel.uploadPhoto(bytes)
+            }
+        }
     }
 
     override fun onCreateView(
@@ -51,10 +65,29 @@ class ProfileFragment : Fragment() {
         if (!cachedEmail.isNullOrBlank()) {
             binding.tvEmail.text = cachedEmail
         }
+        // Analytics
+        binding.btnAnalytics.setOnClickListener {
+            findNavController().navigate(R.id.action_profileFragment_to_analyticsFragment)
+        }
+
+        // Toggles
+        binding.switchLocationSharing.isChecked = tokenManager.isLocationSharingEnabled()
+        binding.switchNotifications.isChecked = tokenManager.isNotificationsEnabled()
+
+        binding.switchLocationSharing.setOnCheckedChangeListener { _, isChecked ->
+            tokenManager.setLocationSharingEnabled(isChecked)
+        }
+
+        binding.switchNotifications.setOnCheckedChangeListener { _, isChecked ->
+            tokenManager.setNotificationsEnabled(isChecked)
+            viewModel.setNotificationsEnabled(isChecked)
+        }
+
         // Defer API call to onResume to prevent blocking
         setupClickListeners()
         observeProfileState()
         observeUpdateNameState()
+        observeUploadPhotoState()
         observeLogoutState()
     }
 
@@ -76,7 +109,12 @@ class ProfileFragment : Fragment() {
     // Setup
     private fun setupClickListeners() {
 
-        // Edit
+        // Edit Photo
+        binding.flAvatarContainer.setOnClickListener {
+            pickMedia.launch("image/*")
+        }
+
+        // Edit Name
         binding.ivEdit.setOnClickListener {
             showEditNameBottomSheet()
         }
@@ -98,9 +136,20 @@ class ProfileFragment : Fragment() {
                 is ProfileState.Success -> {
                     binding.llContent.isVisible = true
 
-                    // Char utk avatar
-                    val firstLetter = state.user.fullName.firstOrNull()?.uppercaseChar() ?: "?"
-                    binding.tvAvatar.text = firstLetter.toString()
+                    // Load Avatar
+                    if (!state.user.profileImageUrl.isNullOrBlank()) {
+                        binding.tvAvatar.visibility = View.INVISIBLE
+                        binding.ivAvatar.visibility = View.VISIBLE
+                        Glide.with(this@ProfileFragment)
+                            .load(state.user.profileImageUrl)
+                            .circleCrop()
+                            .into(binding.ivAvatar)
+                    } else {
+                        binding.ivAvatar.visibility = View.GONE
+                        binding.tvAvatar.visibility = View.VISIBLE
+                        val firstLetter = state.user.fullName.firstOrNull()?.uppercaseChar() ?: "?"
+                        binding.tvAvatar.text = firstLetter.toString()
+                    }
 
                     binding.tvName.text = state.user.fullName
                     binding.tvEmail.text = state.user.email
@@ -132,6 +181,30 @@ class ProfileFragment : Fragment() {
                         ?: state.message
                     Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
                     viewModel.resetUpdateNameState()
+                }
+
+                null -> Unit
+            }
+        }
+    }
+
+    private fun observeUploadPhotoState() {
+        viewModel.uploadPhotoState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is UpdateNameState.Loading -> {
+                    Toast.makeText(requireContext(), "Mengunggah foto...", Toast.LENGTH_SHORT).show()
+                }
+
+                is UpdateNameState.Success -> {
+                    Toast.makeText(requireContext(), "Foto profil berhasil diperbarui", Toast.LENGTH_SHORT).show()
+                    viewModel.resetUploadPhotoState()
+                }
+
+                is UpdateNameState.Error -> {
+                    val errorMsg = state.exception?.let { ErrorHandler.getUserFriendlyMessage(it) } 
+                        ?: state.message
+                    Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show()
+                    viewModel.resetUploadPhotoState()
                 }
 
                 null -> Unit
