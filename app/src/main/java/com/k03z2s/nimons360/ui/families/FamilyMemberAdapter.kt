@@ -19,6 +19,10 @@ class FamilyMemberAdapter : ListAdapter<FamilyMember, FamilyMemberAdapter.ViewHo
         fun bind(item: FamilyMember) {
             tvMemberName.text = item.fullName
             tvMemberEmail.text = item.email
+            // Accessibility: announce the row as a single unit (name + email)
+            itemView.contentDescription = itemView.context.getString(
+                R.string.desc_family_member, item.fullName, item.email
+            )
         }
     }
 

@@ -239,6 +239,8 @@ class MainActivity : AppCompatActivity() {
     private fun setupHeaderAvatar() {
         val name = tokenManager.getUserName() ?: "?"
         binding.tvHeaderAvatar.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+        // Unique, meaningful label (avoids duplicate "User Avatar" flag across screens)
+        binding.tvHeaderAvatar.contentDescription = getString(R.string.desc_open_profile, name)
 
         binding.tvHeaderAvatar.setOnClickListener {
             navController.navigate(R.id.profileFragment)

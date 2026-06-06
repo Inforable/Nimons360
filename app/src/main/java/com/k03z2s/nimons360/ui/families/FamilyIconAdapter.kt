@@ -31,6 +31,11 @@ class FamilyIconAdapter(
 
             vSelectionIndicator.visibility = if (isSelected) View.VISIBLE else View.GONE
 
+            // Accessibility: give each grid item a readable label and selection state
+            itemView.contentDescription =
+                context.getString(R.string.desc_family_icon_option, position + 1)
+            itemView.isSelected = isSelected
+
             itemView.setOnClickListener {
                 if (selectedIndex != position) {
                     val oldIndex = selectedIndex

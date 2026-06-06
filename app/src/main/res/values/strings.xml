@@ -35,4 +35,9 @@
     <string name="desc_edit_profile_icon">Ubah foto profil</string>
     <string name="desc_edit_family_icon">Ubah ikon keluarga</string>
     <string name="desc_search_map">Cari lokasi atau anggota</string>
+    <string name="desc_open_profile">Buka profil %1$s</string>
+    <string name="desc_family_member">Anggota %1$s, %2$s</string>
+    <string name="desc_join_family">Gabung keluarga %1$s</string>
+    <string name="desc_family_icon_option">Pilihan ikon keluarga %1$d</string>
+    <string name="desc_family_icon_named">Ikon keluarga %1$s</string>
 </resources>

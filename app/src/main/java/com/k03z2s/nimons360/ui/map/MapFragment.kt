@@ -408,7 +408,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             container.removeViews(1, container.childCount - 1)
         }
         val density = requireContext().resources.displayMetrics.density
-        val heightPx = (36 * density).toInt()
+        val minHeightPx = (48 * density).toInt()
         val paddingAndMarginPx = (8 * density).toInt()
 
         families.forEach { family ->
@@ -418,14 +418,14 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 textSize = 13f
                 insetTop = 0
                 insetBottom = 0
-                minimumHeight = 0
+                minimumHeight = minHeightPx
                 minimumWidth = 0
                 elevation = 0f
                 cornerRadius = 10
                 setPadding(paddingAndMarginPx, 0, paddingAndMarginPx, 0)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                    heightPx
+                    LinearLayout.LayoutParams.WRAP_CONTENT
                 ).also { it.marginEnd = paddingAndMarginPx }
                 backgroundTintList = ColorStateList.valueOf(
                     ContextCompat.getColor(requireContext(), R.color.tab_inactive_bg)

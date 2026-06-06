@@ -27,6 +27,11 @@ class DiscoverFamiliesAdapter(
                 .placeholder(R.drawable.ic_family)
                 .error(R.drawable.ic_family)
                 .into(binding.ivFamilyIcon)
+            binding.ivFamilyIcon.contentDescription =
+                binding.root.context.getString(R.string.desc_family_icon_named, item.name)
+            // Unique label per row so Join buttons aren't all announced identically
+            binding.btnJoin.contentDescription =
+                binding.root.context.getString(R.string.desc_join_family, item.name)
 
             // Display member avatars
             displayMemberAvatars(item.memberNames, binding)
@@ -38,6 +43,9 @@ class DiscoverFamiliesAdapter(
         private fun displayMemberAvatars(memberNames: List<String>, binding: ItemDiscoverFamilyBinding) {
             binding.llMemberAvatars.removeAllViews()
             binding.llMemberAvatars.gravity = android.view.Gravity.CENTER
+            // Decorative avatar strip: don't announce individual initials to TalkBack
+            binding.llMemberAvatars.importantForAccessibility =
+                android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             
             // Show max 3 avatars
             val displayCount = minOf(memberNames.size, 3)
