@@ -273,9 +273,10 @@ Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons36
 | Share Family (deep link + Android Sharesheet) | 1 jam | 2 jam |
 | Handle Deep Link → Family Detail | 1 jam | 2 jam |
 | Responsive Home + Family Detail (portrait & landscape) | 1 jam | 3 jam |
-| B2 Share Family via QR Code (bonus) | 1 jam | 4 jam |
-| B4 Share Map ke Instagram Story (bonus) | 1 jam | 4 jam |
-| **Total** | **8 jam** | **26 jam** |
+| Share Family via QR Code (bonus) | 1 jam | 4 jam |
+| Share Map ke Instagram Story (bonus) | 1 jam | 4 jam |
+| Accessibility Scanner (bonus) | 1 jam | 2 jam |
+| **Total** | **9 jam** | **28 jam** |
 
 ### Ivant (13523129)
 | Fitur | Durasi Persiapan | Durasi Pengerjaan |
@@ -285,7 +286,7 @@ Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons36
 | Background Service WS & BroadcastReceiver (Battery) | 1 jam | 5 jam |
 | Receive notification terminated/closed (FCM) | 1 jam | 2 jam |
 | Responsive Layout (Map & Families) | 1 jam | 3 jam |
-| B3 Customizable Icon (Foreground Service download) | 1 jam | 4 jam |
+| Customizable Icon (Foreground Service download) (bonus) | 1 jam | 4 jam |
 | **Total** | **6 jam** | **21 jam** |
 
 ### Fayadh (13523156)
@@ -296,7 +297,7 @@ Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons36
 | OWASP (M4, M8, M9) & README Docs | 1 jam | 4 jam |
 | Update OpenAPI .yml (New Endpoints) | 1 jam | 2 jam |
 | Responsive Layout (Profile) | 1 jam | 3 jam |
-| B1 Analytics (Room DB, Charts, CSV Export) | 2 jam | 8 jam |
+| Analytics (Room DB, Charts, CSV Export) (bonus) | 2 jam | 8 jam |
 | **Total** | **7 jam** | **24 jam** |
 
 ## Accessibility & Screenshots
