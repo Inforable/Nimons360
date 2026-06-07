@@ -44,7 +44,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
     private lateinit var allFamiliesAdapter: FamiliesAdapter
     
     private var searchTextWatcher: TextWatcher? = null
-    private var scrollListener: androidx.recyclerview.widget.RecyclerView.OnScrollListener? = null
+    private var nestedScrollListener: androidx.core.widget.NestedScrollView.OnScrollChangeListener? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -66,6 +66,7 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
         Log.d("FamiliesFragment", "Loading families data from onResume()")
         setupTabFilter()
         setupSearchBar()
+        setupInfiniteScroll()
         viewModel.loadFamilies()
     }
 
@@ -92,30 +93,32 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
         }
 
-        val linearLayoutManager = LinearLayoutManager(requireContext())
         binding.rvAllFamilies.apply {
             adapter = allFamiliesAdapter
-            layoutManager = linearLayoutManager
+            layoutManager = LinearLayoutManager(requireContext())
+            // The RecyclerView lives inside a NestedScrollView, so it never scrolls itself.
+            // Infinite scroll is driven by the NestedScrollView's scroll (see setupInfiniteScroll).
             isNestedScrollingEnabled = false
             addItemDecoration(DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL))
-            
-            scrollListener = object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
-                    super.onScrolled(recyclerView, dx, dy)
-                    val totalItemCount = linearLayoutManager.itemCount
-                    val lastVisible = linearLayoutManager.findLastVisibleItemPosition()
-                    
-                    // Load more when near the bottom (within 3 items)
-                    if (lastVisible >= totalItemCount - 3) {
-                        val currentState = viewModel.uiState.value
-                        if (currentState is FamiliesUiState.Success && currentState.hasMore) {
-                            viewModel.loadMoreFamilies()
-                        }
-                    }
+        }
+    }
+
+    private fun setupInfiniteScroll() {
+        // Load-more must listen on the NestedScrollView (the actual scrolling container),
+        // not on rvAllFamilies whose own scroll events never fire while nested.
+        nestedScrollListener = androidx.core.widget.NestedScrollView.OnScrollChangeListener { v, _, scrollY, _, _ ->
+            val nsv = v as androidx.core.widget.NestedScrollView
+            val child = nsv.getChildAt(0) ?: return@OnScrollChangeListener
+            val distanceToBottom = child.bottom - (nsv.height + scrollY)
+            // Within ~2 item-heights of the bottom -> fetch the next page
+            if (distanceToBottom <= 300) {
+                val currentState = viewModel.uiState.value
+                if (currentState is FamiliesUiState.Success && currentState.hasMore) {
+                    viewModel.loadMoreFamilies()
                 }
             }
-            addOnScrollListener(scrollListener!!)
         }
+        binding.layoutContent.setOnScrollChangeListener(nestedScrollListener)
     }
 
     private fun setupTabFilter() {
@@ -160,9 +163,11 @@ class FamiliesFragment : Fragment(R.layout.fragment_families) {
 
     private fun cleanupListeners() {
         searchTextWatcher?.let { binding.etSearchFamilies.removeTextChangedListener(it) }
-        
-        scrollListener?.let { binding.rvAllFamilies.removeOnScrollListener(it) }
-        
+
+        if (nestedScrollListener != null) {
+            binding.layoutContent.setOnScrollChangeListener(null as androidx.core.widget.NestedScrollView.OnScrollChangeListener?)
+        }
+
         Log.d("FamiliesFragment", "Listeners cleaned up")
     }
 
