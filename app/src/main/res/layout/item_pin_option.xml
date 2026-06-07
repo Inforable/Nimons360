@@ -22,7 +22,7 @@
             android:layout_height="64dp"
             android:scaleType="centerInside"
             android:src="@drawable/ic_location_pin"
-            android:contentDescription="Pin preview" />
+            android:importantForAccessibility="no" />
 
         <!-- Nama pin -->
         <TextView

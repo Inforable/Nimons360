@@ -45,6 +45,10 @@
                 android:gravity="center"
                 android:text="L"
                 android:textSize="32sp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="14sp"
+                app:autoSizeMaxTextSize="32sp"
+                app:autoSizeStepGranularity="2sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
                 android:background="@drawable/bg_avatar_circle" />

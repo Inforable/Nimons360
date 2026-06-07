@@ -70,7 +70,8 @@ class DiscoverFamiliesAdapter(
                     }
                     text = initial
                     gravity = android.view.Gravity.CENTER
-                    textSize = 9f
+                    // Autosize so the initial scales within the fixed circle (no clip at large font scale)
+                    setAutoSizeTextTypeUniformWithConfiguration(6, 9, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
                     setTypeface(null, android.graphics.Typeface.BOLD)
                     setTextColor(context.getColor(android.R.color.white))
                     
@@ -89,7 +90,7 @@ class DiscoverFamiliesAdapter(
                     }
                     text = "+${memberNames.size - 3}"
                     gravity = android.view.Gravity.CENTER
-                    textSize = 7f
+                    setAutoSizeTextTypeUniformWithConfiguration(5, 7, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
                     setTypeface(null, android.graphics.Typeface.BOLD)
                     setTextColor(context.getColor(R.color.primary_blue))
                     background = createCircleDrawable(context.getColor(R.color.tab_inactive_bg))

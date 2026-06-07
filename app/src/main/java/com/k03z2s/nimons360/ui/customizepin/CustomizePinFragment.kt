@@ -148,6 +148,7 @@ class CustomizePinFragment : Fragment() {
         val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "avatar")
 
         binding.tvActivePinName.text = pinOptions.find { it.serverName == activeName }?.displayName ?: "Default"
+        binding.tvActivePinName.contentDescription = "Pin aktif saat ini: ${binding.tvActivePinName.text}"
 
         cardBindings.forEachIndexed { index, card ->
             val option = pinOptions[index]
@@ -164,6 +165,7 @@ class CustomizePinFragment : Fragment() {
                     card.btnPinAction.text = "Digunakan"
                     card.btnPinAction.isEnabled = false
                     card.btnPinAction.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.primaryColor)
+                    card.btnPinAction.setTextColor(ContextCompat.getColor(requireContext(), R.color.onPrimaryColor))
                 }
                 isDownloaded -> {
                     card.tvPinStatus.text = if (option.serverName == "avatar") "Bawaan" else "Sudah diunduh"
@@ -171,6 +173,7 @@ class CustomizePinFragment : Fragment() {
                     card.btnPinAction.text = "Gunakan"
                     card.btnPinAction.isEnabled = true
                     card.btnPinAction.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.primaryColor)
+                    card.btnPinAction.setTextColor(ContextCompat.getColor(requireContext(), R.color.onPrimaryColor))
                 }
                 else -> {
                     card.tvPinStatus.text = "Belum diunduh"
@@ -178,8 +181,13 @@ class CustomizePinFragment : Fragment() {
                     card.btnPinAction.text = "Unduh"
                     card.btnPinAction.isEnabled = true
                     card.btnPinAction.backgroundTintList = ContextCompat.getColorStateList(requireContext(), R.color.tab_inactive_bg)
+                    card.btnPinAction.setTextColor(ContextCompat.getColor(requireContext(), R.color.textPrimary))
                 }
             }
+
+            // Accessibility: unique spoken labels so repeated cards aren't announced identically
+            card.btnPinAction.contentDescription = "${card.btnPinAction.text} ${option.displayName}"
+            card.tvPinStatus.contentDescription = "${option.displayName}, ${card.tvPinStatus.text}"
 
             if (isDownloaded) {
                 if (option.serverName == "avatar") {
