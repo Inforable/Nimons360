@@ -40,7 +40,17 @@
     </style>
 
     <style name="Theme.Nimons360" parent="Base.Theme.Nimons360" />
-    
+
+    <!-- Cropper screen needs a decor ActionBar to host its menu (Simpan / rotate). The app
+         theme is NoActionBar, so CropImageActivity gets this WITH-ActionBar theme instead.
+         A dark action bar + white text matches the dark photo-editor surface. -->
+    <style name="Theme.Nimons360.Cropper" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">#1E1E1E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#1E1E1E</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
     <style name="AppEditTextStyle" parent="Widget.AppCompat.EditText">
         <item name="android:textCursorDrawable">@drawable/cursor_drawable</item>
     </style>

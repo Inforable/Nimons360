@@ -31,6 +31,7 @@ googleServices = "4.4.1"
 zxingCore = "3.5.3"
 zxingAndroid = "4.3.0"
 preference = "1.2.1"
+imageCropper = "4.6.0"
 
 mpandroidchart = "v3.1.0"
 
@@ -71,6 +72,7 @@ firebase-messaging-ktx = { group = "com.google.firebase", name = "firebase-messa
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingAndroid" }
 androidx-preference = { group = "androidx.preference", name = "preference-ktx", version.ref = "preference" }
+image-cropper = { group = "com.vanniktech", name = "android-image-cropper", version.ref = "imageCropper" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

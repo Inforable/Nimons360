@@ -54,6 +54,13 @@
         <service android:name=".service.LocationService" android:foregroundServiceType="location" android:exported="false" />
         <service android:name=".service.PinDownloadService" android:foregroundServiceType="dataSync" />
 
+        <!-- Image cropper: app theme is NoActionBar, but CropImageActivity hosts its
+             confirm/rotate menu on a decor ActionBar — give it an ActionBar theme. -->
+        <activity
+            android:name="com.canhub.cropper.CropImageActivity"
+            android:theme="@style/Theme.Nimons360.Cropper"
+            tools:replace="android:theme" />
+
         <!-- FCM: terima push notification dan refresh token -->
         <service
             android:name=".service.NimonsFirebaseService"

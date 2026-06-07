@@ -1,5 +1,7 @@
 package com.k03z2s.nimons360.ui.profile
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,15 +11,18 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.activity.result.contract.ActivityResultContracts
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.canhub.cropper.CropImageContract
+import com.canhub.cropper.CropImageContractOptions
+import com.canhub.cropper.CropImageOptions
+import com.canhub.cropper.CropImageView
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.databinding.FragmentProfileBinding
 import com.k03z2s.nimons360.utils.TokenManager
 import com.k03z2s.nimons360.utils.ErrorHandler
 import com.k03z2s.nimons360.MainActivity
-import java.io.ByteArrayOutputStream
 
 class ProfileFragment : Fragment() {
 
@@ -31,15 +36,48 @@ class ProfileFragment : Fragment() {
         androidx.lifecycle.ViewModelProvider(this, factory).get(ProfileViewModel::class.java)
     }
 
-    private val pickMedia = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            val inputStream = requireContext().contentResolver.openInputStream(uri)
-            val bytes = inputStream?.readBytes()
-            inputStream?.close()
-            if (bytes != null) {
-                viewModel.uploadPhoto(bytes)
+    // Crop/resize the picked image before upload. Outputs a square ~512px JPEG, which keeps
+    // the payload small and a real JPEG (the server 500s on full-res / non-JPEG bytes).
+    private val cropImage = registerForActivityResult(CropImageContract()) { result ->
+        if (result.isSuccessful) {
+            result.uriContent?.let { uri ->
+                val bytes = requireContext().contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                if (bytes != null) viewModel.uploadPhoto(bytes)
             }
+        } else if (result.error != null) {
+            Toast.makeText(requireContext(), "Gagal memproses gambar", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun launchPhotoCropper() {
+        cropImage.launch(
+            CropImageContractOptions(
+                uri = null,
+                cropImageOptions = CropImageOptions(
+                    imageSourceIncludeGallery = true,
+                    imageSourceIncludeCamera = false,
+                    cropShape = CropImageView.CropShape.OVAL,
+                    fixAspectRatio = true,
+                    aspectRatioX = 1,
+                    aspectRatioY = 1,
+                    outputCompressFormat = Bitmap.CompressFormat.JPEG,
+                    outputCompressQuality = 85,
+                    outputRequestWidth = 512,
+                    outputRequestHeight = 512,
+                    outputRequestSizeOptions = CropImageView.RequestSizeOptions.RESIZE_INSIDE,
+                    // Explicit dark toolbar with a clearly visible "Simpan" action. The library's
+                    // crop confirm is a text-only menu item; inheriting the app's theme made it
+                    // blend into the toolbar (invisible), so we set contrasting colors + a label.
+                    activityTitle = "Atur Foto",
+                    activityBackgroundColor = Color.BLACK,
+                    toolbarColor = Color.parseColor("#1E1E1E"),
+                    toolbarTitleColor = Color.WHITE,
+                    toolbarBackButtonColor = Color.WHITE,
+                    activityMenuTextColor = Color.WHITE,
+                    cropMenuCropButtonTitle = "Simpan"
+                )
+            )
+        )
     }
 
     override fun onCreateView(
@@ -109,8 +147,8 @@ class ProfileFragment : Fragment() {
     // Setup
     private fun setupClickListeners() {
 
-        // Edit Photo — the avatar and the pencil badge both open the image picker
-        val openPhotoPicker = View.OnClickListener { pickMedia.launch("image/*") }
+        // Edit Photo — the avatar and the pencil badge both open the crop/upload flow
+        val openPhotoPicker = View.OnClickListener { launchPhotoCropper() }
         binding.flAvatarContainer.setOnClickListener(openPhotoPicker)
         binding.ivEdit.setOnClickListener(openPhotoPicker)
 
@@ -141,13 +179,16 @@ class ProfileFragment : Fragment() {
                 is ProfileState.Success -> {
                     binding.llContent.isVisible = true
 
-                    // Load Avatar
+                    // Load Avatar — skip caches so a freshly uploaded photo (often same URL)
+                    // isn't masked by a stale cached bitmap.
                     if (!state.user.profileImageUrl.isNullOrBlank()) {
                         binding.tvAvatar.visibility = View.INVISIBLE
                         binding.ivAvatar.visibility = View.VISIBLE
                         Glide.with(this@ProfileFragment)
-                            .load(state.user.profileImageUrl)
+                            .load(toAbsoluteUrl(state.user.profileImageUrl!!))
                             .circleCrop()
+                            .diskCacheStrategy(DiskCacheStrategy.NONE)
+                            .skipMemoryCache(true)
                             .into(binding.ivAvatar)
                     } else {
                         binding.ivAvatar.visibility = View.GONE
@@ -238,6 +279,11 @@ class ProfileFragment : Fragment() {
         }
         dialog.show(parentFragmentManager, "SignOutDialog")
     }
+
+    // The API may return a relative path; Glide needs an absolute URL.
+    private fun toAbsoluteUrl(url: String): String =
+        if (url.startsWith("http", ignoreCase = true)) url
+        else "https://mad.labpro.hmif.dev/" + url.removePrefix("/")
 
     // Cleanup
     override fun onDestroyView() {
