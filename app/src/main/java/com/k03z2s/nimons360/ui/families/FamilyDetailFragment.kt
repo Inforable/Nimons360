@@ -20,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.data.remote.model.FamilyDetail
+import com.k03z2s.nimons360.data.remote.model.FamilyMember
 import com.k03z2s.nimons360.databinding.FragmentFamilyDetailBinding
 import com.k03z2s.nimons360.di.ServiceLocator
 
@@ -39,6 +40,12 @@ class FamilyDetailFragment : Fragment() {
     private lateinit var memberAdapter: FamilyMemberAdapter
     private var currentFamilyId: Int = -1
 
+    // Members are revealed incrementally so a 100+ member family doesn't inflate
+    // every row at once (the list is nested inside a NestedScrollView).
+    private var allMembers: List<FamilyMember> = emptyList()
+    private var shownMemberCount = 0
+    private val memberPageSize = 20
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -57,6 +64,13 @@ class FamilyDetailFragment : Fragment() {
             val isCurrentlyVisible = binding.rvMembersContainer.isVisible
             binding.rvMembersContainer.isVisible = !isCurrentlyVisible
             binding.btnToggleMembers.text = if (isCurrentlyVisible) "Show" else "Hide"
+            // Keep the "show more" affordance in sync with the list's visibility
+            binding.btnShowMoreMembers.isVisible = !isCurrentlyVisible && shownMemberCount < allMembers.size
+        }
+
+        binding.btnShowMoreMembers.setOnClickListener {
+            shownMemberCount = minOf(shownMemberCount + memberPageSize, allMembers.size)
+            submitVisibleMembers()
         }
 
         currentFamilyId = arguments?.getInt("familyId") ?: -1
@@ -71,6 +85,15 @@ class FamilyDetailFragment : Fragment() {
     private fun setupRecyclerView() {
         memberAdapter = FamilyMemberAdapter()
         binding.rvMembers.adapter = memberAdapter
+    }
+
+    private fun submitVisibleMembers() {
+        memberAdapter.submitList(allMembers.take(shownMemberCount))
+        val remaining = allMembers.size - shownMemberCount
+        binding.btnShowMoreMembers.isVisible = remaining > 0 && binding.rvMembersContainer.isVisible
+        if (remaining > 0) {
+            binding.btnShowMoreMembers.text = "Tampilkan lebih banyak ($remaining lagi)"
+        }
     }
 
     private fun observeViewModel() {
@@ -146,7 +169,9 @@ class FamilyDetailFragment : Fragment() {
                         binding.layoutMemberActions.isVisible = false
                     }
 
-                    memberAdapter.submitList(detail.members)
+                    allMembers = detail.members
+                    shownMemberCount = minOf(memberPageSize, allMembers.size)
+                    submitVisibleMembers()
                 }
                 is DetailUiState.Error -> {
                     binding.progressBar.isVisible = false

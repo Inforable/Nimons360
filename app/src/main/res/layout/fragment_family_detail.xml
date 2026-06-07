@@ -235,6 +235,23 @@
                         tools:listitem="@layout/item_family_member" />
                 </androidx.cardview.widget.CardView>
 
+                <!-- Reveal remaining members incrementally (the list is nested in a
+                     NestedScrollView, so rendering all at once is expensive for big families) -->
+                <TextView
+                    android:id="@+id/btnShowMoreMembers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp"
+                    android:text="Tampilkan lebih banyak"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:background="?attr/selectableItemBackground"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
                 <!-- ACTIONS Section (member only) -->
                 <LinearLayout
                     android:id="@+id/layoutMemberActions"
