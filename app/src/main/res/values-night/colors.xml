@@ -16,9 +16,11 @@
 
     <!-- Secondary / Tertiary -->
     <color name="secondaryColor">#90CAF9</color>
+    <color name="onSecondaryColor">#0A2C4D</color>
     <color name="secondaryColorContainer">#0D3B66</color>
     <color name="onSecondaryColorContainer">#D6E7FF</color>
     <color name="tertiaryColor">#4DD0E1</color>
+    <color name="onTertiaryColor">#00363D</color>
     <color name="tertiaryColorContainer">#00404B</color>
     <color name="onTertiaryColorContainer">#AEEEF7</color>
 
