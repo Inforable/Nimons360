@@ -21,6 +21,9 @@ import com.k03z2s.nimons360.data.repository.LocationRepository
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.utils.NetworkMonitor
 import com.k03z2s.nimons360.utils.TokenManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class LocationService : Service() {
 
@@ -30,6 +33,9 @@ class LocationService : Service() {
     
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
+
+    private var lastSavedLocation: android.location.Location? = null
+    private var lastSavedTime: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -75,6 +81,7 @@ class LocationService : Service() {
             override fun onLocationResult(result: LocationResult) {
                 result.lastLocation?.let { loc ->
                     updatePresencePayload(loc.latitude, loc.longitude)
+                    checkAndSaveLocationHistory(loc)
                 }
             }
         }
@@ -101,6 +108,26 @@ class LocationService : Service() {
 
         if (!locationRepository.isWebSocketConnected()) {
             locationRepository.connectWebSocket(token)
+        }
+    }
+
+    private fun checkAndSaveLocationHistory(loc: android.location.Location) {
+        val currentTime = System.currentTimeMillis()
+        val timeElapsed = currentTime - lastSavedTime
+        
+        var distance = 0f
+        if (lastSavedLocation != null) {
+            distance = loc.distanceTo(lastSavedLocation!!)
+        }
+
+        // Save if distance > 10 meters OR time > 1 minute (60000 ms)
+        if (lastSavedLocation == null || distance > 10f || timeElapsed > 60000L) {
+            lastSavedLocation = loc
+            lastSavedTime = currentTime
+
+            CoroutineScope(Dispatchers.IO).launch {
+                locationRepository.insertLocationHistory(loc.latitude, loc.longitude)
+            }
         }
     }
 
