@@ -43,10 +43,7 @@ Penyempurnaan yang **tidak diminta spesifikasi** namun mengangkat kualitas UX & 
 |-------|-----------|
 | **Pull-to-Refresh (Scroll Reload)** | Tarik ke bawah di Home untuk me-*renew* daftar Discover Families (`SwipeRefreshLayout`). |
 | **Infinite Scroll — Families** | Daftar family dimuat bertahap (15/halaman) saat di-scroll, bukan dirender sekaligus. |
-| **Foto Profil di Seluruh App** | Avatar header, kartu status peta, **dan marker peta** menampilkan foto profil asli — milik sendiri *dan* anggota lain (join `userId` ↔ data member dari API families). Fallback ke inisial bila tak ada foto. |
 | **Crop & Resize Sebelum Unggah** | Foto profil dipangkas (oval 1:1) lalu dikecilkan ke 512px JPEG sebelum upload — sekaligus memperbaiki error 500 di server. |
-| **Custom Pin Tetap Tegak** | Pin foto/kustom tidak ikut berputar/terbalik mengikuti arah hadap perangkat; panah default tetap *heading-aware*. |
-| **Ikon Jaringan Adaptif** | Menampilkan lengkung Wi-Fi atau bar sinyal seluler bertingkat sesuai koneksi aktif. |
 | **Dark Mode Penuh** | Seluruh surface & teks memakai token tema (`?attr/color*`) + override `values-night`; bottom-sheet pun ikut beradaptasi. |
 | **Secure Storage Tahan-Crash** | `EncryptedSharedPreferences` auto-*wipe* & pulih sendiri saat keystore korup (mis. setelah restore backup) alih-alih *force close*. |
 | **Responsif & State-Safe** | Portrait/landscape dengan konten tetap terjangkau (mis. tombol Sign Out via scroll di landscape). |
