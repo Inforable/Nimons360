@@ -55,11 +55,16 @@
             android:layout_height="match_parent"
             android:background="@color/outlineColor" />
 
-        <!-- Kolom kanan: Discover Families -->
-        <androidx.core.widget.NestedScrollView
+        <!-- Kolom kanan: Discover Families (pull-to-refresh renews discover) -->
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -90,6 +95,8 @@
 
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     </LinearLayout>
 

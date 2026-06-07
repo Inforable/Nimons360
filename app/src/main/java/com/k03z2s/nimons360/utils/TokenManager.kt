@@ -65,7 +65,17 @@ class TokenManager(context: Context) {
         private const val KEY_USER_ID  = "user_id"
         private const val KEY_NAME     = "user_name"
         private const val KEY_EMAIL    = "user_email"
+        private const val KEY_IMAGE    = "profile_image_url"
     }
+
+    // Profile image — cached so the header avatar can render the photo without re-fetching.
+    fun saveProfileImageUrl(url: String?) {
+        prefs.edit().apply {
+            if (url.isNullOrBlank()) remove(KEY_IMAGE) else putString(KEY_IMAGE, url)
+        }.apply()
+    }
+
+    fun getProfileImageUrl(): String? = prefs.getString(KEY_IMAGE, null)
 
     // Token
     fun saveToken(token: String) = prefs.edit().putString(KEY_TOKEN, token).apply()

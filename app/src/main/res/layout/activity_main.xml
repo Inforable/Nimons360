@@ -46,20 +46,34 @@
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Avatar -->
-        <TextView
-            android:id="@+id/tvHeaderAvatar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
-            android:gravity="center"
-            android:text="L"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:contentDescription="User Avatar"
-            android:background="@drawable/bg_avatar_circle" />
+        <!-- Avatar: initial fallback with the profile photo layered on top when available -->
+        <FrameLayout
+            android:id="@+id/flHeaderAvatar"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless">
+
+            <TextView
+                android:id="@+id/tvHeaderAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="L"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:background="@drawable/bg_avatar_circle" />
+
+            <ImageView
+                android:id="@+id/ivHeaderAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar_circle"
+                android:clipToOutline="true"
+                android:scaleType="centerCrop"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+        </FrameLayout>
 
     </LinearLayout>
 

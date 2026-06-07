@@ -44,6 +44,7 @@ class MapViewModel(
     }
     
     private val _userFamilyMap = mutableMapOf<Int, MutableSet<Int>>()
+    private val _memberPhotoUrls = mutableMapOf<Int, String?>()
     private val memberLastSeen = mutableMapOf<Int, Long>()
     private var currentRotation: Float = 0f
     private var currentBatteryLevel: Int = 0
@@ -124,12 +125,19 @@ class MapViewModel(
             family.members.forEach{ member ->
                 member.id?.let {userId ->
                     _userFamilyMap.getOrPut(userId) { mutableSetOf () }.add(family.id)
+                    // Remember each member's profile photo (presence payloads don't carry it)
+                    if (!member.profileImageUrl.isNullOrBlank()) {
+                        _memberPhotoUrls[userId] = member.profileImageUrl
+                    }
                     Log.d("MapViewModel", "  Added userId=$userId to family=${family.id}")
                 }
             }
         }
         Log.d("MapViewModel", "User family map built: total users=${_userFamilyMap.size}, map=$_userFamilyMap")
     }
+
+    // Profile photo URL for a member, sourced from the families API (keyed by userId).
+    fun getMemberPhotoUrl(userId: Int): String? = _memberPhotoUrls[userId]
 
     fun updateDeviceInfo(rotation: Float, batteryLevel: Int, isCharging: Boolean, internetStatus: String, userName: String){
         currentRotation = rotation
