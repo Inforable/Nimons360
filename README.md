@@ -2,6 +2,8 @@
 
 Aplikasi mobile Android untuk family location tracking dan real-time communication dengan fitur keamanan data yang baik.
 
+> **Sorotan:** banyak penyempurnaan UX di luar spesifikasi — *pull-to-refresh* untuk renew Discover, foto profil pada marker peta (diri sendiri & anggota lain), dark mode penuh, crop foto sebelum unggah, dan infinite scroll. Selengkapnya di [✨ Fitur Unggulan (Beyond Spec)](#-fitur-unggulan-beyond-spec).
+
 ## Fitur Utama
 
 - **Authentication** - JWT token-based login & logout
@@ -33,6 +35,23 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **OWASP Analysis** - Terapkan praktik keamanan dan analisis terkait OWASP M4, M8, dan M9
 
 
+## ✨ Fitur Unggulan (Beyond Spec)
+
+Penyempurnaan yang **tidak diminta spesifikasi** namun mengangkat kualitas UX & ketahanan aplikasi:
+
+| Fitur | Deskripsi |
+|-------|-----------|
+| **Pull-to-Refresh (Scroll Reload)** | Tarik ke bawah di Home untuk me-*renew* daftar Discover Families (`SwipeRefreshLayout`). |
+| **Infinite Scroll — Families** | Daftar family dimuat bertahap (15/halaman) saat di-scroll, bukan dirender sekaligus. |
+| **Foto Profil di Seluruh App** | Avatar header, kartu status peta, **dan marker peta** menampilkan foto profil asli — milik sendiri *dan* anggota lain (join `userId` ↔ data member dari API families). Fallback ke inisial bila tak ada foto. |
+| **Crop & Resize Sebelum Unggah** | Foto profil dipangkas (oval 1:1) lalu dikecilkan ke 512px JPEG sebelum upload — sekaligus memperbaiki error 500 di server. |
+| **Custom Pin Tetap Tegak** | Pin foto/kustom tidak ikut berputar/terbalik mengikuti arah hadap perangkat; panah default tetap *heading-aware*. |
+| **Ikon Jaringan Adaptif** | Menampilkan lengkung Wi-Fi atau bar sinyal seluler bertingkat sesuai koneksi aktif. |
+| **Dark Mode Penuh** | Seluruh surface & teks memakai token tema (`?attr/color*`) + override `values-night`; bottom-sheet pun ikut beradaptasi. |
+| **Secure Storage Tahan-Crash** | `EncryptedSharedPreferences` auto-*wipe* & pulih sendiri saat keystore korup (mis. setelah restore backup) alih-alih *force close*. |
+| **Responsif & State-Safe** | Portrait/landscape dengan konten tetap terjangkau (mis. tombol Sign Out via scroll di landscape). |
+
+
 ## Tech Stack
 
 ### Architecture
@@ -53,6 +72,8 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 | **Push Notification** | Firebase Cloud Messaging (Firebase BOM) | 33.0.0 |
 | **QR Code** | ZXing (zxing-android-embedded + core) | 4.3.0 / 3.5.3 |
 | **Photo Handling** | Activity Result KTX | 1.8.2 |
+| **Image Cropping** | vanniktech android-image-cropper | 4.6.0 |
+| **Pull-to-Refresh** | AndroidX SwipeRefreshLayout | 1.1.0 |
 | **Charts** | MPAndroidChart | 3.1.0 |
 
 ## Project Structure
@@ -278,106 +299,40 @@ Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons36
 | B1 Analytics (Room DB, Charts, CSV Export) | 2 jam | 8 jam |
 | **Total** | **7 jam** | **24 jam** |
 
-## Screenshots (Bonus Accessibility Testing)
+## Accessibility & Screenshots
 
-### Milestone 1:
+Aplikasi diuji dengan **Accessibility Scanner** dan dirancang adaptif terhadap tema (light & dark mode).
 
-**Page Autentikasi**
-- Accessibility testing: ![Autentikasi Accessibility](screenshot/accessibility_m1/Autentikasi_Accessibility.jpg)
-- Setelah perubahan: ![Autentikasi](screenshot/Autentikasi.jpeg)
+### Ringkasan Aksesibilitas
 
-**Page Create Family**
-- Accessibility testing: ![Create Family Accessibility](screenshot/accessibility_m1/Create-Family_Accessibility.jpg)
-- Setelah perubahan: ![Create Family](screenshot/Create-Family.jpeg)
+| Aspek | Implementasi | Light | Dark |
+|-------|--------------|:-----:|:----:|
+| Kontras teks ↔ background | Peran warna semantik `?attr/colorOnSurface` dkk. + override `values-night` | ✓ | ✓ |
+| Touch target ≥ 48dp | Baris menu & tombol diberi `minHeight=48dp` | ✓ | ✓ |
+| Content description | Ikon informatif diberi label untuk TalkBack | ✓ | ✓ |
+| Surface theme-aware | Bottom-sheet & kartu memakai `?attr/colorSurface` (bukan warna hardcoded) | ✓ | ✓ |
+| Informasi non-warna | Status battery/jaringan disertai teks, bukan hanya ikon/warna | ✓ | ✓ |
+| Label unik berulang | Item daftar/pin diberi `contentDescription` unik agar tak diumumkan identik | ✓ | ✓ |
 
-**Page Family Detail**
-- Accessibility testing: ![Family Detail Accessibility](screenshot/accessibility_m1/Family-Detail_Accessibility.jpg)
-- Setelah perubahan: ![Family Detail](screenshot/Family-Detail.jpeg)
+### Bukti Accessibility Scanner
 
-**Page Home**
-- Accessibility testing: ![Home Accessibility](screenshot/accessibility_m1/Home_Accessibility.jpg)
-- Setelah perubahan: ![Home](screenshot/Home.jpeg)
+Kolom *Scan* = hasil pemindaian Accessibility Scanner; *Fixed* = tampilan setelah saran diperbaiki. (`—` = tidak ada untuk milestone tsb.)
 
-**Page Leave Family**
-- Accessibility testing: ![Leave Family Accessibility](screenshot/accessibility_m1/Leave-Family_Accessibility.jpg)
-- Setelah perubahan: ![Leave Family](screenshot/Leave-Family.jpg)
-
-**Page Map**
-- Accessibility testing: ![Map Accessibility](screenshot/accessibility_m1/Map_Accessibility.jpg)
-- Setelah perubahan: ![Map](screenshot/Map.jpeg)
-
-**Page Mark Favorite Location**
-- Accessibility testing: ![Mark Favorite Location Accessibility](screenshot/accessibility_m1/Mark-Favorite-Location_Accessibility.jpg)
-- Setelah perubahan: ![Mark Favorite Location](screenshot/Mark-Favorite-Location.jpeg)
-
-**Page Profile**
-- Accessibility testing: ![Profile Accessibility](screenshot/accessibility_m1/Profile_Accessibility.jpg)
-- Setelah perubahan: ![Profile](screenshot/Profile.jpeg)
-
-### Milestone 2:
-
-**Page Analytics**
-- Accessibility testing: ![Analytics 1 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_1.jpg)
-
-- Accessibility testing: ![Analytics 2 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_2.jpg)
-
-- Accessibility testing: ![Analytics 3 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_3.jpg)
-
-- Accessibility testing: ![Analytics 4 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_4.jpg)
-
-- Accessibility testing: ![Analytics 5 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_5.jpg)
-
-- Accessibility testing: ![Analytics 6 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_6.jpg)
-
-- Setelah perubahan: (Belum ada)
-
-**Page Autentikasi**
-- Accessibility testing: ![Autentikasi Accessibility 2](screenshot/accessibility_m2/Autentikasi_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Create Family**
-- Accessibility testing: ![Create Family Accessibility 2](screenshot/accessibility_m2/Create-Family2_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Custom Pin**
-- Accessibility testing: ![Custom Pin Accessibility](screenshot/accessibility_m2/CustomPin_Accessibility.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Family Detail**
-- Accessibility testing: ![Family Detail Accessibility 2](screenshot/accessibility_m2/Family-Detail2_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Family Detail Leave**
-- Accessibility testing: ![Family Detail Leave Accessibility 2](screenshot/accessibility_m2/Family-Detail2-Leave_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Family Detail QR Code**
-- Accessibility testing: ![Family Detail QR Code Accessibility](screenshot/accessibility_m2/Family-Detail2-QRCode_Accessibility.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Family Detail Send Message**
-- Accessibility testing: ![Family Detail Send Message Accessibility](screenshot/accessibility_m2/Family-Detail2-SendMsg_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Greeting**
-- Accessibility testing: ![Greeting Accessibility](screenshot/accessibility_m2/Greeting_Accessibility.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Home**
-- Accessibility testing: ![Home Accessibility 2](screenshot/accessibility_m2/Home_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Map**
-- Accessibility testing: ![Map Accessibility 2](screenshot/accessibility_m2/Map_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Mark Favorite Location**
-- Accessibility testing: ![Mark Favorite Location Accessibility 2](screenshot/accessibility_m2/Mark-Favorite-Location2_Accessibility2.jpg)
-- Setelah perubahan: (Belum ada)
-
-**Page Profile**
-- Accessibility testing: ![Profile Accessibility 2](screenshot/accessibility_m2/Profile2_Accessibility.jpg)
-- Setelah perubahan: (Belum ada)
+| Halaman | M1 Scan | M1 Fixed | M2 Scan | M2 Fixed |
+|---------|:-------:|:--------:|:-------:|:--------:|
+| Autentikasi | [scan](screenshot/accessibility_m1/Autentikasi_Accessibility.jpg) | [img](screenshot/Autentikasi.jpeg) | [scan](screenshot/accessibility_m2/Autentikasi_Accessibility2.jpg) | — |
+| Home | [scan](screenshot/accessibility_m1/Home_Accessibility.jpg) | [img](screenshot/Home.jpeg) | [scan](screenshot/accessibility_m2/Home_Accessibility2.jpg) | — |
+| Map | [scan](screenshot/accessibility_m1/Map_Accessibility.jpg) | [img](screenshot/Map.jpeg) | [scan](screenshot/accessibility_m2/Map_Accessibility2.jpg) | — |
+| Profile | [scan](screenshot/accessibility_m1/Profile_Accessibility.jpg) | [img](screenshot/Profile.jpeg) | [scan](screenshot/accessibility_m2/Profile2_Accessibility.jpg) | [img](screenshot/accessibility_m2/Profile2.jpg) |
+| Create Family | [scan](screenshot/accessibility_m1/Create-Family_Accessibility.jpg) | [img](screenshot/Create-Family.jpeg) | [scan](screenshot/accessibility_m2/Create-Family2_Accessibility2.jpg) | [img](screenshot/accessibility_m2/Create-Family2.jpg) |
+| Family Detail | [scan](screenshot/accessibility_m1/Family-Detail_Accessibility.jpg) | [img](screenshot/Family-Detail.jpeg) | [scan](screenshot/accessibility_m2/Family-Detail2_Accessibility2.jpg) | — |
+| Leave Family | [scan](screenshot/accessibility_m1/Leave-Family_Accessibility.jpg) | [img](screenshot/Leave-Family.jpg) | [scan](screenshot/accessibility_m2/Family-Detail2-Leave_Accessibility2.jpg) | — |
+| Mark Favorite Location | [scan](screenshot/accessibility_m1/Mark-Favorite-Location_Accessibility.jpg) | [img](screenshot/Mark-Favorite-Location.jpeg) | [scan](screenshot/accessibility_m2/Mark-Favorite-Location2_Accessibility2.jpg) | [img](screenshot/accessibility_m2/Mark-Favorite-Location2.jpg) |
+| Analytics | — | — | [1](screenshot/accessibility_m2/Analytics_Accessibility_1.jpg) · [2](screenshot/accessibility_m2/Analytics_Accessibility_2.jpg) · [3](screenshot/accessibility_m2/Analytics_Accessibility_3.jpg) · [4](screenshot/accessibility_m2/Analytics_Accessibility_4.jpg) · [5](screenshot/accessibility_m2/Analytics_Accessibility_5.jpg) · [6](screenshot/accessibility_m2/Analytics_Accessibility_6.jpg) | [a](screenshot/accessibility_m2/AnalyticsPart1.jpg) · [b](screenshot/accessibility_m2/AnalyticsPart2.jpg) |
+| Custom Pin | — | — | [scan](screenshot/accessibility_m2/CustomPin_Accessibility.jpg) | [img](screenshot/accessibility_m2/CustomPin.jpg) |
+| Greeting | — | — | [scan](screenshot/accessibility_m2/Greeting_Accessibility.jpg) | [img](screenshot/accessibility_m2/Greeting.jpg) |
+| Family Detail — QR Code | — | — | [scan](screenshot/accessibility_m2/Family-Detail2-QRCode_Accessibility.jpg) | — |
+| Family Detail — Send Message | — | — | [scan](screenshot/accessibility_m2/Family-Detail2-SendMsg_Accessibility2.jpg) | — |
 
 ## License
 Internal Project - ITB 2026  
