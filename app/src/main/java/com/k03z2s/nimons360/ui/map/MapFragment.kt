@@ -354,6 +354,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             "mobile" -> "Mobile"
             else -> "Offline"
         }
+        binding.ivNetworkType.setImageResource(
+            if (internet == "wifi") R.drawable.ic_network_wifi else R.drawable.ic_network_mobile
+        )
 
         // Display location coordinates
         if (location != null) {

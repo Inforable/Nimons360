@@ -10,6 +10,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.k03z2s.nimons360.R
 import com.k03z2s.nimons360.databinding.BottomSheetUserInfoBinding
 import com.k03z2s.nimons360.di.ServiceLocator
 import com.k03z2s.nimons360.domain.model.MemberPresence
@@ -48,6 +49,9 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
         binding.tvBatteryValue.text = "${member.batteryLevel}%"
         binding.tvLocationValue.text = "%.3f, %.3f".format(member.latitude, member.longitude)
         binding.tvNetworkValue.text = if (member.internetStatus == "wifi") "Wi-Fi" else "4G LTE"
+        binding.ivNetworkIcon.setImageResource(
+            if (member.internetStatus == "wifi") R.drawable.ic_network_wifi else R.drawable.ic_network_mobile
+        )
 
         binding.btnClose.setOnClickListener { dismiss() }
 

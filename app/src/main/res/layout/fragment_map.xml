@@ -278,9 +278,10 @@
                         android:gravity="center_horizontal">
 
                         <ImageView
+                            android:id="@+id/ivNetworkType"
                             android:layout_width="20dp"
                             android:layout_height="20dp"
-                            android:src="@drawable/ic_network_mobile"
+                            android:src="@drawable/ic_network_wifi"
                             android:tint="?attr/colorPrimary"
                             android:contentDescription="Network" />
 
