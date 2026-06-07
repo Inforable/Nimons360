@@ -278,55 +278,112 @@ Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons36
 | B1 Analytics (Room DB, Charts, CSV Export) | 2 jam | 8 jam |
 | **Total** | **7 jam** | **24 jam** |
 
-## Screenshots
+## Screenshots (Bonus Accessibility Testing)
 
-### Milestone 1
+### Milestone 1:
 
-#### Authentication
-![Autentikasi](screenshot/Autentikasi.jpeg)
+**Page Autentikasi**
+- Accessibility testing: ![Autentikasi Accessibility](screenshot/accessibility_m1/Autentikasi_Accessibility.jpg)
+- Setelah perubahan: ![Autentikasi](screenshot/Autentikasi.jpeg)
 
-#### Home
-![Home](screenshot/Home.jpeg)
+**Page Create Family**
+- Accessibility testing: ![Create Family Accessibility](screenshot/accessibility_m1/Create-Family_Accessibility.jpg)
+- Setelah perubahan: ![Create Family](screenshot/Create-Family.jpeg)
 
-#### Map & Location Tracking
-![Map](screenshot/Map.jpeg)
+**Page Family Detail**
+- Accessibility testing: ![Family Detail Accessibility](screenshot/accessibility_m1/Family-Detail_Accessibility.jpg)
+- Setelah perubahan: ![Family Detail](screenshot/Family-Detail.jpeg)
 
-#### Family Management
-![Family Detail](screenshot/Family-Detail.jpeg)
+**Page Home**
+- Accessibility testing: ![Home Accessibility](screenshot/accessibility_m1/Home_Accessibility.jpg)
+- Setelah perubahan: ![Home](screenshot/Home.jpeg)
 
-#### Create Family
-![Create Family](screenshot/Create-Family.jpeg)
+**Page Leave Family**
+- Accessibility testing: ![Leave Family Accessibility](screenshot/accessibility_m1/Leave-Family_Accessibility.jpg)
+- Setelah perubahan: ![Leave Family](screenshot/Leave-Family.jpg)
 
-#### Mark Favorite Location
-![Mark Favorite Location](screenshot/Mark-Favorite-Location.jpeg)
+**Page Map**
+- Accessibility testing: ![Map Accessibility](screenshot/accessibility_m1/Map_Accessibility.jpg)
+- Setelah perubahan: ![Map](screenshot/Map.jpeg)
 
-#### User Profile
-![Profile](screenshot/Profile.jpeg)
+**Page Mark Favorite Location**
+- Accessibility testing: ![Mark Favorite Location Accessibility](screenshot/accessibility_m1/Mark-Favorite-Location_Accessibility.jpg)
+- Setelah perubahan: ![Mark Favorite Location](screenshot/Mark-Favorite-Location.jpeg)
 
-### Milestone 2
+**Page Profile**
+- Accessibility testing: ![Profile Accessibility](screenshot/accessibility_m1/Profile_Accessibility.jpg)
+- Setelah perubahan: ![Profile](screenshot/Profile.jpeg)
 
-#### Send Message (Family Detail)
-![Send Message](screenshot/Send-Message.jpeg)
+### Milestone 2:
 
-#### Send Greeting (Map - User Info)
-![Send Greeting](screenshot/Send-Greeting.jpeg)
+**Page Analytics**
+- Accessibility testing: ![Analytics 1 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_1.jpg)
 
-#### Share Family (Link & QR Code)
-![Share Family QR](screenshot/Share-Family-QR.jpeg)
+- Accessibility testing: ![Analytics 2 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_2.jpg)
 
-#### Share Map ke Instagram Story
-![Share Story Instagram](screenshot/Share-Story-Instagram.jpeg)
+- Accessibility testing: ![Analytics 3 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_3.jpg)
 
-#### Responsive — Landscape
-![Home Landscape](screenshot/Home-Landscape.jpeg)
-![Family Detail Landscape](screenshot/Family-Detail-Landscape.jpeg)
+- Accessibility testing: ![Analytics 4 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_4.jpg)
+
+- Accessibility testing: ![Analytics 5 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_5.jpg)
+
+- Accessibility testing: ![Analytics 6 Accessibility](screenshot/accessibility_m2/Analytics_Accessibility_6.jpg)
+
+- Setelah perubahan: (Belum ada)
+
+**Page Autentikasi**
+- Accessibility testing: ![Autentikasi Accessibility 2](screenshot/accessibility_m2/Autentikasi_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Create Family**
+- Accessibility testing: ![Create Family Accessibility 2](screenshot/accessibility_m2/Create-Family2_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Custom Pin**
+- Accessibility testing: ![Custom Pin Accessibility](screenshot/accessibility_m2/CustomPin_Accessibility.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Family Detail**
+- Accessibility testing: ![Family Detail Accessibility 2](screenshot/accessibility_m2/Family-Detail2_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Family Detail Leave**
+- Accessibility testing: ![Family Detail Leave Accessibility 2](screenshot/accessibility_m2/Family-Detail2-Leave_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Family Detail QR Code**
+- Accessibility testing: ![Family Detail QR Code Accessibility](screenshot/accessibility_m2/Family-Detail2-QRCode_Accessibility.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Family Detail Send Message**
+- Accessibility testing: ![Family Detail Send Message Accessibility](screenshot/accessibility_m2/Family-Detail2-SendMsg_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Greeting**
+- Accessibility testing: ![Greeting Accessibility](screenshot/accessibility_m2/Greeting_Accessibility.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Home**
+- Accessibility testing: ![Home Accessibility 2](screenshot/accessibility_m2/Home_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Map**
+- Accessibility testing: ![Map Accessibility 2](screenshot/accessibility_m2/Map_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Mark Favorite Location**
+- Accessibility testing: ![Mark Favorite Location Accessibility 2](screenshot/accessibility_m2/Mark-Favorite-Location2_Accessibility2.jpg)
+- Setelah perubahan: (Belum ada)
+
+**Page Profile**
+- Accessibility testing: ![Profile Accessibility 2](screenshot/accessibility_m2/Profile2_Accessibility.jpg)
+- Setelah perubahan: (Belum ada)
 
 ## License
-
 Internal Project - ITB 2026  
 Tugas Besar IF3210 Pengembangan Aplikasi Piranti Bergerak
 
 ---
 
-**Last Updated:** June 5, 2026  
+**Last Updated:** June 7, 2026  
 **Version:** 2.0.0 (Milestone 2)
