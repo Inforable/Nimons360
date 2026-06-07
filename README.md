@@ -13,7 +13,7 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **Offline-aware** - App tetap berfungsi offline dengan graceful error handling
 - **Secure Token Storage** - EncryptedSharedPreferences dengan Android Keystore
 
-### Milestone 2 (Baru)
+### Fitur Milestone 2
 
 - **Push Notifications (FCM)** - Subscribe/unsubscribe FCM token saat login/logout, terima notifikasi di foreground, background, & terminated
 - **Map Extended** - Long press mark lokasi & foto (kamera/galeri) yang disimpan lokal (SQLite & Filesystem), fitur recenter map
@@ -27,7 +27,11 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **Deep Link Handling** - Membuka link family langsung ke halaman detail (menahan link bila belum login)
 - **Responsive Layout** - Mendukung orientasi portrait & landscape dengan state yang terjaga saat rotasi
 - **Customizable Icon** *(bonus)* - Unduh dan gunakan custom pin marker pada map via Foreground Service
+- **Analytics** *(bonus)* - Hitung jarak harian/bulanan dari history lokasi SQLite, grafik batang, export CSV
+- **Accessibility Testing** *(bonus)* - Pemindaian aksesibilitas via Accessibility Scanner dan perbaikan *suggestions*
+- **OpenAPI Update** - Pembaruan skema `openapi.yml` dengan endpoint *multipart photo* dan *notifications*
 - **OWASP Analysis** - Terapkan praktik keamanan dan analisis terkait OWASP M4, M8, dan M9
+
 
 ## Tech Stack
 
@@ -189,6 +193,22 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 - **Secure Network Interceptor** - Authorization header auto-injection
 - **Runtime Permissions** - GPS location requested at runtime
 
+## OWASP Top 10 Mobile 2024 Analysis & Hardening
+
+Dalam memenuhi standar keamanan pengembangan aplikasi seluler, aplikasi Nimons360 telah dianalisis dan ditingkatkan berdasarkan kerentanan OWASP Top 10 Mobile:
+
+### 1. M4: Insufficient Input/Output Validation
+- **Analisis:** Aplikasi memvalidasi _input_ di sisi klien (kososng/tidaknya kolom, memverifikasi format email via `Patterns.EMAIL_ADDRESS`, memeriksa panjang _password_ minimal 8 karakter) untuk form otentikasi (`LoginFragment.kt`).
+- **Perbaikan/Hardening:** Pada pembuatan nama Family (`CreateFamilyFragment.kt`), ditambahkan _validation_ untuk mencegah injeksi karakter HTML dasar (`<` dan `>`) sebelum _payload_ dikirimkan. Hal ini memberikan lapisan keamanan ekstra (Anti-XSS dasar) meski validasi utamanya tetap harus di _server_.
+
+### 2. M8: Security Misconfiguration
+- **Analisis:** Aplikasi menahan kebocoran informasi dari tanggapan HTTP bermasalah (contoh: 500 Internal Server Error) lewat antarmuka `ErrorHandler` sehingga pengguna hanya disuguhi pesan kesalahan umum (seperti "Server Timeout" atau "Invalid Credentials") tanpa mengekspos _stack trace_ API (`LoginFragment.kt`).
+- **Perbaikan/Hardening:** Telah ditambahkan file konfigurasi khusus `network_security_config.xml` untuk secara ketat menonaktifkan HTTP (Cleartext) `<domain-config cleartextTrafficPermitted="false">` yang diaplikasikan di `AndroidManifest.xml`. Konfigurasi paksa ini meminimalisir kemungkinan intersepsi jaringan.
+
+### 3. M9: Insecure Data Storage
+- **Analisis & Implementasi:** Seluruh penyimpanan data kredensial sensitif seperti _JWT Auth Token_ telah dijaga menggunakan `EncryptedSharedPreferences` dengan skema `AES256_GCM` (MasterKey Android Keystore) dan `AES256_SIV` di `TokenManager.kt`. 
+- **Keamanan Lanjut:** Jika terjadi kesalahan pembacaan karena pemulihan atau hilangnya Kunci Keystore, aplikasi dirancang untuk mengusap data tersebut secara transparan dan aman tanpa risiko data bisa dikompromikan (`createEncryptedPrefs` dengan Auto Wipe).
+
 ## Team & Contribution
 
 ### Ivant (13523129)
@@ -246,6 +266,17 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 | Responsive Layout (Map & Families) | 1 jam | 3 jam |
 | B3 Customizable Icon (Foreground Service download) | 1 jam | 4 jam |
 | **Total** | **6 jam** | **21 jam** |
+
+### Fayadh (13523156)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Upload Profile Photo (API & Multipart) | 1 jam | 4 jam |
+| Location & Notification Sharing Toggles | 1 jam | 3 jam |
+| OWASP (M4, M8, M9) & README Docs | 1 jam | 4 jam |
+| Update OpenAPI .yml (New Endpoints) | 1 jam | 2 jam |
+| Responsive Layout (Profile) | 1 jam | 3 jam |
+| B1 Analytics (Room DB, Charts, CSV Export) | 2 jam | 8 jam |
+| **Total** | **7 jam** | **24 jam** |
 
 ## Screenshots
 

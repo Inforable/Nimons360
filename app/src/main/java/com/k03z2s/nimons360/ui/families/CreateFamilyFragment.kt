@@ -75,6 +75,10 @@ class CreateFamilyFragment : Fragment() {
                 binding.etFamilyName.error = "Family name is required"
                 return@setOnClickListener
             }
+            if (familyName.contains("<") || familyName.contains(">")) {
+                binding.etFamilyName.error = "Invalid characters detected"
+                return@setOnClickListener
+            }
             if (selectedIconUrl == null) {
                 Snackbar.make(binding.root, "Please select an icon", Snackbar.LENGTH_SHORT).show()
                 return@setOnClickListener
