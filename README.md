@@ -2,7 +2,7 @@
 
 Aplikasi mobile Android untuk family location tracking dan real-time communication dengan fitur keamanan data yang baik.
 
-> **Sorotan:** banyak penyempurnaan UX di luar spesifikasi — *pull-to-refresh* untuk renew Discover, foto profil pada marker peta (diri sendiri & anggota lain), dark mode penuh, crop foto sebelum unggah, dan infinite scroll. Selengkapnya di [✨ Fitur Unggulan (Beyond Spec)](#-fitur-unggulan-beyond-spec).
+> **Sorotan:** banyak penyempurnaan UX di luar spesifikasi — *pull-to-refresh* untuk renew Discover, foto profil pada marker peta (diri sendiri & anggota lain), dark mode penuh, crop foto sebelum unggah, dan infinite scroll. Selengkapnya di [Fitur Unggulan (Beyond Spec)](#-fitur-unggulan-beyond-spec).
 
 ## Fitur Utama
 
@@ -35,7 +35,7 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **OWASP Analysis** - Terapkan praktik keamanan dan analisis terkait OWASP M4, M8, dan M9
 
 
-## ✨ Fitur Unggulan (Beyond Spec)
+## Fitur Unggulan (Beyond Spec)
 
 Penyempurnaan yang **tidak diminta spesifikasi** namun mengangkat kualitas UX & ketahanan aplikasi:
 
