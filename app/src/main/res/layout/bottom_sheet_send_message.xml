@@ -46,7 +46,8 @@
             android:maxLength="1000"
             android:maxLines="1"
             android:textSize="15sp"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="?attr/colorOnSurface"
+            android:textColorHint="?attr/colorOnSurfaceVariant" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Helper text -->

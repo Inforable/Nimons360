@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Bottom-nav active indicator pill. Default is secondaryContainer (#64B5F6),
+      which gives the active icon (#1565C0) only ~2.76:1 contrast. Use the lighter
+      primaryContainer so the dark icon sits on a light pill (>=3:1).
+    -->
+    <style name="App.Nav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimaryContainer</item>
+    </style>
+</resources>

@@ -19,7 +19,7 @@
     <color name="onTertiaryColorContainer">#00546B</color>
     
     <!-- Colors - Error -->
-    <color name="errorColor">#FF3B30</color>
+    <color name="errorColor">#C62828</color>
     <color name="onErrorColor">#FFFFFF</color>
     <color name="errorContainer">#FFCDD2</color>
     <color name="onErrorContainer">#B71C1C</color>
@@ -59,7 +59,7 @@
     <color name="background_page">#F2F2F7</color>
 
     <!-- Navigation Colors -->
-    <color name="nav_inactive">#666666</color>
+    <color name="nav_inactive">#5F6368</color>
     <color name="light_blue">#E0F7FA</color>
     
     <!-- Backward Compatibility Aliases -->

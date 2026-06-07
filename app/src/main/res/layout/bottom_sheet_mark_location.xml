@@ -71,8 +71,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Use my current location"
-            app:chipBackgroundColor="#E3F2FD"
-            android:textColor="?attr/colorPrimary"
+            app:chipBackgroundColor="?attr/colorPrimaryContainer"
+            android:textColor="?attr/colorOnPrimaryContainer"
             android:layout_marginBottom="12dp"/>
 
         <LinearLayout
@@ -128,6 +128,8 @@
                 android:id="@+id/etLocationName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:hint="e.g. Grandma's House"/>
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -152,6 +154,8 @@
                 android:layout_height="wrap_content"
                 android:minLines="3"
                 android:gravity="top|start"
+                android:textColor="?attr/colorOnSurface"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
                 android:hint="Add a note about this place..."/>
         </com.google.android.material.textfield.TextInputLayout>
 
