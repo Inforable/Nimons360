@@ -82,25 +82,34 @@ class AnalyticsViewModel(private val repository: LocationRepository) : ViewModel
 
         val dailyDistMap = mutableMapOf<Int, Float>()
 
-        var lastLoc: Location? = null
+        var lastValidLocForDistance: Location? = null
         for (record in history) {
             val loc = Location("").apply {
                 latitude = record.latitude
                 longitude = record.longitude
             }
 
-            if (lastLoc != null) {
-                val dist = lastLoc.distanceTo(loc) / 1000f // in km
-                totalDist += dist
+            if (lastValidLocForDistance != null) {
+                val dist = lastValidLocForDistance.distanceTo(loc)
+                
+                // Abaikan pergerakan di bawah 20 meter untuk menghindari penambahan jarak palsu akibat GPS drift / jitter
+                if (dist > 20f) {
+                    val distKm = dist / 1000f
+                    totalDist += distKm
 
-                calendar.timeInMillis = record.timestamp
-                if (calendar.get(Calendar.MONTH) == currentMonth && calendar.get(Calendar.YEAR) == currentYear) {
-                    monthlyDist += dist
-                    val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
-                    dailyDistMap[dayOfMonth] = (dailyDistMap[dayOfMonth] ?: 0f) + dist
+                    calendar.timeInMillis = record.timestamp
+                    if (calendar.get(Calendar.MONTH) == currentMonth && calendar.get(Calendar.YEAR) == currentYear) {
+                        monthlyDist += distKm
+                        val dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH)
+                        dailyDistMap[dayOfMonth] = (dailyDistMap[dayOfMonth] ?: 0f) + distKm
+                    }
+                    // Update acuan titik terakhir HANYA jika jarak melewati ambang batas (bergerak beneran)
+                    lastValidLocForDistance = loc
                 }
+            } else {
+                // Inisialisasi awal
+                lastValidLocForDistance = loc
             }
-            lastLoc = loc
             activeDaysSet.add(dateFormat.format(Date(record.timestamp)))
         }
 
