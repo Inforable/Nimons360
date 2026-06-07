@@ -109,13 +109,13 @@ class ProfileFragment : Fragment() {
     // Setup
     private fun setupClickListeners() {
 
-        // Edit Photo
-        binding.flAvatarContainer.setOnClickListener {
-            pickMedia.launch("image/*")
-        }
+        // Edit Photo — the avatar and the pencil badge both open the image picker
+        val openPhotoPicker = View.OnClickListener { pickMedia.launch("image/*") }
+        binding.flAvatarContainer.setOnClickListener(openPhotoPicker)
+        binding.ivEdit.setOnClickListener(openPhotoPicker)
 
-        // Edit Name
-        binding.ivEdit.setOnClickListener {
+        // Edit Name — tap the displayed name
+        binding.tvName.setOnClickListener {
             showEditNameBottomSheet()
         }
 

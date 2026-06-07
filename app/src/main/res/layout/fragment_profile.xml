@@ -77,16 +77,23 @@
 
         </FrameLayout>
 
-        <!-- Nama user -->
+        <!-- Nama user (tap to edit) -->
         <TextView
             android:id="@+id/tvName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:minHeight="48dp"
+            android:gravity="center_vertical"
+            android:padding="6dp"
+            android:background="?attr/selectableItemBackground"
             android:text="Labpro ITB"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface" />
+            android:textColor="?attr/colorOnSurface"
+            android:drawableEnd="@drawable/ic_edit"
+            android:drawablePadding="8dp"
+            android:drawableTint="?attr/colorOnSurfaceVariant" />
 
         <!-- Email user -->
         <TextView
