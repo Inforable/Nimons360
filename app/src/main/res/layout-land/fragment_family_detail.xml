@@ -23,7 +23,7 @@
             android:padding="24dp"
             android:gravity="top">
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="72dp"
                 android:layout_height="72dp"
                 app:cardCornerRadius="14dp"
@@ -38,7 +38,7 @@
                     android:src="@drawable/ic_family"
                     android:importantForAccessibility="no"
                     android:scaleType="centerInside" />
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvFamilyName"
@@ -77,7 +77,7 @@
                 tools:visibility="visible" />
 
             <!-- Family Code Card (hanya member) -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFamilyCode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -133,7 +133,7 @@
                         android:contentDescription="@string/desc_copy_family_code"
                         app:tint="?attr/colorOnPrimary" />
                 </RelativeLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
 
@@ -212,7 +212,7 @@
                 </RelativeLayout>
 
                 <!-- Members Card -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/rvMembersContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -228,7 +228,7 @@
                         android:nestedScrollingEnabled="false"
                         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         tools:listitem="@layout/item_family_member" />
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Reveal remaining members incrementally (big-family perf) -->
                 <TextView
@@ -266,7 +266,7 @@
                         android:textStyle="bold" />
 
                     <!-- Send Message card -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnSendMessage"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -315,10 +315,10 @@
                                 android:src="@drawable/ic_chevron_right"
                                 android:importantForAccessibility="no" />
                         </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <!-- Share Family Link card -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnShareFamily"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -367,10 +367,10 @@
                                 android:src="@drawable/ic_chevron_right"
                                 android:importantForAccessibility="no" />
                         </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <!-- Share via QR Code card -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:id="@+id/btnShareQr"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -418,7 +418,7 @@
                                 android:src="@drawable/ic_chevron_right"
                                 android:importantForAccessibility="no" />
                         </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
                 <!-- Actions -->

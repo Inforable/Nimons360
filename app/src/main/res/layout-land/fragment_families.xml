@@ -80,7 +80,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.05" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardPinned"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -100,7 +100,7 @@
                     app:spanCount="2"
                     tools:listitem="@layout/item_family"
                     tools:itemCount="2" />
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/tvLabelAllFamilies"
@@ -113,7 +113,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:letterSpacing="0.05" />
 
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -133,7 +133,7 @@
                     app:spanCount="2"
                     tools:listitem="@layout/item_family"
                     tools:itemCount="2" />
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Pagination Loading -->
             <LinearLayout

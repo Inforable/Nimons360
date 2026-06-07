@@ -142,7 +142,7 @@
         android:visibility="gone" />
 
     <!-- Bottom User Status Card (Default View) -->
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardUserStatus"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -297,6 +297,6 @@
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 </FrameLayout>
