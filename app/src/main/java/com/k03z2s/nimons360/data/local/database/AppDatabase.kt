@@ -9,21 +9,25 @@ import com.k03z2s.nimons360.data.local.dao.PinnedFamilyDao
 import com.k03z2s.nimons360.data.local.entity.FavoriteLocationEntity
 import com.k03z2s.nimons360.data.local.entity.LocationPhotoEntity
 import com.k03z2s.nimons360.data.local.entity.PinnedFamilyEntity
+import com.k03z2s.nimons360.data.local.dao.LocationHistoryDao
+import com.k03z2s.nimons360.data.local.entity.LocationHistoryEntity
 
 
 @Database(
     entities = [
         PinnedFamilyEntity::class,
         FavoriteLocationEntity::class,
-        LocationPhotoEntity::class
+        LocationPhotoEntity::class,
+        LocationHistoryEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun pinnedFamilyDao(): PinnedFamilyDao
     abstract fun favoriteLocationDao(): FavoriteLocationDao
+    abstract fun locationHistoryDao(): LocationHistoryDao
 
     companion object {
         @Volatile 
