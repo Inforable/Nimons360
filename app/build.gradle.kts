@@ -122,4 +122,7 @@ dependencies {
 
     // Image cropping / resizing for profile photo upload
     implementation(libs.image.cropper)
+
+    // Pull-to-refresh on Home (renew discover families)
+    implementation(libs.androidx.swiperefreshlayout)
 }

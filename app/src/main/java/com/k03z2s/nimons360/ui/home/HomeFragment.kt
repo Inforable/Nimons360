@@ -45,6 +45,7 @@ class HomeFragment : Fragment() {
         Log.d("HomeFragment", "onViewCreated()")
         try {
             setupRecyclerViews()
+            setupSwipeRefresh()
             setupFAB()
             observeViewModel()
         } catch (e: Exception) {
@@ -87,6 +88,14 @@ class HomeFragment : Fragment() {
         binding.rvDiscoverFamilies.adapter = discoverFamiliesAdapter
     }
 
+    private fun setupSwipeRefresh() {
+        binding.swipeRefresh.setColorSchemeResources(R.color.primaryColor)
+        binding.swipeRefresh.setOnRefreshListener {
+            // Overscroll/pull-to-refresh renews the discover families (and my families)
+            viewModel.fetchData()
+        }
+    }
+
     private fun setupFAB() {
         binding.fabAddFamily.setOnClickListener {
             findNavController().navigate(R.id.action_homeFragment_to_createFamilyFragment)
@@ -102,6 +111,7 @@ class HomeFragment : Fragment() {
                 is HomeUiState.Loading -> {
                 }
                 is HomeUiState.Success -> {
+                    binding.swipeRefresh.isRefreshing = false
                     // Map domain models for My Families
                     val myFamiliesList = state.myFamilies.data.map {
                         FamilyUiItem(
@@ -129,6 +139,7 @@ class HomeFragment : Fragment() {
                     discoverFamiliesAdapter.submitList(discoverList)
                 }
                 is HomeUiState.Error -> {
+                    binding.swipeRefresh.isRefreshing = false
                     Snackbar.make(binding.root, state.message, Snackbar.LENGTH_LONG)
                         .setAction("Retry") { viewModel.fetchData() }
                         .show()
