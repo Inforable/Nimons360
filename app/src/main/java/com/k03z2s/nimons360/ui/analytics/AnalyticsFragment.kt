@@ -12,8 +12,11 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.k03z2s.nimons360.di.ServiceLocator
+import kotlinx.coroutines.launch
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
@@ -26,7 +29,9 @@ class AnalyticsFragment : Fragment() {
     private var _binding: FragmentAnalyticsBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: AnalyticsViewModel by viewModels()
+    private val viewModel: AnalyticsViewModel by viewModels {
+        AnalyticsViewModelFactory(ServiceLocator.getLocationRepository(requireContext()))
+    }
 
     private val createDocumentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -49,7 +54,7 @@ class AnalyticsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         
         setupListeners()
-        setupChart()
+        setupChartAppearance()
         observeViewModel()
     }
 
@@ -63,7 +68,7 @@ class AnalyticsFragment : Fragment() {
         }
     }
 
-    private fun setupChart() {
+    private fun setupChartAppearance() {
         val barChart = binding.barChart
         barChart.description.isEnabled = false
         barChart.setDrawGridBackground(false)
@@ -81,8 +86,9 @@ class AnalyticsFragment : Fragment() {
         yAxis.setDrawGridLines(false)
         yAxis.setDrawAxisLine(false)
         yAxis.setDrawLabels(false)
+    }
 
-        val dailyData = viewModel.getDailyDistanceData()
+    private fun updateChartData(dailyData: List<Float>) {
         val entries = ArrayList<BarEntry>()
         dailyData.forEachIndexed { index, value ->
             entries.add(BarEntry((index + 1).toFloat(), value))
@@ -90,10 +96,10 @@ class AnalyticsFragment : Fragment() {
 
         val dataSet = BarDataSet(entries, "Daily Distance")
         dataSet.color = Color.parseColor("#E3F2FD")
-        // Highlight active day (e.g. day 7)
+        
         val colors = ArrayList<Int>()
         for (i in entries.indices) {
-            if (i == 6) { // Mock today
+            if (i == entries.size - 1) { // Today
                 colors.add(Color.parseColor("#1976D2"))
             } else {
                 colors.add(Color.parseColor("#E3F2FD"))
@@ -103,14 +109,34 @@ class AnalyticsFragment : Fragment() {
         dataSet.setDrawValues(false)
 
         val barData = BarData(dataSet)
-        barChart.data = barData
-        barChart.invalidate()
+        binding.barChart.data = barData
+        binding.barChart.invalidate()
     }
 
     private fun observeViewModel() {
         viewModel.recentLocations.observe(viewLifecycleOwner) { locations ->
             binding.rvRecentLocations.layoutManager = LinearLayoutManager(requireContext())
             binding.rvRecentLocations.adapter = RecentLocationsAdapter(locations)
+        }
+
+        viewModel.monthlyDistance.observe(viewLifecycleOwner) {
+            binding.tvThisMonthDistance.text = String.format(java.util.Locale.US, "%.1f", it)
+        }
+
+        viewModel.totalDistance.observe(viewLifecycleOwner) {
+            binding.tvTotalDistance.text = String.format(java.util.Locale.US, "%.1f", it)
+        }
+
+        viewModel.dailyAverage.observe(viewLifecycleOwner) {
+            binding.tvAvgDistance.text = String.format(java.util.Locale.US, "%.1f", it)
+        }
+
+        viewModel.activeDays.observe(viewLifecycleOwner) {
+            binding.tvActiveDays.text = it.toString()
+        }
+
+        viewModel.dailyDistanceData.observe(viewLifecycleOwner) { dailyData ->
+            updateChartData(dailyData)
         }
     }
 
@@ -124,15 +150,18 @@ class AnalyticsFragment : Fragment() {
     }
 
     private fun saveCsvToUri(uri: Uri) {
-        try {
-            requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
-                OutputStreamWriter(outputStream).use { writer ->
-                    writer.write(viewModel.generateCsvData())
+        lifecycleScope.launch {
+            try {
+                val csvData = viewModel.generateCsvData()
+                requireContext().contentResolver.openOutputStream(uri)?.use { outputStream ->
+                    OutputStreamWriter(outputStream).use { writer ->
+                        writer.write(csvData)
+                    }
                 }
+                Toast.makeText(requireContext(), "Berhasil mengekspor CSV", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(requireContext(), "Gagal mengekspor CSV: ${e.message}", Toast.LENGTH_SHORT).show()
             }
-            Toast.makeText(requireContext(), "Berhasil mengekspor CSV", Toast.LENGTH_SHORT).show()
-        } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Gagal mengekspor CSV: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 

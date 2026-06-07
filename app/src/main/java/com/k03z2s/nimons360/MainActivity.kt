@@ -43,9 +43,10 @@ class MainActivity : AppCompatActivity() {
         R.id.profileFragment,
         R.id.createFamilyFragment,
         R.id.familyDetailFragment,
-        R.id.customizePinFragment
+        R.id.customizePinFragment,
+        R.id.analyticsFragment
     )
-    private val hideHeaderPages = setOf(R.id.mapFragment, R.id.loginFragment)
+    private val hideHeaderPages = setOf(R.id.mapFragment, R.id.loginFragment, R.id.analyticsFragment)
 
     private val tokenExpiredReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
