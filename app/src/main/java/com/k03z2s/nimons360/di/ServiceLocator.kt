@@ -56,7 +56,7 @@ object ServiceLocator {
         return locationRepository ?: synchronized(this) {
             locationRepository ?: run {
                 val db = getAppDatabase(context)
-                LocationRepository(db.favoriteLocationDao())
+                LocationRepository(db.favoriteLocationDao(), db.locationHistoryDao())
             }.also {
                 locationRepository = it
             }

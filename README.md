@@ -16,6 +16,9 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 ### Milestone 2 (Baru)
 
 - **Push Notifications (FCM)** - Subscribe/unsubscribe FCM token saat login/logout, terima notifikasi di foreground, background, & terminated
+- **Map Extended** - Long press mark lokasi & foto (kamera/galeri) yang disimpan lokal (SQLite & Filesystem), fitur recenter map
+- **Background Location Sync** - `LocationService` (Foreground) & `BatteryReceiver` (BroadcastReceiver)
+- **Upload Profile Photo** - Upload foto profil via API (kamera/galeri), toggle sharing lokasi & notifikasi
 - **Send Message** - Kirim pesan broadcast ke seluruh anggota family dari halaman Family Detail
 - **Send Greeting** - Kirim greeting otomatis berbasis waktu (Good Morning/Afternoon/Night) ke anggota tertentu dari peta
 - **Share Family** - Bagikan family via deep link (`nimons360://family/<id>?code=XXX`) lewat Android Sharesheet
@@ -23,6 +26,8 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 - **Share Map ke Instagram Story** *(bonus)* - Tangkap layar halaman Map & bagikan sebagai background Instagram Story via intent `ADD_TO_STORY`
 - **Deep Link Handling** - Membuka link family langsung ke halaman detail (menahan link bila belum login)
 - **Responsive Layout** - Mendukung orientasi portrait & landscape dengan state yang terjaga saat rotasi
+- **Customizable Icon** *(bonus)* - Unduh dan gunakan custom pin marker pada map via Foreground Service
+- **OWASP Analysis** - Terapkan praktik keamanan dan analisis terkait OWASP M4, M8, dan M9
 
 ## Tech Stack
 
@@ -43,6 +48,8 @@ Aplikasi mobile Android untuk family location tracking dan real-time communicati
 | **UI** | Material Design 3 + ViewBinding | Latest |
 | **Push Notification** | Firebase Cloud Messaging (Firebase BOM) | 33.0.0 |
 | **QR Code** | ZXing (zxing-android-embedded + core) | 4.3.0 / 3.5.3 |
+| **Photo Handling** | Activity Result KTX | 1.8.2 |
+| **Charts** | MPAndroidChart | 3.1.0 |
 
 ## Project Structure
 
@@ -229,6 +236,16 @@ Dibuat dari halaman Family Detail (Share Family Link / QR Code) dan ditangani ol
 | B4 Share Map ke Instagram Story (bonus) | 1 jam | 4 jam |
 | **Total** | **8 jam** | **26 jam** |
 
+### Ivant (13523129)
+| Fitur | Durasi Persiapan | Durasi Pengerjaan |
+|-------|---------|-----------|
+| Map Extended (Long press mark lokasi & foto) | 1 jam | 4 jam |
+| Local Storage (Room DB SQLite & simpan foto filesystem) | 1 jam | 3 jam |
+| Background Service WS & BroadcastReceiver (Battery) | 1 jam | 5 jam |
+| Receive notification terminated/closed (FCM) | 1 jam | 2 jam |
+| Responsive Layout (Map & Families) | 1 jam | 3 jam |
+| B3 Customizable Icon (Foreground Service download) | 1 jam | 4 jam |
+| **Total** | **6 jam** | **21 jam** |
 
 ## Screenshots
 

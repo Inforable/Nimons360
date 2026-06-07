@@ -70,6 +70,15 @@ class CustomizePinFragment : Fragment() {
             card.btnPinAction.setOnClickListener { onPinActionClicked(option, card) }
         }
 
+        binding.btnResetDefault.setOnClickListener {
+            getPrefs().edit()
+                .remove(PinDownloadService.PREFS_KEY_PATH)
+                .putString(PinDownloadService.PREFS_KEY_NAME, "default")
+                .apply()
+            refreshAllCards()
+            Toast.makeText(requireContext(), "Pin dikembalikan ke bawaan (Default)", Toast.LENGTH_SHORT).show()
+        }
+
         refreshAllCards()
     }
 
@@ -95,7 +104,7 @@ class CustomizePinFragment : Fragment() {
 
     private fun onPinActionClicked(option: PinOption, card: ItemPinOptionBinding) {
         val localFile = localFileFor(option.serverName)
-        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "avatar")
+        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "default")
 
         when {
             activeName == option.serverName -> {
@@ -145,10 +154,11 @@ class CustomizePinFragment : Fragment() {
     }
 
     private fun refreshAllCards() {
-        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "avatar")
+        val activeName = getPrefs().getString(PinDownloadService.PREFS_KEY_NAME, "default")
 
         binding.tvActivePinName.text = pinOptions.find { it.serverName == activeName }?.displayName ?: "Default"
         binding.tvActivePinName.contentDescription = "Pin aktif saat ini: ${binding.tvActivePinName.text}"
+        binding.btnResetDefault.visibility = if (activeName == "default") View.GONE else View.VISIBLE
 
         cardBindings.forEachIndexed { index, card ->
             val option = pinOptions[index]

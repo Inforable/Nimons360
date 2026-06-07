@@ -11,9 +11,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.k03z2s.nimons360.domain.model.MemberPresence
 import com.k03z2s.nimons360.data.local.entity.LocationPhotoEntity
+import com.k03z2s.nimons360.data.local.dao.LocationHistoryDao
+import com.k03z2s.nimons360.data.local.entity.LocationHistoryEntity
 
 class LocationRepository(
-    private val favoriteLocationDao: FavoriteLocationDao
+    private val favoriteLocationDao: FavoriteLocationDao,
+    private val locationHistoryDao: LocationHistoryDao
 ) : WebSocketManager.WebSocketEventListener {
     companion object {
         private const val TAG = "LocationRepository"
@@ -100,6 +103,30 @@ class LocationRepository(
             Log.e(TAG, "clearAllFavoriteLocations error", e)
             Result.failure(ApiException.DatabaseException(e.message ?: "Failed to clear favorite locations"))
         }
+    }
+
+    /**
+     * Insert location history
+     */
+    suspend fun insertLocationHistory(latitude: Double, longitude: Double) {
+        try {
+            val entity = LocationHistoryEntity(
+                latitude = latitude,
+                longitude = longitude,
+                timestamp = System.currentTimeMillis()
+            )
+            locationHistoryDao.insertLocationHistory(entity)
+            Log.d(TAG, "Location history inserted: $latitude, $longitude")
+        } catch (e: Exception) {
+            Log.e(TAG, "insertLocationHistory error", e)
+        }
+    }
+    
+    /**
+     * Fetch location history
+     */
+    suspend fun getAllLocationHistory(): List<LocationHistoryEntity> {
+        return locationHistoryDao.getAllLocationHistory()
     }
 
     /**
