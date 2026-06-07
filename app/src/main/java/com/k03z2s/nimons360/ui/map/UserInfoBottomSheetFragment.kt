@@ -43,7 +43,7 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
             arguments?.getParcelable("member")
         } ?: return
 
-        binding.tvAvatarLarge.text = member.fullName.first().uppercaseChar().toString()
+        binding.tvAvatarLarge.text = member.fullName.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
         binding.tvMemberName.text = member.fullName
         binding.tvMemberEmail.text = member.email
         binding.tvBatteryValue.text = "${member.batteryLevel}%"
