@@ -119,4 +119,7 @@ dependencies {
 
     // Charts
     implementation(libs.mpandroidchart)
+
+    // Image cropping / resizing for profile photo upload
+    implementation(libs.image.cropper)
 }
