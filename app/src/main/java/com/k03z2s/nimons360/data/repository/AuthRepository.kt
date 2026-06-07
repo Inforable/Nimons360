@@ -172,8 +172,29 @@ class AuthRepository(
         notificationRepository.unsubscribeToken().onFailure {
             Log.w(TAG, "FCM unsubscribe failed on logout: ${it.message}")
         }
+        // Invalidate the FCM token so the backend can no longer deliver pushes to
+        // this device. The next login regenerates and re-subscribes a fresh token.
+        deleteFcmToken()
         tokenManager.clearAll()
         Log.d(TAG, "User logged out")
+    }
+
+    private suspend fun deleteFcmToken() {
+        try {
+            suspendCancellableCoroutine<Unit> { cont ->
+                FirebaseMessaging.getInstance().deleteToken()
+                    .addOnSuccessListener {
+                        Log.d(TAG, "FCM token deleted on logout")
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+                    .addOnFailureListener { e ->
+                        Log.w(TAG, "deleteFcmToken failed", e)
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "deleteFcmToken error", e)
+        }
     }
 
     fun isLoggedIn(): Boolean = tokenManager.isLoggedIn()
