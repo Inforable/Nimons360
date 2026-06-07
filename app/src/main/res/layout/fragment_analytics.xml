@@ -112,6 +112,8 @@
                     <ImageView
                         android:layout_width="60dp"
                         android:layout_height="60dp"
+                        android:padding="16dp"
+                        android:src="@drawable/ic_trending_up"
                         android:background="@drawable/bg_avatar_circle"
                         android:backgroundTint="#5E92D6"
                         android:importantForAccessibility="no"

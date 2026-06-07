@@ -120,7 +120,9 @@ class AnalyticsFragment : Fragment() {
         }
 
         viewModel.monthlyDistance.observe(viewLifecycleOwner) {
-            binding.tvThisMonthDistance.text = String.format(java.util.Locale.US, "%.1f", it)
+            val formattedDistance = String.format(java.util.Locale.US, "%.1f", it)
+            binding.tvThisMonthDistance.text = formattedDistance
+            binding.tvThisMonthDesc.text = "You've walked $formattedDistance km this month"
         }
 
         viewModel.totalDistance.observe(viewLifecycleOwner) {
