@@ -55,7 +55,7 @@
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="#1976D2">
+                app:cardBackgroundColor="#0D47A1">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
@@ -107,12 +107,13 @@
                         app:layout_constraintStart_toStartOf="parent"
                         android:layout_marginTop="8dp"/>
 
-                    <!-- Placeholder for Sparkline -->
+                    <!-- Placeholder for Sparkline (decorative) -->
                     <ImageView
                         android:layout_width="60dp"
                         android:layout_height="60dp"
                         android:background="@drawable/bg_avatar_circle"
-                        android:backgroundTint="#42A5F5"
+                        android:backgroundTint="#5E92D6"
+                        android:importantForAccessibility="no"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
                         app:layout_constraintBottom_toBottomOf="parent"/>
@@ -147,7 +148,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_map"
-                            app:tint="#90CAF9"
+                            app:tint="#1976D2"
                             android:layout_marginBottom="8dp"/>
                             
                         <TextView
@@ -187,7 +188,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_date"
-                            app:tint="#EF9A9A"
+                            app:tint="#C62828"
                             android:layout_marginBottom="8dp"/>
 
                         <TextView
@@ -226,7 +227,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_fire"
-                            app:tint="#FFB74D"
+                            app:tint="#EF6C00"
                             android:layout_marginBottom="8dp"/>
 
                         <TextView
