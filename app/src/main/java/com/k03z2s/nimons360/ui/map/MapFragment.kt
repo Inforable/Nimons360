@@ -375,11 +375,14 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             selfMarker = Marker(binding.mapView).apply {
                 val prefs = requireContext().getSharedPreferences("PinPrefs", android.content.Context.MODE_PRIVATE)
                 val customPinPath = prefs.getString("custom_pin_path", null)
+                val customPinName = prefs.getString("custom_pin_name", "default")
                 icon = if (customPinPath != null && java.io.File(customPinPath).exists()) {
                     android.graphics.drawable.BitmapDrawable(
                         resources,
                         android.graphics.BitmapFactory.decodeFile(customPinPath)
                     )
+                } else if (customPinName == "avatar") {
+                    createAvatarMarker(requireContext(), tokenManager.getUserName() ?: "Me")
                 } else {
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
                 }

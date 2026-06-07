@@ -50,6 +50,24 @@
             android:textSize="13sp"
             android:textStyle="bold"
             android:textColor="?attr/colorPrimary" />
+
+        <!-- Spacer -->
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/btnResetDefault"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="0dp"
+            android:minWidth="0dp"
+            android:padding="8dp"
+            android:text="Reset ke Default"
+            android:textColor="?attr/colorError"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <!-- Grid 2 kolom: 6 pilihan pin -->
