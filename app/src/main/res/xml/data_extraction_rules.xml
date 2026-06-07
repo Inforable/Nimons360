@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+   Data extraction rules (Android 12+).
+   Exclude the encrypted prefs from both cloud backup and device-to-device transfer: the
+   Keystore master key that decrypts them is hardware-bound and never travels with the data,
+   so a restored/transferred file throws AEADBadTagException on launch. Excluding it makes a
+   restored user log in again instead of crashing.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="sharedpref" path="nimons_secure_prefs.xml"/>
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="nimons_secure_prefs.xml"/>
     </device-transfer>
-    -->
 </data-extraction-rules>
