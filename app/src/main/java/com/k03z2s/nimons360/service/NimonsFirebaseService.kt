@@ -42,5 +42,30 @@ class NimonsFirebaseService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
         Log.d(TAG, "FCM message received: ${message.notification?.body}")
+
+        val title = message.notification?.title ?: message.data["title"] ?: "Nimons360"
+        val body = message.notification?.body ?: message.data["body"] ?: return
+
+        val nm = getSystemService(android.content.Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+        val channelId = "nimons_fcm_channel"
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                channelId,
+                "Nimons Notifications",
+                android.app.NotificationManager.IMPORTANCE_HIGH
+            ).apply { description = "Notifikasi dari Nimons360" }
+            nm.createNotificationChannel(channel)
+        }
+
+        val notification = androidx.core.app.NotificationCompat.Builder(this, channelId)
+            .setSmallIcon(com.k03z2s.nimons360.R.drawable.ic_message)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setAutoCancel(true)
+            .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
+            .build()
+
+        nm.notify(System.currentTimeMillis().toInt(), notification)
     }
 }
