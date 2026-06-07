@@ -7,6 +7,7 @@
     <string name="label_pinned">PINNED</string>
     <string name="label_all_families">ALL FAMILIES</string>
     <string name="desc_family_icon">Family icon</string>
+    <string name="desc_create_family">Buat keluarga baru</string>
     <string name="desc_toggle_pin">Toggle pin</string>
     <string name="hint_search_map">Search location or member...</string>
     <string name="filter_all_families">All Families</string>

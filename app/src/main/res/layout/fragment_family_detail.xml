@@ -40,6 +40,7 @@
                         android:layout_height="match_parent"
                         android:padding="8dp"
                         android:src="@drawable/ic_family"
+                        android:importantForAccessibility="no"
                         android:scaleType="centerInside"/>
                 </androidx.cardview.widget.CardView>
 
@@ -319,8 +320,7 @@
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_chevron_right"
-                                android:importantForAccessibility="no"
-                                android:contentDescription="" />
+                                android:importantForAccessibility="no" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
@@ -372,8 +372,7 @@
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_chevron_right"
-                                android:importantForAccessibility="no"
-                                android:contentDescription="" />
+                                android:importantForAccessibility="no" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
@@ -424,8 +423,7 @@
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
                                 android:src="@drawable/ic_chevron_right"
-                                android:importantForAccessibility="no"
-                                android:contentDescription="" />
+                                android:importantForAccessibility="no" />
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
                 </LinearLayout>

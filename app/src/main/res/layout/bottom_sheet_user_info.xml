@@ -27,6 +27,10 @@
         android:background="@drawable/bg_avatar_red"
         android:gravity="center"
         android:textSize="28sp"
+        app:autoSizeTextType="uniform"
+        app:autoSizeMinTextSize="12sp"
+        app:autoSizeMaxTextSize="28sp"
+        app:autoSizeStepGranularity="2sp"
         android:textStyle="bold"
         android:textColor="?attr/colorOnPrimary"
         android:text="R" />

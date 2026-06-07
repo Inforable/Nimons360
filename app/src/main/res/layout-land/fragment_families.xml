@@ -204,6 +204,7 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="24dp"
         android:src="@drawable/ic_add"
+        android:contentDescription="@string/desc_create_family"
         app:backgroundTint="@color/surfaceColorLightBlue"
         app:tint="?attr/colorPrimary"
         app:elevation="4dp" />
