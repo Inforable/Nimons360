@@ -78,6 +78,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
     private var selfMarker: Marker? = null
+    private var isUsingCustomPin = false
+    private var loadedAvatarUrl: String? = null
     private var isFirstLocation = true
 
     private var activeFilterFamilyId: Int? = null
@@ -365,9 +367,27 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             binding.tvLocationCoord.text = "Location"
         }
 
-        // Update avatar with initial
+        // Update avatar: show the real profile photo when available, else the initial
         val initial = if (userName.isNotEmpty()) userName.first().uppercaseChar().toString() else "?"
         binding.tvUserInitial.text = initial
+        // Load the photo only when the URL actually changes; this card refreshes on every
+        // location update, and reloading each time makes the avatar blink (initial <-> photo).
+        val photoUrl = com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(tokenManager.getProfileImageUrl())
+        if (photoUrl != loadedAvatarUrl) {
+            loadedAvatarUrl = photoUrl
+            if (photoUrl != null) {
+                binding.ivUserAvatar.visibility = View.VISIBLE
+                com.bumptech.glide.Glide.with(this)
+                    .load(photoUrl)
+                    .centerCrop()
+                    .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE)
+                    .skipMemoryCache(true)
+                    .into(binding.ivUserAvatar)
+            } else {
+                com.bumptech.glide.Glide.with(this).clear(binding.ivUserAvatar)
+                binding.ivUserAvatar.visibility = View.GONE
+            }
+        }
     }
 
     private fun updateSelfMarker(loc: LocationState) {
@@ -375,7 +395,9 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             selfMarker = Marker(binding.mapView).apply {
                 val prefs = requireContext().getSharedPreferences("PinPrefs", android.content.Context.MODE_PRIVATE)
                 val customPinPath = prefs.getString("custom_pin_path", null)
-                icon = if (customPinPath != null && java.io.File(customPinPath).exists()) {
+                val hasCustomPin = customPinPath != null && java.io.File(customPinPath).exists()
+                isUsingCustomPin = hasCustomPin
+                icon = if (hasCustomPin) {
                     android.graphics.drawable.BitmapDrawable(
                         resources,
                         android.graphics.BitmapFactory.decodeFile(customPinPath)
@@ -383,15 +405,26 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 } else {
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
                 }
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                if (hasCustomPin) {
+                    // Custom pin is an upright graphic: anchor its tip and keep it
+                    // billboarded so it never rotates/flips with the device heading.
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                    setFlat(false)
+                } else {
+                    // Default directional marker is meant to rotate with the heading.
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setFlat(true)
+                }
                 title = tokenManager.getUserName() ?: "Me"
-                setFlat(true)
                 binding.mapView.overlays.add(this)
                 setInfoWindow(null)
             }
         }
         selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
-        selfMarker!!.rotation = -loc.bearing
+        // Only the default directional marker tracks the heading; a custom pin stays upright.
+        if (!isUsingCustomPin) {
+            selfMarker!!.rotation = -loc.bearing
+        }
         binding.mapView.invalidate()
     }
 

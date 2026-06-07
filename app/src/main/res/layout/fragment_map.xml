@@ -182,6 +182,15 @@
                     app:autoSizeStepGranularity="2sp"
                     android:textStyle="bold"
                     android:text="Y" />
+
+                <!-- Real profile photo layered over the initial when available -->
+                <ImageView
+                    android:id="@+id/ivUserAvatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
             </com.google.android.material.card.MaterialCardView>
 
             <!-- User Info and Stats -->
