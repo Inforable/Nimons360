@@ -43,6 +43,13 @@ class NimonsFirebaseService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         Log.d(TAG, "FCM message received: ${message.notification?.body}")
 
+        // Respect the user's local "Notification Preferences" toggle. Server-side unsubscribe
+        // is best-effort, so guard here too to guarantee no notification slips through.
+        if (!TokenManager(this).isNotificationsEnabled()) {
+            Log.d(TAG, "Notifications disabled by user, suppressing message")
+            return
+        }
+
         val title = message.notification?.title ?: message.data["title"] ?: "Nimons360"
         val body = message.notification?.body ?: message.data["body"] ?: return
 

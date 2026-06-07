@@ -17,23 +17,36 @@
         android:layout_marginBottom="20dp"
         android:background="@drawable/bg_drag_handle" />
 
-    <!-- Avatar -->
-    <TextView
-        android:id="@+id/tvAvatarLarge"
+    <!-- Avatar: initial fallback with the real profile photo layered on top when available -->
+    <FrameLayout
         android:layout_width="72dp"
         android:layout_height="72dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_avatar_red"
-        android:gravity="center"
-        android:textSize="28sp"
-        app:autoSizeTextType="uniform"
-        app:autoSizeMinTextSize="12sp"
-        app:autoSizeMaxTextSize="28sp"
-        app:autoSizeStepGranularity="2sp"
-        android:textStyle="bold"
-        android:textColor="?attr/colorOnPrimary"
-        android:text="R" />
+        android:layout_marginBottom="12dp">
+
+        <TextView
+            android:id="@+id/tvAvatarLarge"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_avatar_red"
+            android:gravity="center"
+            android:textSize="28sp"
+            app:autoSizeTextType="uniform"
+            app:autoSizeMinTextSize="12sp"
+            app:autoSizeMaxTextSize="28sp"
+            app:autoSizeStepGranularity="2sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnPrimary"
+            android:text="R" />
+
+        <ImageView
+            android:id="@+id/ivAvatarLarge"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Nama -->
     <TextView

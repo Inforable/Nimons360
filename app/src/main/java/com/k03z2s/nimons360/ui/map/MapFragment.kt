@@ -179,13 +179,27 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
      * Instagram Story via intent ADD_TO_STORY (atau Sharesheet umum sebagai fallback).
      */
     private fun shareMapToInstagramStory() {
+        // Hide on-screen chrome (top search/tabs, status card, FABs) so the story shows
+        // just the map + our branding overlay. INVISIBLE keeps layout so no reflow.
+        val overlays: List<View> = listOfNotNull(
+            binding.layoutMapOverlayTop,
+            binding.cardUserStatus,
+            binding.fabMyLocation,
+            binding.fabShareStory,
+            binding.progressBarGps
+        )
+        val prevVisibility = overlays.map { it.visibility }
+
         // drawToBitmap wajib di UI thread
         val bitmap = try {
-            binding.root.drawToBitmap()
+            overlays.forEach { it.visibility = View.INVISIBLE }
+            addStoryBranding(binding.root.drawToBitmap())
         } catch (e: Exception) {
             Log.e("MapFragment", "Failed to capture map", e)
             Snackbar.make(binding.root, "Gagal mengambil tangkapan layar peta", Snackbar.LENGTH_SHORT).show()
             return
+        } finally {
+            overlays.forEachIndexed { i, v -> v.visibility = prevVisibility[i] }
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -212,6 +226,74 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             }
             shareToInstagramStory(uri)
         }
+    }
+
+    /**
+     * Overlay catchy Nimons360 branding (black top/bottom gradients + text) onto the captured
+     * map so the shared Instagram Story is recognizable and on-brand.
+     */
+    private fun addStoryBranding(src: android.graphics.Bitmap): android.graphics.Bitmap {
+        val w = src.width.toFloat()
+        val h = src.height.toFloat()
+        val result = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        val canvas = android.graphics.Canvas(result)
+
+        // Subtle black gradients top & bottom for separation (text readability comes from shadow,
+        // so the bars can stay light and keep the map visible).
+        val topBar = h * 0.20f
+        val botBar = h * 0.22f
+        canvas.drawRect(0f, 0f, w, topBar, android.graphics.Paint().apply {
+            shader = android.graphics.LinearGradient(
+                0f, 0f, 0f, topBar,
+                0xCC000000.toInt(), 0x00000000, android.graphics.Shader.TileMode.CLAMP
+            )
+        })
+        canvas.drawRect(0f, h - botBar, w, h, android.graphics.Paint().apply {
+            shader = android.graphics.LinearGradient(
+                0f, h - botBar, 0f, h,
+                0x00000000, 0xCC000000.toInt(), android.graphics.Shader.TileMode.CLAMP
+            )
+        })
+
+        val white = android.graphics.Color.WHITE
+        val accent = ContextCompat.getColor(requireContext(), R.color.primary_blue)
+        val bold = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        // Drop shadow keeps text legible over any map content, anywhere we place it.
+        fun android.graphics.Paint.withShadow() = apply { setShadowLayer(w * 0.012f, 0f, h * 0.003f, 0xE6000000.toInt()) }
+
+        // Brand title — nudged down from the very top so IG's profile bar doesn't cover it.
+        canvas.drawText("NIMONS360", w / 2f, h * 0.115f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = white
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = bold
+            textSize = w * 0.072f
+            letterSpacing = 0.18f
+        }.withShadow())
+        canvas.drawText("REAL-TIME FAMILY TRACKER", w / 2f, h * 0.150f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = accent
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = bold
+            textSize = w * 0.030f
+            letterSpacing = 0.28f
+        }.withShadow())
+
+        // Bottom catchy line — kept around 80% height (toward center) so it isn't submerged
+        // by IG's bottom UI on taller 9:18-ish story canvases.
+        val name = tokenManager.getUserName()?.takeIf { it.isNotBlank() } ?: "Seseorang"
+        canvas.drawText("$name lagi di sini 📍", w / 2f, h * 0.815f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = white
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = bold
+            textSize = w * 0.058f
+        }.withShadow())
+        canvas.drawText("Lacak keluargamu real-time · Nimons360", w / 2f, h * 0.855f, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xCCFFFFFF.toInt()
+            textAlign = android.graphics.Paint.Align.CENTER
+            textSize = w * 0.034f
+            letterSpacing = 0.04f
+        }.withShadow())
+
+        return result
     }
 
     private fun shareToInstagramStory(uri: Uri) {
@@ -668,7 +750,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
         // Saat tab "All Families" (activeFilterFamilyId null), resolve salah satu
         // family yang dibagikan agar greeting tetap punya familyId valid.
         val familyId = activeFilterFamilyId ?: viewModel.getFamilyIdForMember(member.userId) ?: -1
-        val bottomSheet = UserInfoBottomSheetFragment.newInstance(member, familyId)
+        val photoUrl = viewModel.getMemberPhotoUrl(member.userId)
+        val bottomSheet = UserInfoBottomSheetFragment.newInstance(member, familyId, photoUrl)
         bottomSheet.show(parentFragmentManager, "user_info")
     }
 

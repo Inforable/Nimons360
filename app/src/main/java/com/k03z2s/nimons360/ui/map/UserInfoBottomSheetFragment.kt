@@ -44,6 +44,17 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
         } ?: return
 
         binding.tvAvatarLarge.text = member.fullName.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+        // Layer the real profile photo over the initial when one is available.
+        val photoUrl = com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(arguments?.getString("photoUrl"))
+        if (photoUrl != null) {
+            binding.ivAvatarLarge.isVisible = true
+            com.bumptech.glide.Glide.with(this)
+                .load(photoUrl)
+                .circleCrop()
+                .into(binding.ivAvatarLarge)
+        } else {
+            binding.ivAvatarLarge.isVisible = false
+        }
         binding.tvMemberName.text = member.fullName
         binding.tvMemberEmail.text = member.email
         binding.tvBatteryValue.text = "${member.batteryLevel}%"
@@ -121,8 +132,9 @@ class UserInfoBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     companion object {
-        fun newInstance(member: MemberPresence, familyId: Int) = UserInfoBottomSheetFragment().apply {
-            arguments = bundleOf("member" to member, "familyId" to familyId)
-        }
+        fun newInstance(member: MemberPresence, familyId: Int, photoUrl: String? = null) =
+            UserInfoBottomSheetFragment().apply {
+                arguments = bundleOf("member" to member, "familyId" to familyId, "photoUrl" to photoUrl)
+            }
     }
 }
