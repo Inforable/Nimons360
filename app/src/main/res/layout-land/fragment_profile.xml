@@ -69,12 +69,12 @@
 
                 <ImageView
                     android:id="@+id/ivEdit"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="bottom|end"
                     android:src="@drawable/ic_edit"
-                    android:background="@drawable/bg_edit_circle"
-                    android:padding="4dp"
+                    android:background="@drawable/bg_edit_badge"
+                    android:padding="16dp"
                     android:contentDescription="Edit Profile" />
             </FrameLayout>
 
@@ -135,13 +135,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSignOut"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Sign Out"
                 android:textAllCaps="false"
-                android:textColor="?attr/colorError"
-                app:strokeColor="?attr/colorError"
+                android:textColor="?attr/colorOnError"
+                app:backgroundTint="?attr/colorError"
                 app:cornerRadius="8dp" />
 
             <!-- Tombol Customize Pin -->

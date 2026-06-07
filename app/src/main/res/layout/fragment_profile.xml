@@ -40,14 +40,14 @@
             <!-- Avatar Text Fallback -->
             <TextView
                 android:id="@+id/tvAvatar"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:gravity="center"
                 android:text="L"
-                android:textSize="32sp"
+                android:textSize="36sp"
                 app:autoSizeTextType="uniform"
                 app:autoSizeMinTextSize="14sp"
-                app:autoSizeMaxTextSize="32sp"
+                app:autoSizeMaxTextSize="36sp"
                 app:autoSizeStepGranularity="2sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -56,22 +56,23 @@
             <!-- Real Avatar Image -->
             <ImageView
                 android:id="@+id/ivAvatar"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
                 android:background="@drawable/bg_avatar_circle"
                 android:clipToOutline="true"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
-            <!-- Icon edit -->
+            <!-- Icon edit: 48dp touch target, but the visible badge (bg_edit_badge)
+                 is inset so it sits at the avatar corner without covering the photo -->
             <ImageView
                 android:id="@+id/ivEdit"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_gravity="bottom|end"
                 android:src="@drawable/ic_edit"
-                android:background="@drawable/bg_edit_circle"
-                android:padding="12dp"
+                android:background="@drawable/bg_edit_badge"
+                android:padding="16dp"
                 android:contentDescription="Edit Profile" />
 
         </FrameLayout>
@@ -127,14 +128,13 @@
         <!-- Tombol Sign Out -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignOut"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="Sign Out"
             android:textAllCaps="false"
-            android:textColor="?attr/colorError"
-            app:strokeColor="?attr/colorError"
+            android:textColor="?attr/colorOnError"
+            app:backgroundTint="?attr/colorError"
             app:cornerRadius="8dp" />
 
         <!-- Tombol Customize Pin -->
