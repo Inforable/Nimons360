@@ -78,7 +78,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationCallback: LocationCallback
     private var selfMarker: Marker? = null
-    private var isUsingCustomPin = false
+    private var selfMarkerRotates = false
     private var loadedAvatarUrl: String? = null
     private var isFirstLocation = true
 
@@ -92,6 +92,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
 
     private val memberMarkers = mutableMapOf<Int, Marker>()
     private val favoriteMarkers = mutableMapOf<Int, Marker>()
+    private val memberPhotoLoaded = mutableSetOf<Int>()
 
     private lateinit var tokenManager: TokenManager
 
@@ -396,24 +397,35 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 val prefs = requireContext().getSharedPreferences("PinPrefs", android.content.Context.MODE_PRIVATE)
                 val customPinPath = prefs.getString("custom_pin_path", null)
                 val hasCustomPin = customPinPath != null && java.io.File(customPinPath).exists()
-                isUsingCustomPin = hasCustomPin
-                icon = if (hasCustomPin) {
-                    android.graphics.drawable.BitmapDrawable(
-                        resources,
-                        android.graphics.BitmapFactory.decodeFile(customPinPath)
-                    )
-                } else {
-                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
-                }
-                if (hasCustomPin) {
-                    // Custom pin is an upright graphic: anchor its tip and keep it
-                    // billboarded so it never rotates/flips with the device heading.
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                    setFlat(false)
-                } else {
-                    // Default directional marker is meant to rotate with the heading.
-                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                    setFlat(true)
+                val photoUrl = com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(tokenManager.getProfileImageUrl())
+
+                when {
+                    hasCustomPin -> {
+                        // Downloaded shape pin: upright graphic anchored at its tip so it
+                        // never rotates/flips with the device heading.
+                        icon = android.graphics.drawable.BitmapDrawable(
+                            resources,
+                            android.graphics.BitmapFactory.decodeFile(customPinPath)
+                        )
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+                        setFlat(false)
+                        selfMarkerRotates = false
+                    }
+                    photoUrl != null -> {
+                        // "Avatar" pin shows the user's circular profile photo, kept upright.
+                        icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setFlat(false)
+                        selfMarkerRotates = false
+                        loadPhotoIntoMarker(this, photoUrl)
+                    }
+                    else -> {
+                        // No photo: fall back to the default directional marker that rotates.
+                        icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_marker_user)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setFlat(true)
+                        selfMarkerRotates = true
+                    }
                 }
                 title = tokenManager.getUserName() ?: "Me"
                 binding.mapView.overlays.add(this)
@@ -421,11 +433,47 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
             }
         }
         selfMarker!!.position = GeoPoint(loc.latitude, loc.longitude)
-        // Only the default directional marker tracks the heading; a custom pin stays upright.
-        if (!isUsingCustomPin) {
+        // Only the default directional marker tracks the heading; pins/photos stay upright.
+        if (selfMarkerRotates) {
             selfMarker!!.rotation = -loc.bearing
         }
         binding.mapView.invalidate()
+    }
+
+    /**
+     * Asynchronously load a circular profile photo into an osmdroid [Marker]. The marker keeps
+     * its current (fallback) icon until the bitmap is ready, then swaps and redraws the map.
+     */
+    private fun loadPhotoIntoMarker(marker: Marker, url: String?) {
+        if (url.isNullOrBlank()) return
+        val sizePx = (44 * resources.displayMetrics.density).toInt()
+        com.bumptech.glide.Glide.with(this)
+            .asBitmap()
+            .load(url)
+            .circleCrop()
+            .override(sizePx, sizePx)
+            .into(object : com.bumptech.glide.request.target.CustomTarget<android.graphics.Bitmap>() {
+                override fun onResourceReady(
+                    resource: android.graphics.Bitmap,
+                    transition: com.bumptech.glide.request.transition.Transition<in android.graphics.Bitmap>?
+                ) {
+                    if (_binding == null) return
+                    marker.icon = android.graphics.drawable.BitmapDrawable(resources, resource)
+                    binding.mapView.invalidate()
+                }
+
+                override fun onLoadCleared(placeholder: android.graphics.drawable.Drawable?) {}
+            })
+    }
+
+    /** Load a member's profile photo into their marker exactly once, as soon as a URL is known. */
+    private fun ensureMemberPhoto(userId: Int, marker: Marker) {
+        if (userId in memberPhotoLoaded) return
+        val url = com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(viewModel.getMemberPhotoUrl(userId))
+        if (url != null) {
+            memberPhotoLoaded.add(userId)
+            loadPhotoIntoMarker(marker, url)
+        }
     }
 
     private fun showPermissionDeniedMessage() {
@@ -535,6 +583,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 existingMarker.position = GeoPoint(member.latitude, member.longitude)
                 existingMarker.title = member.fullName
                 existingMarker.snippet = member.email
+                // Families may have loaded after the marker was created — load the photo now.
+                ensureMemberPhoto(userId, existingMarker)
 
                 if (shouldShow && existingMarker !in binding.mapView.overlays){
                     binding.mapView.overlays.add(existingMarker)
@@ -557,6 +607,8 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                     }
                     setInfoWindow(null)
                 }
+                // Swap the initial avatar for the member's real profile photo when available.
+                ensureMemberPhoto(userId, marker)
                 memberMarkers[userId] = marker
                 if (shouldShow){
                     binding.mapView.overlays.add(marker)
@@ -575,6 +627,7 @@ class MapFragment : Fragment(R.layout.fragment_map), SensorEventListener {
                 binding.mapView.overlays.remove(marker)
             }
             memberMarkers.remove(userId)
+            memberPhotoLoaded.remove(userId)
         }
         binding.mapView.invalidate()
     }
