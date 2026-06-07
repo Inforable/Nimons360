@@ -39,6 +39,7 @@ class AuthRepository(
                         fullName = body.data.user.fullName,
                         email = body.data.user.email
                     )
+                    tokenManager.saveProfileImageUrl(body.data.user.profileImageUrl)
 
                     // Daftarkan FCM token ke server (gagal subscribe tidak menggagalkan login)
                     subscribeFcmToken()
@@ -75,6 +76,7 @@ class AuthRepository(
             val body = response.body()
             if (body != null) {
                 Log.d(TAG, "Profile fetched successfully")
+                tokenManager.saveProfileImageUrl(body.data.profileImageUrl)
                 Result.success(body.data)
             } else {
                 Result.failure(ApiException.ParseException("Profile response body is null"))
@@ -144,6 +146,7 @@ class AuthRepository(
             val resBody = response.body()
             if (resBody != null) {
                 Log.d(TAG, "Profile photo uploaded successfully")
+                tokenManager.saveProfileImageUrl(resBody.data.profileImageUrl)
                 Result.success(Unit)
             } else {
                 Result.failure(ApiException.ParseException("Upload photo response body is null"))

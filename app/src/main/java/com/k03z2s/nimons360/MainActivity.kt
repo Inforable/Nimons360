@@ -200,16 +200,18 @@ class MainActivity : AppCompatActivity() {
             when (destination.id) {
                 R.id.homeFragment -> {
                     binding.tvHeaderTitle.text = "Nimons360"
-                    binding.tvHeaderAvatar.visibility = View.VISIBLE
+                    binding.flHeaderAvatar.visibility = View.VISIBLE
                     binding.btnBackHeader.visibility = View.GONE
+                    // Refresh so a photo changed on the Profile screen shows here too.
+                    setupHeaderAvatar()
                 }
                 R.id.familiesFragment -> {
                     binding.tvHeaderTitle.text = "Families"
-                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.flHeaderAvatar.visibility = View.GONE
                     binding.btnBackHeader.visibility = View.GONE
                 }
                 R.id.familyDetailFragment -> {
-                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.flHeaderAvatar.visibility = View.GONE
                     binding.btnBackHeader.visibility = View.VISIBLE
                     binding.btnBackHeader.setOnClickListener {
                         navController.navigateUp()
@@ -217,19 +219,19 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.createFamilyFragment -> {
                     binding.tvHeaderTitle.text = "Create Family"
-                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.flHeaderAvatar.visibility = View.GONE
                     binding.btnBackHeader.visibility = View.GONE
                 }
                 R.id.customizePinFragment -> {
                     binding.tvHeaderTitle.text = "Customize Pin"
-                    binding.tvHeaderAvatar.visibility = View.GONE
+                    binding.flHeaderAvatar.visibility = View.GONE
                     binding.btnBackHeader.visibility = View.VISIBLE
                     binding.btnBackHeader.setOnClickListener {
                         navController.navigateUp()
                     }
                 }
                 else -> {
-                    binding.tvHeaderAvatar.visibility = View.VISIBLE
+                    binding.flHeaderAvatar.visibility = View.VISIBLE
                     binding.btnBackHeader.visibility = View.GONE
                 }
             }
@@ -239,10 +241,25 @@ class MainActivity : AppCompatActivity() {
     private fun setupHeaderAvatar() {
         val name = tokenManager.getUserName() ?: "?"
         binding.tvHeaderAvatar.text = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
-        // Unique, meaningful label (avoids duplicate "User Avatar" flag across screens)
-        binding.tvHeaderAvatar.contentDescription = getString(R.string.desc_open_profile, name)
 
-        binding.tvHeaderAvatar.setOnClickListener {
+        // Show the profile photo on top of the initial when we have one. Skip caches so a
+        // freshly uploaded photo (served from the same URL) replaces the old one.
+        val imageUrl = com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(tokenManager.getProfileImageUrl())
+        if (imageUrl != null) {
+            binding.ivHeaderAvatar.visibility = View.VISIBLE
+            com.bumptech.glide.Glide.with(this)
+                .load(imageUrl)
+                .circleCrop()
+                .diskCacheStrategy(com.bumptech.glide.load.engine.DiskCacheStrategy.NONE)
+                .skipMemoryCache(true)
+                .into(binding.ivHeaderAvatar)
+        } else {
+            binding.ivHeaderAvatar.visibility = View.GONE
+        }
+
+        // Click + a11y label live on the container (the photo sits above the text).
+        binding.flHeaderAvatar.contentDescription = getString(R.string.desc_open_profile, name)
+        binding.flHeaderAvatar.setOnClickListener {
             navController.navigate(R.id.profileFragment)
         }
     }

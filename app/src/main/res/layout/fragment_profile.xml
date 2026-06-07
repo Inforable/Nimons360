@@ -19,15 +19,20 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Main content -->
+    <!-- Main content (fills the space between the title and the copyright so the weighted
+         spacer can push Sign Out to the bottom). clipChildren=false lets the edit badge
+         overhang the avatar's corner. -->
     <LinearLayout
         android:id="@+id/llContent"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:orientation="vertical"
         android:gravity="center_horizontal"
-        android:layout_marginTop="40dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:layout_marginTop="32dp"
         app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintBottom_toTopOf="@id/tvCopyright"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
@@ -35,6 +40,8 @@
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:id="@+id/flAvatarContainer">
 
             <!-- Avatar Text Fallback -->
@@ -63,13 +70,15 @@
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
-            <!-- Icon edit: 48dp touch target, but the visible badge (bg_edit_badge)
-                 is inset so it sits at the avatar corner without covering the photo -->
+            <!-- Edit badge: 48dp touch target; translated outward so the visible badge
+                 overhangs the avatar's bottom-right corner instead of covering the photo. -->
             <ImageView
                 android:id="@+id/ivEdit"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_gravity="bottom|end"
+                android:translationX="8dp"
+                android:translationY="8dp"
                 android:src="@drawable/ic_edit"
                 android:background="@drawable/bg_edit_badge"
                 android:padding="16dp"
@@ -104,7 +113,7 @@
             android:text="labpro@std.stei.itb.ac.id"
             android:textSize="13sp"
             android:textColor="?attr/colorOnSurfaceVariant" />
-            
+
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchLocationSharing"
             android:layout_width="match_parent"
@@ -121,38 +130,117 @@
             android:text="Notification Preferences"
             android:textSize="16sp" />
 
-        <!-- Tombol Analytics -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnAnalytics"
-            style="@style/Widget.MaterialComponents.Button"
+        <!-- Grouped actions: Analytics + Customize Pin as a settings-style list card -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="View Analytics"
-            android:textAllCaps="false"
-            app:cornerRadius="8dp" />
+            android:layout_marginTop="24dp"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="1dp"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeWidth="1dp">
 
-        <!-- Tombol Sign Out -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- View Analytics -->
+                <LinearLayout
+                    android:id="@+id/rowAnalytics"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_analytics"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="View Analytics"
+                        android:textSize="16sp"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="56dp"
+                    android:background="?attr/colorOutlineVariant" />
+
+                <!-- Customize Pin -->
+                <LinearLayout
+                    android:id="@+id/rowCustomizePin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:background="?attr/selectableItemBackground"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="12dp">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_pin_outline"
+                        app:tint="?attr/colorOnSurfaceVariant"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="16dp"
+                        android:text="Customize Pin"
+                        android:textSize="16sp"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnSurfaceVariant"
+                        android:importantForAccessibility="no" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Spacer pushes Sign Out to the bottom -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Tombol Sign Out (paling bawah) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSignOut"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="16dp"
             android:text="Sign Out"
             android:textAllCaps="false"
             android:textColor="?attr/colorOnError"
             app:backgroundTint="?attr/colorError"
-            app:cornerRadius="8dp" />
-
-        <!-- Tombol Customize Pin -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCustomizePin"
-            style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Customize Pin"
-            android:textAllCaps="false"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

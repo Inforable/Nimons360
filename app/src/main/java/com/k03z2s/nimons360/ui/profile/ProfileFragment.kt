@@ -104,7 +104,7 @@ class ProfileFragment : Fragment() {
             binding.tvEmail.text = cachedEmail
         }
         // Analytics
-        binding.btnAnalytics.setOnClickListener {
+        binding.rowAnalytics.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_analyticsFragment)
         }
 
@@ -162,8 +162,8 @@ class ProfileFragment : Fragment() {
             showSignOutDialog()
         }
 
-        // Customize Pin 
-        binding.btnCustomizePin.setOnClickListener {
+        // Customize Pin
+        binding.rowCustomizePin.setOnClickListener {
             findNavController().navigate(R.id.action_profileFragment_to_customizePinFragment)
         }
     }
@@ -185,7 +185,7 @@ class ProfileFragment : Fragment() {
                         binding.tvAvatar.visibility = View.INVISIBLE
                         binding.ivAvatar.visibility = View.VISIBLE
                         Glide.with(this@ProfileFragment)
-                            .load(toAbsoluteUrl(state.user.profileImageUrl!!))
+                            .load(com.k03z2s.nimons360.utils.ImageUrl.toAbsolute(state.user.profileImageUrl))
                             .circleCrop()
                             .diskCacheStrategy(DiskCacheStrategy.NONE)
                             .skipMemoryCache(true)
@@ -279,11 +279,6 @@ class ProfileFragment : Fragment() {
         }
         dialog.show(parentFragmentManager, "SignOutDialog")
     }
-
-    // The API may return a relative path; Glide needs an absolute URL.
-    private fun toAbsoluteUrl(url: String): String =
-        if (url.startsWith("http", ignoreCase = true)) url
-        else "https://mad.labpro.hmif.dev/" + url.removePrefix("/")
 
     // Cleanup
     override fun onDestroyView() {
