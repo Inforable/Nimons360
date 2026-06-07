@@ -292,6 +292,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun redirectToAuth() {
+        // Drop cached repository/database singletons (and their in-memory state) so the
+        // next account that logs in on this device starts from a clean slate.
+        com.k03z2s.nimons360.di.ServiceLocator.reset()
         try {
             navController.popBackStack(navController.graph?.startDestinationId ?: return, inclusive = true)
         } catch (e: Exception) {

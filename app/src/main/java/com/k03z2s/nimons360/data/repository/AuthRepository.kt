@@ -15,7 +15,8 @@ import kotlin.coroutines.resume
 class AuthRepository(
     private val apiService: ApiService,
     private val tokenManager: TokenManager,
-    private val notificationRepository: NotificationRepository
+    private val notificationRepository: NotificationRepository,
+    private val pinnedFamilyDao: com.k03z2s.nimons360.data.local.dao.PinnedFamilyDao
 ) {
     companion object {
         private const val TAG = "AuthRepository"
@@ -167,6 +168,9 @@ class AuthRepository(
      * Logout — unsubscribe FCM token SEBELUM clear token (butuh auth token).
      */
     suspend fun logout() {
+        // Capture the user id before clearing the token so we can wipe their local data.
+        val userId = tokenManager.getUserId()
+
         // Unsubscribe dulu selagi token masih ada, agar device tidak lagi
         // menerima notifikasi akun ini setelah logout.
         notificationRepository.unsubscribeToken().onFailure {
@@ -175,6 +179,17 @@ class AuthRepository(
         // Invalidate the FCM token so the backend can no longer deliver pushes to
         // this device. The next login regenerates and re-subscribes a fresh token.
         deleteFcmToken()
+
+        // Wipe this user's locally cached pinned families so the next account that
+        // logs in on this device does not see them.
+        if (userId != -1) {
+            try {
+                pinnedFamilyDao.clearAllPinsForUser(userId)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to clear pinned families on logout", e)
+            }
+        }
+
         tokenManager.clearAll()
         Log.d(TAG, "User logged out")
     }

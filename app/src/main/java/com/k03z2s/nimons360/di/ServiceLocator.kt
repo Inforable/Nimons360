@@ -78,8 +78,9 @@ object ServiceLocator {
                 val apiService = RetrofitClient.instance
                 val tokenManager = TokenManager(context)
                 val notificationRepo = getNotificationRepository(context)
+                val pinnedFamilyDao = getAppDatabase(context).pinnedFamilyDao()
                 Log.d(TAG, "AuthRepository created successfully")
-                AuthRepository(apiService, tokenManager, notificationRepo)
+                AuthRepository(apiService, tokenManager, notificationRepo, pinnedFamilyDao)
             }.also {
                 authRepository = it
             }
